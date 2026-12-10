@@ -9,6 +9,8 @@ from rtclab.fin import ifdata, simulacao
 from rtclab.fin.regime_especifico import PARAM
 
 FIX = Path(__file__).parent / "fixtures" / "ifdata"
+FIX_COSIF = Path(__file__).parent / "fixtures" / "cosif"
+SEM_BRONZE = Path(__file__).parent / "fixtures" / "cosif_inexistente"
 TRI = ["202603", "202606"]
 CHAVES = ["safra", "daycoval"]
 
@@ -85,16 +87,23 @@ def test_cenarios_mais_menos_10(sim):
 
 def test_cenarios_legais(sim2):
     for trat in ("proxy_pdd", "sem_deducao"):
-        for cen, aliq, red, frac in (("legal_2027", 10.85, 2.0, 1.0), ("legal_2033", 12.5, 0.0, 0.0)):
+        for cen, aliq, red, frac in (("legal_2027", 10.85, 2.0, 1.0), ("legal_2033_teto", 12.5, 0.0, 0.0),
+                                     ("legal_2033_cgibs", 12.5, 0.0, 0.0)):
             s = sim2[(sim2.cenario == cen) & (sim2.tratamento_perdas == trat)]
             assert len(s) == 4
             assert (s.aliquota_pct.round(3) == aliq).all() and (s.reducao_iss_pp.round(3) == red).all()
             assert ((s.base_nova * aliq / 100 - s.base_iss * red / 100 - s.debito).abs() < 1e-6).all()
             assert ((s.iss_remanescente - 0.05 * frac * s.tarifas_comissoes.clip(lower=0)).abs() < 1e-6).all()
-            assert ((s.debito + s.iss_remanescente - s.carga_atual - s.variacao_rs).abs() < 1e-6).all()
+            assert ((s.debito + s.iss_remanescente - s.carga_atual - s.variacao_sem_credito_rs).abs() < 1e-6).all()
+            assert ((s.variacao_sem_credito_rs - s.credito_aquisicoes - s.variacao_rs).abs() < 1e-6).all()
+            assert ((s.credito_aquisicoes_70 - 0.7 * s.credito_aquisicoes).abs() < 1e-6).all()
+            assert (s.credito_aquisicoes > 0).all()
+            g = s.groupby("anomes")
+            neutra_cr = 100 * (g.carga_atual.sum() + g.credito_aquisicoes.sum()) / g.base_nova.sum()
+            assert (g.aliquota_neutra_com_credito_pct.first() - neutra_cr).abs().max() < 1e-9
             assert (s.base_iss <= s.base_nova + 1e-9).all()
     n = sim2[sim2.cenario == "neutralidade"].set_index(["tratamento_perdas", "anomes", "chave"])
-    l = sim2[sim2.cenario == "legal_2033"].set_index(["tratamento_perdas", "anomes", "chave"])
+    l = sim2[sim2.cenario == "legal_2033_teto"].set_index(["tratamento_perdas", "anomes", "chave"])
     assert (l.aliquota_neutra_pct == n.aliquota_neutra_pct).all()   # a neutra não muda com o cenário
 
 
@@ -106,8 +115,8 @@ def test_reconciliacao(dre, sim2):
         ref = r.loc["referencia", "aliquota_neutra_pct"]
         n = sim2[(sim2.cenario == "neutralidade") & (sim2.tratamento_perdas == t)]
         assert ref == pytest.approx(100 * n.carga_atual.sum() / n.base_nova.sum())
-        assert (r.drop(index=["referencia", "residuo_legal_2027", "residuo_legal_2033"]).efeito_pp ==
-                r.drop(index=["referencia", "residuo_legal_2027", "residuo_legal_2033"]).aliquota_neutra_pct - ref).all()
+        hip = r[r.grupo != "resíduo final"].drop(index=["referencia", "residuo_legal_2027", "residuo_legal_2033"])
+        assert (hip.efeito_pp == hip.aliquota_neutra_pct - ref).all()
         # § 9º eleva a neutra; ISS de 2% e captação integral a reduzem
         assert r.loc["a1_par9_iss", "efeito_pp"] > 0 and r.loc["a2_par9_ibs_cbs", "efeito_pp"] > 0
         assert r.loc["c4_iss_2pct", "efeito_pp"] < 0 and r.loc["c3_pc_captacao_integral", "efeito_pp"] <= 0
@@ -118,6 +127,18 @@ def test_reconciliacao(dre, sim2):
             12.5 - r.loc["combinada_a_c5", "aliquota_neutra_pct"])
         assert r.loc["residuo_legal_2027", "efeito_pp"] == pytest.approx(
             10.85 - r.loc["combinada_2027_mesmo_ano", "aliquota_neutra_pct"])
+        # (d) crédito sobre aquisições: (C + Cr)/B, maior em 2033 e menor com 70% de fornecedores regulares
+        leg = sim2[(sim2.cenario == "legal_2027") & (sim2.tratamento_perdas == t)]
+        assert r.loc["d_credito_2027", "aliquota_neutra_pct"] == pytest.approx(
+            100 * (c + leg.credito_aquisicoes.sum()) / b)
+        assert (r.loc["d_credito_2027_70", "aliquota_neutra_pct"] < r.loc["d_credito_2027", "aliquota_neutra_pct"]
+                < r.loc["d_credito_2033_teto", "aliquota_neutra_pct"] < r.loc["d_credito_2033_cgibs",
+                                                                               "aliquota_neutra_pct"])
+        for nome, leg_pct in (("2027", 10.85), ("2033_teto", 12.5), ("2033_cgibs", 12.5)):
+            assert r.loc[f"residuo_final_{nome}_a_c5_d", "efeito_pp"] == pytest.approx(
+                leg_pct - r.loc[f"final_{nome}_a_c5_d", "aliquota_neutra_pct"])
+        assert r.loc["final_2027_a_c5_d", "aliquota_neutra_pct"] > r.loc["combinada_2027_mesmo_ano",
+                                                                         "aliquota_neutra_pct"]
     # com a premissa do motor, a neutra só do crédito é o próprio PIS/Cofins
     assert rec.loc[("proxy_pdd", "b_credito"), "aliquota_neutra_pct"] == pytest.approx(4.65)
 
@@ -130,7 +151,8 @@ def test_carga_atual_premissa(sim):
 
 def test_ranking_e_saidas(dre, tmp_path, monkeypatch):
     monkeypatch.setattr(ifdata, "dre_trimestral", lambda t, **kw: dre)
-    sim, rk = simulacao.rodar(TRI, tmp_path, cache=FIX, rede=False, chaves=CHAVES)
+    sim, rk = simulacao.rodar(TRI, tmp_path, cosif_cache=FIX_COSIF, cosif_bronze=SEM_BRONZE, cache=FIX, rede=False,
+                              chaves=CHAVES)
     assert (tmp_path / "fin_simulacao.csv").is_file() and (tmp_path / "fin_ranking.csv").is_file()
     diag = pd.read_csv(tmp_path / "diag_a_classificar.csv", dtype={"conta": str, "trimestre": str})
     assert list(diag.columns) == ["instituicao", "trimestre", "conta", "nome_conta", "valor"]
@@ -139,8 +161,8 @@ def test_ranking_e_saidas(dre, tmp_path, monkeypatch):
     for arq in ("fin_simulacao.csv", "fin_ranking.csv"):
         df = pd.read_csv(tmp_path / arq)
         assert set(df.tratamento_perdas) == {"proxy_pdd", "sem_deducao"}
-        assert {"legal_2027", "legal_2033"} <= set(df.cenario)
-    assert (tmp_path / "fin_reconciliacao.csv").is_file()
+        assert {"legal_2027", "legal_2033_teto", "legal_2033_cgibs"} <= set(df.cenario)
+    assert (tmp_path / "fin_reconciliacao.csv").is_file() and (tmp_path / "fin_aquisicoes_subcontas.csv").is_file()
     n = rk[(rk.cenario == "neutralidade") & (rk.tratamento_perdas == "proxy_pdd")]
     assert list(n.posicao) == [1, 2]
     assert n.variacao_carga_pct.is_monotonic_decreasing
@@ -192,8 +214,9 @@ def test_divergencias_dere(dre, tmp_path):
 # ---------------------------------------------------------------- tratamento das perdas de crédito
 @pytest.fixture(scope="module")
 def sim2(dre):
+    desp = simulacao.despesas_cosif(dre, TRI, FIX_COSIF, SEM_BRONZE)
     return simulacao.simular(pd.concat([simulacao.bases(dre, t) for t in ("proxy_pdd", "sem_deducao")],
-                                       ignore_index=True))
+                                       ignore_index=True), simulacao.creditos(desp))
 
 
 @pytest.mark.parametrize("trat", ["proxy_pdd", "sem_deducao"])

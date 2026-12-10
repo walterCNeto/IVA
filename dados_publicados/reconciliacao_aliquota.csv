@@ -13,8 +13,33 @@ proxy_pdd,c5_despesas_tributarias,c,teto: Despesas Tributárias do IF.data como 
 proxy_pdd,combinada_a_c5,combinada,§ 9º (I e II) com a carga no teto (c5),74049486.023,867216857.044,8.539,6.311,9.757,2.146
 proxy_pdd,neutra_2027_mesmo_ano,ano,"neutra de 2027: ISS mantido, § 10 nas tarifas",51223015.762,957957826.766,5.347,5.297,5.388,-1.045
 proxy_pdd,combinada_2027_mesmo_ano,combinada,"2027: ISS mantido, § 10, § 9º (I e II) e carga no teto (c5)",63702229.032,883908340.743,7.207,5.137,8.303,0.814
+proxy_pdd,d_credito_2027,d,"crédito sobre aquisições, alíquota 2027",78397530.166,957957826.766,8.184,7.931,8.406,1.791
+proxy_pdd,d_credito_2027_70,d,"crédito sobre aquisições, alíquota 2027, 70% dos fornecedores no regime regular",73249227.909,957957826.766,7.646,7.432,7.830,1.254
+proxy_pdd,d_credito_2033_teto,d,"crédito sobre aquisições, alíquota 2033_teto",101128338.375,957957826.766,10.557,10.134,10.991,4.164
+proxy_pdd,d_credito_2033_teto_70,d,"crédito sobre aquisições, alíquota 2033_teto, 70% dos fornecedores no regime regular",89160793.656,957957826.766,9.307,8.974,9.630,2.915
+proxy_pdd,d_credito_2033_cgibs,d,"crédito sobre aquisições, alíquota 2033_cgibs",103250884.043,957957826.766,10.778,10.339,11.233,4.386
+proxy_pdd,d_credito_2033_cgibs_70,d,"crédito sobre aquisições, alíquota 2033_cgibs, 70% dos fornecedores no regime regular",90646575.623,957957826.766,9.462,9.118,9.799,3.070
+proxy_pdd,combinada_2033,combinada,"2033: § 9º, I, e carga no teto (c5), sem ISS",74049486.023,883908340.743,8.378,6.203,9.559,1.985
+proxy_pdd,final_2027_a_d,final,"2027: § 9º e crédito (d), carga da premissa",68050273.175,879560296.600,7.737,7.525,7.957,1.344
+proxy_pdd,final_2027_a_d70,final,"2027: § 9º e crédito (d) com 70% dos fornecedores no regime regular, carga da premissa",62901970.919,884708598.857,7.110,6.945,7.271,0.718
+proxy_pdd,final_2027_a_c5_d,final,"2027: § 9º, carga no teto (c5) e crédito (d)",80863236.555,866747333.221,9.330,7.027,10.609,2.937
+proxy_pdd,final_2033_teto_a_d,final,"2033_teto: § 9º e crédito (d), carga da premissa",101128338.375,856829488.391,11.803,11.276,12.348,5.410
+proxy_pdd,final_2033_teto_a_d70,final,"2033_teto: § 9º e crédito (d) com 70% dos fornecedores no regime regular, carga da premissa",89160793.656,868797033.110,10.263,9.859,10.656,3.870
+proxy_pdd,final_2033_teto_a_c5_d,final,"2033_teto: § 9º, carga no teto (c5) e crédito (d)",113941301.755,844016525.011,13.500,10.749,15.140,7.107
+proxy_pdd,final_2033_cgibs_a_d,final,"2033_cgibs: § 9º e crédito (d), carga da premissa",103250884.043,854706942.723,12.080,11.532,12.654,5.688
+proxy_pdd,final_2033_cgibs_a_d70,final,"2033_cgibs: § 9º e crédito (d) com 70% dos fornecedores no regime regular, carga da premissa",90646575.623,867311251.143,10.451,10.033,10.864,4.059
+proxy_pdd,final_2033_cgibs_a_c5_d,final,"2033_cgibs: § 9º, carga no teto (c5) e crédito (d)",116063847.422,841893979.344,13.786,11.002,15.453,7.394
 proxy_pdd,residuo_legal_2027,resíduo,alíquota legal 10.850% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,32201825.938,241209469.668,10.850,,,3.643
 proxy_pdd,residuo_legal_2033,resíduo,alíquota legal 12.500% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,34352621.107,241209469.668,12.500,,,3.961
+proxy_pdd,residuo_final_2027_a_d,resíduo final,alíquota legal 10.850% menos a combinada final a_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,27382019.006,241209469.668,10.850,,,3.113
+proxy_pdd,residuo_final_2027_a_d70,resíduo final,alíquota legal 10.850% menos a combinada final a_d70 (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,33088912.057,241209469.668,10.850,,,3.740
+proxy_pdd,residuo_final_2027_a_c5_d,resíduo final,alíquota legal 10.850% menos a combinada final a_c5_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,13178849.100,241209469.668,10.850,,,1.520
+proxy_pdd,residuo_final_2033_teto_a_d,resíduo final,alíquota legal 12.500% menos a combinada final a_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,5975347.673,241209469.668,12.500,,,0.697
+proxy_pdd,residuo_final_2033_teto_a_d70,resíduo final,alíquota legal 12.500% menos a combinada final a_d70 (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,19438835.483,241209469.668,12.500,,,2.237
+proxy_pdd,residuo_final_2033_teto_a_c5_d,resíduo final,alíquota legal 12.500% menos a combinada final a_c5_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,-8439236.128,241209469.668,12.500,,,-1.000
+proxy_pdd,residuo_final_2033_cgibs_a_d,resíduo final,alíquota legal 12.500% menos a combinada final a_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,3587483.798,241209469.668,12.500,,,0.420
+proxy_pdd,residuo_final_2033_cgibs_a_d70,resíduo final,alíquota legal 12.500% menos a combinada final a_d70 (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,17767330.770,241209469.668,12.500,,,2.049
+proxy_pdd,residuo_final_2033_cgibs_a_c5_d,resíduo final,alíquota legal 12.500% menos a combinada final a_c5_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,-10827100.004,241209469.668,12.500,,,-1.286
 sem_deducao,referencia,referência,"alíquota neutra do motor (regime pleno, sem § 9º)",61236522.644,1325792976.005,4.619,4.404,5.062,0.000
 sem_deducao,a1_par9_iss,a,"§ 9º, II: ISS das tarifas fora da base",61236522.644,1309101492.306,4.678,4.456,5.134,0.059
 sem_deducao,a2_par9_ibs_cbs,a,"§ 9º, I: IBS/CBS fora da base (base/(1+t))",61236522.644,1264556453.361,4.843,4.607,5.332,0.224
@@ -29,5 +54,30 @@ sem_deducao,c5_despesas_tributarias,c,teto: Despesas Tributárias do IF.data com
 sem_deducao,combinada_a_c5,combinada,§ 9º (I e II) com a carga no teto (c5),74049486.023,1235052006.283,5.996,4.759,6.690,1.377
 sem_deducao,neutra_2027_mesmo_ano,ano,"neutra de 2027: ISS mantido, § 10 nas tarifas",51224155.417,1325792976.005,3.864,3.687,4.229,-0.755
 sem_deducao,combinada_2027_mesmo_ano,combinada,"2027: ISS mantido, § 10, § 9º (I e II) e carga no teto (c5)",63703368.687,1251743489.982,5.089,3.890,5.761,0.470
+sem_deducao,d_credito_2027,d,"crédito sobre aquisições, alíquota 2027",78397530.166,1325792976.005,5.913,5.591,6.438,1.294
+sem_deducao,d_credito_2027_70,d,"crédito sobre aquisições, alíquota 2027, 70% dos fornecedores no regime regular",73249227.909,1325792976.005,5.525,5.235,6.026,0.906
+sem_deducao,d_credito_2033_teto,d,"crédito sobre aquisições, alíquota 2033_teto",101128338.375,1325792976.005,7.628,7.164,8.261,3.009
+sem_deducao,d_credito_2033_teto_70,d,"crédito sobre aquisições, alíquota 2033_teto, 70% dos fornecedores no regime regular",89160793.656,1325792976.005,6.725,6.336,7.301,2.106
+sem_deducao,d_credito_2033_cgibs,d,"crédito sobre aquisições, alíquota 2033_cgibs",103250884.043,1325792976.005,7.788,7.311,8.431,3.169
+sem_deducao,d_credito_2033_cgibs_70,d,"crédito sobre aquisições, alíquota 2033_cgibs, 70% dos fornecedores no regime regular",90646575.623,1325792976.005,6.837,6.439,7.420,2.218
+sem_deducao,combinada_2033,combinada,"2033: § 9º, I, e carga no teto (c5), sem ISS",74049486.023,1251743489.982,5.916,4.697,6.599,1.297
+sem_deducao,final_2027_a_d,final,"2027: § 9º e crédito (d), carga da premissa",68051412.830,1247395445.839,5.455,5.164,5.960,0.837
+sem_deducao,final_2027_a_d70,final,"2027: § 9º e crédito (d) com 70% dos fornecedores no regime regular, carga da premissa",62903110.573,1252543748.096,5.022,4.762,5.495,0.403
+sem_deducao,final_2027_a_c5_d,final,"2027: § 9º, carga no teto (c5) e crédito (d)",80864376.209,1234582482.460,6.550,5.298,7.293,1.931
+sem_deducao,final_2033_teto_a_d,final,"2033_teto: § 9º e crédito (d), carga da premissa",101128338.375,1224664637.630,8.258,7.717,9.005,3.639
+sem_deducao,final_2033_teto_a_d70,final,"2033_teto: § 9º e crédito (d) com 70% dos fornecedores no regime regular, carga da premissa",89160793.656,1236632182.349,7.210,6.765,7.876,2.591
+sem_deducao,final_2033_teto_a_c5_d,final,"2033_teto: § 9º, carga no teto (c5) e crédito (d)",113941301.755,1211851674.250,9.402,8.056,10.257,4.783
+sem_deducao,final_2033_cgibs_a_d,final,"2033_cgibs: § 9º e crédito (d), carga da premissa",103250884.043,1222542091.962,8.446,7.887,9.207,3.827
+sem_deducao,final_2033_cgibs_a_d70,final,"2033_cgibs: § 9º e crédito (d) com 70% dos fornecedores no regime regular, carga da premissa",90646575.623,1235146400.382,7.339,6.882,8.015,2.720
+sem_deducao,final_2033_cgibs_a_c5_d,final,"2033_cgibs: § 9º, carga no teto (c5) e crédito (d)",116063847.422,1209729128.583,9.594,8.241,10.459,4.975
 sem_deducao,residuo_legal_2027,resíduo,alíquota legal 10.850% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,72110799.976,241209469.668,10.850,,,5.761
 sem_deducao,residuo_legal_2033,resíduo,alíquota legal 12.500% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,80332014.762,241209469.668,12.500,,,6.504
+sem_deducao,residuo_final_2027_a_d,resíduo final,alíquota legal 10.850% menos a combinada final a_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,67290993.044,241209469.668,10.850,,,5.395
+sem_deducao,residuo_final_2027_a_d70,resíduo final,alíquota legal 10.850% menos a combinada final a_d70 (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,72997886.095,241209469.668,10.850,,,5.828
+sem_deducao,residuo_final_2027_a_c5_d,resíduo final,alíquota legal 10.850% menos a combinada final a_c5_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,53087823.138,241209469.668,10.850,,,4.300
+sem_deducao,residuo_final_2033_teto_a_d,resíduo final,alíquota legal 12.500% menos a combinada final a_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,51954741.328,241209469.668,12.500,,,4.242
+sem_deducao,residuo_final_2033_teto_a_d70,resíduo final,alíquota legal 12.500% menos a combinada final a_d70 (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,65418229.138,241209469.668,12.500,,,5.290
+sem_deducao,residuo_final_2033_teto_a_c5_d,resíduo final,alíquota legal 12.500% menos a combinada final a_c5_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,37540157.526,241209469.668,12.500,,,3.098
+sem_deducao,residuo_final_2033_cgibs_a_d,resíduo final,alíquota legal 12.500% menos a combinada final a_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,49566877.453,241209469.668,12.500,,,4.054
+sem_deducao,residuo_final_2033_cgibs_a_d70,resíduo final,alíquota legal 12.500% menos a combinada final a_d70 (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,63746724.425,241209469.668,12.500,,,5.161
+sem_deducao,residuo_final_2033_cgibs_a_c5_d,resíduo final,alíquota legal 12.500% menos a combinada final a_c5_d (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,35152293.651,241209469.668,12.500,,,2.906

@@ -57,8 +57,10 @@ def _valores(tabela_df) -> list:
 # ---------- publicação ----------
 def _sim_fixture():
     dre = ifdata.dre_trimestral(["202603", "202606"], cache=FIX, rede=False, chaves=["safra", "daycoval"])
+    desp = simulacao.despesas_cosif(dre, ["202603", "202606"], cosif_cache=FIX.parent / "cosif",
+                                    cosif_bronze=FIX.parent / "cosif_inexistente")
     return simulacao.simular(pd.concat([simulacao.bases(dre, t) for t in ("proxy_pdd", "sem_deducao")],
-                                       ignore_index=True))
+                                       ignore_index=True), simulacao.creditos(desp))
 
 
 def test_publicar_sem_coluna_por_instituicao(tmp_path):
@@ -68,17 +70,20 @@ def test_publicar_sem_coluna_por_instituicao(tmp_path):
     arqs = publicar_dados.publicar(sim, prazo, pd.Series({"202603": 10.0, "202606": 20.0}), tmp_path)
     assert {a.name for a in arqs} == {"agregado_fin.csv", "distribuicao_variacao.csv", "efeito_prazo_grupo.csv"}
     agg = pd.read_csv(tmp_path / "agregado_fin.csv")
-    assert (agg.n_instituicoes == 2).all() and len(agg) == 2 * 5 * 2   # trimestre × cenário × tratamento
+    assert (agg.n_instituicoes == 2).all() and len(agg) == 2 * 6 * 2   # trimestre × cenário × tratamento
     soma = sim[(sim.cenario == "neutralidade") & (sim.tratamento_perdas == "proxy_pdd") & (sim.anomes == "202606")]
     linha = agg[(agg.cenario == "neutralidade") & (agg.tratamento_perdas == "proxy_pdd") & (agg.anomes == 202606)]
     assert linha.base_nova.iat[0] == pytest.approx(soma.base_nova.sum(), abs=1e-3)
     assert linha.receita_141857.iat[0] == 20.0
+    leg = agg[(agg.cenario == "legal_2027") & (agg.tratamento_perdas == "proxy_pdd")]
+    assert (leg.credito_aquisicoes > 0).all()
+    assert ((leg.variacao_sem_credito_rs - leg.credito_aquisicoes - leg.variacao_rs).abs() < 0.01).all()
     for a in arqs:
         assert _identificadores(a.read_text(encoding="utf-8")) == [], a.name
 
 
 @pytest.mark.parametrize("arq", ["agregado_fin", "distribuicao_variacao", "efeito_prazo_grupo",
-                                 "reconciliacao_aliquota"])
+                                 "reconciliacao_aliquota", "aquisicoes_subcontas"])
 def test_dados_publicados_sem_identificacao(arq):
     f = PUB / f"{arq}.csv"
     assert f.is_file()
@@ -87,10 +92,15 @@ def test_dados_publicados_sem_identificacao(arq):
     assert not proibidas & set(df.columns)
     assert _identificadores(f.read_text(encoding="utf-8")) == []
     textuais = df.select_dtypes(object).drop(columns=["descricao"], errors="ignore")
-    vocabulario = {"neutralidade", "neutralidade_mais_10", "neutralidade_menos_10", "legal_2027", "legal_2033",
-                   "proxy_pdd", "sem_deducao", "ordem de grandeza"}
+    vocabulario = {"neutralidade", "neutralidade_mais_10", "neutralidade_menos_10", "legal_2027", "legal_2033_teto",
+                   "legal_2033_cgibs", "proxy_pdd", "sem_deducao", "ordem de grandeza"}
     if arq == "reconciliacao_aliquota":
-        vocabulario |= set(df.hipotese) | {"referência", "a", "b", "c", "combinada", "ano", "resíduo"}
+        vocabulario |= set(df.hipotese) | {"referência", "a", "b", "c", "d", "combinada", "ano", "resíduo", "final",
+                                           "resíduo final"}
+    if arq == "aquisicoes_subcontas":   # subcontas do plano Cosif, sem instituição
+        assert df.conta.astype(str).str.match(r"^817\d{7}$").all()
+        vocabulario |= set(df.nome_conta) | {"alta", "media", "baixa"}
+        textuais = textuais.drop(columns=["cClassTrib"], errors="ignore")
     assert set(textuais.to_numpy().ravel()) <= vocabulario
     if "n_instituicoes" in df:
         assert df.n_instituicoes.max() <= 10
@@ -101,12 +111,18 @@ def test_dados_publicados_cenarios_legais():
     leg = agg[agg.cenario.str.startswith("legal_")].set_index(["cenario", "tratamento_perdas", "anomes"])
     assert set(leg.aliquota_pct.round(3)) == {10.85, 12.5}
     assert set(leg.xs("legal_2027").reducao_iss_pp.round(3)) == {2.0}
-    assert set(leg.xs("legal_2033").reducao_iss_pp.round(3)) == {0.0}
-    assert (leg.xs("legal_2033").iss_remanescente == 0).all()
+    for c in ("legal_2033_teto", "legal_2033_cgibs"):
+        assert set(leg.xs(c).reducao_iss_pp.round(3)) == {0.0}
+        assert (leg.xs(c).iss_remanescente == 0).all()
+    # crédito: maior em 2033 (CGIBS > teto > 2027); variação com crédito abaixo do limite superior sem crédito
+    cr = leg.groupby(level="cenario").credito_aquisicoes.sum()
+    assert cr["legal_2033_cgibs"] > cr["legal_2033_teto"] > cr["legal_2027"] > 0
+    assert (leg.variacao_rs < leg.variacao_sem_credito_rs).all()
+    assert (leg.variacao_credito_70_rs > leg.variacao_rs).all()
     # débito = base × soma − parcela sujeita ao ISS × redução; variação inclui o ISS remanescente
     r = leg.xs("legal_2027")
     assert ((r.base_nova * 0.1085 - r.base_iss * 0.02 - r.debito).abs() < 0.01 * 20).all()   # soma de 10 arredondadas
-    assert ((r.debito + r.iss_remanescente - r.carga_atual - r.variacao_rs).abs() < 0.01).all()
+    assert ((r.debito + r.iss_remanescente - r.carga_atual - r.credito_aquisicoes - r.variacao_rs).abs() < 0.01).all()
     rec = pd.read_csv(PUB / "reconciliacao_aliquota.csv").set_index(["tratamento_perdas", "hipotese"])
     assert rec.loc[("proxy_pdd", "referencia"), "aliquota_min_pct"] == pytest.approx(6.268, abs=1e-3)
     assert rec.loc[("proxy_pdd", "referencia"), "aliquota_max_pct"] == pytest.approx(6.498, abs=1e-3)
@@ -147,8 +163,9 @@ def test_aba_simulador(monkeypatch):
     assert {s.key for s in at.selectbox} >= {"sim_tratamento"}
     antes = at.tabs[1].metric[0].value
     assert at.tabs[1].metric[1].value == "+0,1%"
-    assert any("alíquota legal de 2027" in m.label for m in at.tabs[1].metric)
-    assert any("alíquota legal de 2033" in m.label for m in at.tabs[1].metric)
+    assert any("com crédito, 2027" in m.label for m in at.tabs[1].metric)
+    assert sum("com crédito, 2033" in m.label for m in at.tabs[1].metric) == 2
+    assert any("limite superior sem o crédito das aquisições" in c.value for c in at.tabs[1].caption)
     assert any("art. 233" in c.value and "§ 10" in c.value for c in at.tabs[1].caption)
     at.slider(key="sim_aliquota").set_value(9.0).run()
     assert not at.exception and at.tabs[1].metric[0].value != antes

@@ -35,27 +35,44 @@ No cenário de neutralidade a variação agregada é zero por construção (o re
 
 ![Distribuição da variação de carga nos três cenários](img/carga_cenarios.png)
 
-## Alíquota legal (art. 233, redação da LC 227/2026)
+## Alíquota legal (art. 233, redação da LC 227/2026) com o crédito das aquisições
 
-Débito com a soma legal sobre a base nova; na parcela de tarifas e comissões (sujeita ao ISS) a soma cai 2,000 p.p. em 2027 (§ 10), e em 2033 não há redução. Em 2027 o ISS continua devido e entra na variação; em 2033 está extinto. Base sem o § 9º, como nos cenários de neutralidade. Valores acumulados dos trimestres.
+Débito com a soma legal sobre a base nova; na parcela de tarifas e comissões (sujeita ao ISS) a soma cai 2,000 p.p. em 2027 (§ 10), e em 2033 não há redução. Em 2027 o ISS continua devido e entra na variação; em 2033 está extinto. Do débito abate-se o crédito de IBS/CBS sobre as aquisições (LC 214/2025, art. 47): despesas administrativas creditáveis do balancete Cosif (grupo 8.1.7) à alíquota efetiva do regime geral obtida na calculadora da Receita, com 100% dos fornecedores no regime regular. Alíquota do crédito: 11,400% em 2027 (CBS de referência de 11,300%, estimativa do TCU, a substituir pela resolução do Senado, mais IBS de 0,100%); em 2033, 26,500% (teto da LC 214) ou 27,910% (estimativa do CGIBS). O resultado principal é a variação com crédito; a variação sem o crédito é o limite superior sem o crédito das aquisições, não uma previsão. Base sem o § 9º. Valores acumulados dos trimestres.
 
-| tratamento | cenário | base nova | débito IBS+CBS | ISS remanescente | carga atual | variação | variação (% da carga) | alíquota neutra do período (%) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 957957826.766 | 97260447.385 | 16691483.697 | 61236522.643 | 52715408.441 | 86.085 | 6.392 |
-| PDD como proxy (padrão) | Legal 2033 (12,500%) | 957957826.766 | 119744728.349 | 0.000 | 61236522.643 | 58508205.698 | 95.545 | 6.392 |
-| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 1325792976.005 | 137169421.423 | 16691483.697 | 61236522.643 | 92624382.479 | 151.257 | 4.619 |
-| sem dedução de perdas | Legal 2033 (12,500%) | 1325792976.005 | 165724121.999 | 0.000 | 61236522.643 | 104487599.357 | 170.630 | 4.619 |
+| tratamento | cenário | débito IBS+CBS | ISS remanescente | crédito das aquisições | carga atual | variação com crédito | com crédito (% da carga) | crédito com 70% regular (% da carga) | limite superior sem crédito (% da carga) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%) | 97260447.385 | 16691483.697 | 17161007.520 | 61236522.643 | 35554400.922 | 58.061 | 66.468 | 86.085 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%; crédito a 26,500%, teto) | 119744728.349 | 0.000 | 39891815.728 | 61236522.643 | 18616389.970 | 30.401 | 49.944 | 95.545 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%; crédito a 27,910%, CGIBS) | 119744728.349 | 0.000 | 42014361.399 | 61236522.643 | 16493844.305 | 26.935 | 47.518 | 95.545 |
+| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%) | 137169421.423 | 16691483.697 | 17161007.520 | 61236522.643 | 75463374.958 | 123.233 | 131.640 | 151.257 |
+| sem dedução de perdas | Legal 2033 (12,500%; crédito a 26,500%, teto) | 165724121.999 | 0.000 | 39891815.728 | 61236522.643 | 64595783.626 | 105.486 | 125.029 | 170.630 |
+| sem dedução de perdas | Legal 2033 (12,500%; crédito a 27,910%, CGIBS) | 165724121.999 | 0.000 | 42014361.399 | 61236522.643 | 62473237.960 | 102.020 | 122.603 | 170.630 |
 
-### Distribuição da variação de carga (% da carga atual, acumulado)
+### Distribuição da variação de carga com crédito (% da carga atual, acumulado)
 
 | tratamento | cenário | mínimo | p25 | mediana | p75 | máximo |
 |---|---|---:|---:|---:|---:|---:|
-| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 79.080 | 85.284 | 90.832 | 100.567 | 109.912 |
-| PDD como proxy (padrão) | Legal 2033 (12,500%) | 84.677 | 94.299 | 102.906 | 117.480 | 132.493 |
-| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 121.523 | 123.970 | 141.889 | 171.685 | 218.687 |
-| sem dedução de perdas | Legal 2033 (12,500%) | 139.305 | 143.414 | 160.800 | 199.705 | 245.968 |
+| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%) | 46.379 | 58.239 | 63.142 | 66.723 | 71.485 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%; crédito a 26,500%, teto) | 8.661 | 26.359 | 36.657 | 42.193 | 49.447 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%; crédito a 27,910%, CGIBS) | 4.616 | 21.237 | 33.501 | 37.824 | 46.031 |
+| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%) | 88.830 | 95.875 | 113.404 | 134.614 | 197.392 |
+| sem dedução de perdas | Legal 2033 (12,500%; crédito a 26,500%, teto) | 65.118 | 77.439 | 94.586 | 107.486 | 196.465 |
+| sem dedução de perdas | Legal 2033 (12,500%; crédito a 27,910%, CGIBS) | 60.945 | 74.061 | 91.063 | 102.170 | 193.831 |
 
-A distância entre a alíquota legal e a neutra estimada é decomposta em `docs/reconciliacao_aliquota.md`.
+### Alíquota neutra com o crédito (acumulado)
+
+Com crédito, a alíquota que repõe a carga atual sobe para (carga atual + crédito) / base nova: o crédito é arrecadação perdida pelo fisco que o débito precisa cobrir.
+
+| tratamento | cenário | alíquota neutra sem crédito (%) | alíquota neutra com crédito (%) |
+|---|---|---:|---:|
+| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%) | 6.392 | 8.184 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%; crédito a 26,500%, teto) | 6.392 | 10.557 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%; crédito a 27,910%, CGIBS) | 6.392 | 10.778 |
+| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%) | 4.619 | 5.913 |
+| sem dedução de perdas | Legal 2033 (12,500%; crédito a 26,500%, teto) | 4.619 | 7.628 |
+| sem dedução de perdas | Legal 2033 (12,500%; crédito a 27,910%, CGIBS) | 4.619 | 7.788 |
+
+Abertura por subconta em `dados_publicados/aquisicoes_subcontas.csv`; a distância entre a alíquota legal e a neutra, com o crédito como hipótese (d), em `docs/reconciliacao_aliquota.md`.
 
 ## Sensibilidade: tratamento das perdas de crédito
 
@@ -119,6 +136,7 @@ A soma IBS+CBS do regime específico está fixada no art. 233 da LC 214/2025, na
 - Neutralidade calibrada entre as 10 instituições da amostra, trimestre a trimestre, e não no sistema financeiro: a alíquota neutra é a soma da carga atual dividida pela soma da base nova dessas 10 instituições. Com outra amostra, a alíquota e as variações mudam.
 - Os cenários +10% e −10% multiplicam a alíquota neutra por 1,10 e 0,90.
 - Cenários legais (art. 233): a redução do § 10 vale para toda a linha de tarifas e comissões (parcela sujeita ao ISS); o ISS ainda devido no ano (todo em 2027, nada em 2033) soma-se ao débito novo; a base não aplica o § 9º (opção do motor, efeito em `docs/reconciliacao_aliquota.md`).
+- Crédito sobre aquisições: despesas administrativas Cosif 8.1.7 (documento 4060, conglomerado prudencial) por subconta, mapeadas para NBS/NCM e cClassTrib em `rtclab/fin/aquisicoes_depara.yaml`, com grau de confiança; pessoal, tributos, seguros, serviços do sistema financeiro, viagens ao exterior, multas, doações e outras despesas administrativas ficam fora, e depreciação e amortização (8.1.8) também. O valor da aquisição sem tributo é a despesa contabilizada hoje; 100% dos fornecedores no regime regular (sensibilidade de 70%). Até 4T24 o Cosif público traz só o total 8.1.7, aberto pela composição média da própria instituição em 2025-2026. Alíquotas do crédito: 11,400% em 2027 (CBS de referência do TCU, a substituir pela resolução do Senado, mais IBS de 0,100%); 26,500% e 27,910% em 2033.
 - "Outras Receitas" operacionais ficam fora da base: não são serviço financeiro.
 - O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido negativas não entram na proporção).
 - Perdas de crédito e de TVM (tratamento padrão `proxy_pdd`): a despesa líquida de PDD e a perda esperada de TVM do IF.data substituem a perda efetiva, que não é publicada; arts. 186 e 192, III e V. O tratamento `sem_deducao` (teto da base, sem as duas) vai na seção de sensibilidade.

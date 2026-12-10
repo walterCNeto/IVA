@@ -21,7 +21,9 @@ CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidad
 F = "{:.3f}"
 PADRAO = "proxy_pdd"
 TRATAMENTOS = {"proxy_pdd": "PDD como proxy (padrão)", "sem_deducao": "sem dedução de perdas"}
-LEGAIS = {"legal_2027": "Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas)", "legal_2033": "Legal 2033 (12,500%)"}
+LEGAIS = {"legal_2027": "Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas; crédito a 11,400%)",
+          "legal_2033_teto": "Legal 2033 (12,500%; crédito a 26,500%, teto)",
+          "legal_2033_cgibs": "Legal 2033 (12,500%; crédito a 27,910%, CGIBS)"}
 
 
 def _fmt(x) -> str:
@@ -79,6 +81,14 @@ def premissas() -> list[str]:
         "- Cenários legais (art. 233): a redução do § 10 vale para toda a linha de tarifas e comissões (parcela sujeita "
         "ao ISS); o ISS ainda devido no ano (todo em 2027, nada em 2033) soma-se ao débito novo; a base não aplica o "
         "§ 9º (opção do motor, efeito em `docs/reconciliacao_aliquota.md`).",
+        "- Crédito sobre aquisições: despesas administrativas Cosif 8.1.7 (documento 4060, conglomerado "
+        "prudencial) por subconta, mapeadas para NBS/NCM e cClassTrib em `rtclab/fin/aquisicoes_depara.yaml`, com "
+        "grau de confiança; pessoal, tributos, seguros, serviços do sistema financeiro, viagens ao exterior, multas, "
+        "doações e outras despesas administrativas ficam fora, e depreciação e amortização (8.1.8) também. O valor "
+        "da aquisição sem tributo é a despesa contabilizada hoje; 100% dos fornecedores no regime regular "
+        "(sensibilidade de 70%). Até 4T24 o Cosif público traz só o total 8.1.7, aberto pela composição média da "
+        "própria instituição em 2025-2026. Alíquotas do crédito: 11,400% em 2027 (CBS de referência do TCU, a "
+        "substituir pela resolução do Senado, mais IBS de 0,100%); 26,500% e 27,910% em 2033.",
         "- \"Outras Receitas\" operacionais ficam fora da base: não são serviço financeiro.",
         "- O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido "
         "negativas não entram na proporção).",
@@ -159,31 +169,53 @@ def sensibilidade(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | N
 
 
 def legal(sim: pd.DataFrame, rk: pd.DataFrame) -> list[str]:
-    """Seção dos cenários com a alíquota legal do art. 233 (agregado e distribuição, nos dois tratamentos)."""
+    """Seção dos cenários com a alíquota legal do art. 233, com e sem o crédito sobre aquisições."""
     if not set(LEGAIS) & set(sim.cenario):
         return []
-    out = ["## Alíquota legal (art. 233, redação da LC 227/2026)", "",
+    out = ["## Alíquota legal (art. 233, redação da LC 227/2026) com o crédito das aquisições", "",
            "Débito com a soma legal sobre a base nova; na parcela de tarifas e comissões (sujeita ao ISS) a soma cai "
            "2,000 p.p. em 2027 (§ 10), e em 2033 não há redução. Em 2027 o ISS continua devido e entra na variação; em "
-           "2033 está extinto. Base sem o § 9º, como nos cenários de neutralidade. Valores acumulados dos trimestres.", ""]
+           "2033 está extinto. Do débito abate-se o crédito de IBS/CBS sobre as aquisições (LC 214/2025, art. 47): "
+           "despesas administrativas creditáveis do balancete Cosif (grupo 8.1.7) à alíquota efetiva do regime geral "
+           "obtida na calculadora da Receita, com 100% dos fornecedores no regime regular. Alíquota do crédito: "
+           "11,400% em 2027 (CBS de referência de 11,300%, estimativa do TCU, a substituir pela resolução do Senado, "
+           "mais IBS de 0,100%); em 2033, 26,500% (teto da LC 214) ou 27,910% (estimativa do CGIBS). O resultado "
+           "principal é a variação com crédito; a variação sem o crédito é o limite superior sem o crédito das "
+           "aquisições, não uma previsão. Base sem o § 9º. Valores acumulados dos trimestres.", ""]
     g = sim[sim.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"])
-    t = g[["base_nova", "debito", "iss_remanescente", "carga_atual", "variacao_rs"]].sum()
-    t["variação (% da carga)"] = 100 * t.variacao_rs / t.carga_atual
-    t["alíquota neutra do período (%)"] = 100 * t.carga_atual / t.base_nova
-    t = t.reset_index()
+    t = g[["debito", "iss_remanescente", "credito_aquisicoes", "carga_atual", "variacao_rs",
+           "variacao_credito_70_rs", "variacao_sem_credito_rs"]].sum()
+    t["com crédito (% da carga)"] = 100 * t.variacao_rs / t.carga_atual
+    t["crédito com 70% regular (% da carga)"] = 100 * t.variacao_credito_70_rs / t.carga_atual
+    t["limite superior sem crédito (% da carga)"] = 100 * t.variacao_sem_credito_rs / t.carga_atual
+    t = t.drop(columns=["variacao_credito_70_rs", "variacao_sem_credito_rs"]).reindex(
+        [(tr, c) for tr in TRATAMENTOS for c in LEGAIS]).reset_index()
     t["tratamento_perdas"] = t.tratamento_perdas.map(TRATAMENTOS)
     t["cenario"] = t.cenario.map(LEGAIS)
-    t.columns = ["tratamento", "cenário", "base nova", "débito IBS+CBS", "ISS remanescente", "carga atual",
-                 "variação", "variação (% da carga)", "alíquota neutra do período (%)"]
+    t.columns = ["tratamento", "cenário", "débito IBS+CBS", "ISS remanescente", "crédito das aquisições",
+                 "carga atual", "variação com crédito", "com crédito (% da carga)",
+                 "crédito com 70% regular (% da carga)", "limite superior sem crédito (% da carga)"]
     out += [*_tabela(t), ""]
     d = rk[rk.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"])[
-        "variacao_carga_pct"].describe()[["min", "25%", "50%", "75%", "max"]].reset_index()
+        "variacao_carga_pct"].describe()[["min", "25%", "50%", "75%", "max"]].reindex(
+        [(tr, c) for tr in TRATAMENTOS for c in LEGAIS]).reset_index()
     d["tratamento_perdas"] = d.tratamento_perdas.map(TRATAMENTOS)
     d["cenario"] = d.cenario.map(LEGAIS)
     d.columns = ["tratamento", "cenário", "mínimo", "p25", "mediana", "p75", "máximo"]
-    out += ["### Distribuição da variação de carga (% da carga atual, acumulado)", "", *_tabela(d), "",
-            "A distância entre a alíquota legal e a neutra estimada é decomposta em `docs/reconciliacao_aliquota.md`.",
-            ""]
+    out += ["### Distribuição da variação de carga com crédito (% da carga atual, acumulado)", "", *_tabela(d), ""]
+    n = sim[sim.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"]).agg(
+        carga=("carga_atual", "sum"), cred=("credito_aquisicoes", "sum"), base=("base_nova", "sum"))
+    n["alíquota neutra sem crédito (%)"] = 100 * n.carga / n.base
+    n["alíquota neutra com crédito (%)"] = 100 * (n.carga + n.cred) / n.base
+    n = n.drop(columns=["carga", "cred", "base"]).reindex([(tr, c) for tr in TRATAMENTOS for c in LEGAIS]).reset_index()
+    n["tratamento_perdas"] = n.tratamento_perdas.map(TRATAMENTOS)
+    n["cenario"] = n.cenario.map(LEGAIS)
+    n = n.rename(columns={"tratamento_perdas": "tratamento", "cenario": "cenário"})
+    out += ["### Alíquota neutra com o crédito (acumulado)", "",
+            "Com crédito, a alíquota que repõe a carga atual sobe para (carga atual + crédito) / base nova: o "
+            "crédito é arrecadação perdida pelo fisco que o débito precisa cobrir.", "", *_tabela(n), "",
+            "Abertura por subconta em `dados_publicados/aquisicoes_subcontas.csv`; a distância entre a alíquota "
+            "legal e a neutra, com o crédito como hipótese (d), em `docs/reconciliacao_aliquota.md`.", ""]
     return out
 
 

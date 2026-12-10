@@ -1,0 +1,351 @@
+# De-para das despesas administrativas (Cosif 8.1.7, balancete 4060 do conglomerado prudencial) -> aquisição
+# tributada no regime regular -> crédito de IBS/CBS do banco (LC 214/2025, art. 47).
+#
+# creditavel: true  = aquisição de bem ou serviço de fornecedor do regime regular, com crédito (premissa assumida:
+#                     100% dos fornecedores no regime regular; sensibilidade de 70%)
+#             false = fora do crédito, com `justificativa`
+# item: item representativo submetido à calculadora local da Receita (v1.7.3), com NBS (serviço) ou NCM (bem),
+#   CST e cClassTrib. confianca: alta | media | baixa, conforme o item represente a subconta inteira ou só parte.
+# calculadora: preenchido por `python scripts/consultar_aquisicoes.py` (não editar à mão): alíquota efetiva e
+#   redução devolvidas pela calculadora para o item em cada cenário de alíquota de `aliquotas_credito`.
+
+aliquotas_credito:   # alíquota nominal somada de referência (%), por cenário; split usado só para a chamada à calculadora
+  "2027":       {total: 11.4, cbs: 11.3, ibs_uf: 0.05, ibs_mun: 0.05, data: "2027-06-15",
+                 fonte: "CBS de referência de 11,3% (estimativa do TCU, a substituir pela resolução do Senado) + IBS de teste de 0,1%", status: premissa_assumida}
+  "2033_teto":  {total: 26.5, cbs: 8.8, ibs_uf: 14.16, ibs_mun: 3.54, data: "2033-06-15",
+                 fonte: "teto da alíquota de referência somada previsto na LC 214/2025", status: premissa_assumida}
+  "2033_cgibs": {total: 27.91, cbs: 9.27, ibs_uf: 14.91, ibs_mun: 3.73, data: "2033-06-15",
+                 fonte: "estimativa do Comitê Gestor do IBS para a alíquota de referência somada", status: premissa_assumida}
+
+fornecedores_regime_regular: {padrao: 1.0, sensibilidade: 0.7, status: premissa_assumida,
+  descricao: "fração das aquisições creditáveis feita a fornecedores do regime regular; o resto (Simples Nacional, MEI, não contribuintes) não gera crédito pleno"}
+
+base_credito: {status: premissa_assumida,
+  descricao: "o valor da aquisição sem IBS/CBS no regime novo é igual à despesa contabilizada hoje; os tributos cumulativos embutidos hoje (PIS/Cofins, ISS, ICMS) saem do preço e o IBS/CBS entra por fora"}
+
+subcontas:
+  "8170300003": {nome: "Despesas de água, energia e gás", creditavel: true, confianca: media,
+                 item: {ncm: "27160000", cst: "000", cClassTrib: "000001", descricao: "energia elétrica"},
+                 justificativa: "energia é o item dominante; água e gás canalizado também têm tributação integral"}
+  "8170600002": {nome: "Despesas de aluguéis", creditavel: true, confianca: media,
+                 item: {nbs: "110022000", cst: "200", cClassTrib: "200027", descricao: "locação de imóveis não residenciais"},
+                 justificativa: "locação de agências e prédios (art. 261, redução de 70%); aluguel de equipamentos teria tributação integral; locador pessoa física não contribuinte não gera crédito (coberto pela sensibilidade de 70%)"}
+  "8171200009": {nome: "Despesas de comunicações", creditavel: true, confianca: alta,
+                 item: {nbs: "117013300", cst: "000", cClassTrib: "000001", descricao: "transmissão de dados em telecomunicações"},
+                 justificativa: "telecomunicações e correios com tributação integral"}
+  "8171500008": {nome: "Despesas de contribuições filantrópicas", creditavel: false, confianca: alta,
+                 justificativa: "doação sem contraprestação: não é aquisição de bem ou serviço"}
+  "8171800007": {nome: "Despesas de honorários", creditavel: true, confianca: baixa,
+                 item: {nbs: "113012000", cst: "200", cClassTrib: "200052", descricao: "serviços jurídicos (profissão intelectual)"},
+                 justificativa: "advogados, auditores e consultores (art. 127, redução de 30%); a subconta pode incluir honorários de administradores e conselheiros, que não geram crédito"}
+  "8172100005": {nome: "Despesas de manutenção e conservação de bens", creditavel: true, confianca: alta,
+                 item: {nbs: "120016000", cst: "000", cClassTrib: "000001", descricao: "manutenção de equipamentos de uso comercial"},
+                 justificativa: "serviços de manutenção com tributação integral"}
+  "8172400004": {nome: "Despesas de material", creditavel: true, confianca: media,
+                 item: {ncm: "48025610", cst: "000", cClassTrib: "000001", descricao: "papel A4 para escritório"},
+                 justificativa: "material de expediente e consumo com tributação integral; parte pode ser uso e consumo pessoal sem crédito (art. 57)"}
+  "8172700003": {nome: "Despesas de pessoal - benefícios", creditavel: false, confianca: alta,
+                 justificativa: "despesa de pessoal; benefícios em vale-refeição e plano de saúde são uso e consumo pessoal (art. 57), sem crédito"}
+  "8173000001": {nome: "Despesas de pessoal - encargos sociais", creditavel: false, confianca: alta,
+                 justificativa: "contribuições previdenciárias e FGTS: não são aquisição de bem ou serviço"}
+  "8173300000": {nome: "Despesas de pessoal - proventos", creditavel: false, confianca: alta,
+                 justificativa: "salários: relação de emprego, fora do campo de incidência (art. 6º)"}
+  "8173600009": {nome: "Despesas de pessoal - treinamento", creditavel: false, confianca: baixa,
+                 justificativa: "classificada como despesa de pessoal; cursos de terceiros poderiam gerar crédito com redução de 60% (educação), mas a parcela não é separável"}
+  "8173700002": {nome: "Despesas de remuneração de estagiários", creditavel: false, confianca: alta,
+                 justificativa: "bolsa de estágio: não é aquisição de bem ou serviço"}
+  "8173900008": {nome: "Despesas de processamento de dados", creditavel: true, confianca: alta,
+                 item: {nbs: "115090000", cst: "000", cClassTrib: "000001", descricao: "processamento de dados"},
+                 justificativa: "serviços de TI com tributação integral"}
+  "8174200006": {nome: "Despesas de promoções e relações públicas", creditavel: true, confianca: baixa,
+                 item: {nbs: "114013200", cst: "000", cClassTrib: "000001", descricao: "relações públicas"},
+                 justificativa: "eventos e relações públicas com tributação integral; brindes e entretenimento podem ser uso e consumo pessoal (art. 57)"}
+  "8174500005": {nome: "Despesas de propaganda e publicidade", creditavel: true, confianca: alta,
+                 item: {nbs: "114063300", cst: "000", cClassTrib: "000001", descricao: "espaço para propaganda na internet"},
+                 justificativa: "propaganda com tributação integral"}
+  "8174800004": {nome: "Despesas de publicações", creditavel: true, confianca: baixa,
+                 item: {nbs: "121013000", cst: "000", cClassTrib: "000001", descricao: "serviços de publicação"},
+                 justificativa: "publicação de balanços e editais com tributação integral; assinaturas de jornais e livros são imunes (cClassTrib 410008), sem crédito"}
+  "8175100002": {nome: "Despesas de seguros", creditavel: false, confianca: media,
+                 justificativa: "seguro é serviço financeiro do regime específico (art. 182, XI); o crédito do adquirente segue regra própria do regime de seguros e não é medido aqui (ver hipótese (e))"}
+  "8175400001": {nome: "Despesas de serviços do sistema financeiro", creditavel: false, confianca: media,
+                 justificativa: "serviço financeiro adquirido de outra instituição, tributado no regime específico; crédito do adquirente restrito (arts. 194 e 195)"}
+  "8175700000": {nome: "Despesas de serviços de terceiros", creditavel: true, confianca: media,
+                 item: {nbs: "118064000", cst: "000", cClassTrib: "000001", descricao: "serviços combinados de escritório e apoio administrativo"},
+                 justificativa: "terceirização de retaguarda, call center e cobrança com tributação integral"}
+  "8176000008": {nome: "Despesas de serviços de vigilância e segurança", creditavel: true, confianca: alta,
+                 item: {nbs: "118025000", cst: "000", cClassTrib: "000001", descricao: "guarda e escolta armada"},
+                 justificativa: "vigilância com tributação integral"}
+  "8176300007": {nome: "Despesas de serviços técnicos especializados", creditavel: true, confianca: media,
+                 item: {nbs: "115011000", cst: "000", cClassTrib: "000001", descricao: "consultoria em tecnologia da informação"},
+                 justificativa: "consultorias técnicas com tributação integral; a parte de profissões intelectuais teria redução de 30%"}
+  "8176600006": {nome: "Despesas de transporte", creditavel: true, confianca: media,
+                 item: {nbs: "105011500", cst: "000", cClassTrib: "000001", descricao: "transporte de malotes e valores"},
+                 justificativa: "transporte de valores e malotes com tributação integral"}
+  "8176900005": {nome: "Despesas tributárias", creditavel: false, confianca: alta,
+                 justificativa: "tributos (IPTU, taxas): não são aquisição de bem ou serviço"}
+  "8177200003": {nome: "Despesas de viagem ao exterior", creditavel: false, confianca: alta,
+                 justificativa: "serviço consumido no exterior, sem IBS/CBS"}
+  "8177500002": {nome: "Despesas de viagem no país", creditavel: true, confianca: baixa,
+                 item: {nbs: "103031100", cst: "200", cClassTrib: "200048", descricao: "hospedagem em hotel"},
+                 justificativa: "hotelaria (redução de 40%); passagens e diárias pagas a empregados podem ser uso e consumo pessoal (art. 57)"}
+  "8177700008": {nome: "Despesas de multas aplicadas pelo Banco Central", creditavel: false, confianca: alta,
+                 justificativa: "penalidade: não é aquisição"}
+  "8178100009": {nome: "Despesas de taxa de administração do fundo", creditavel: false, confianca: media,
+                 justificativa: "gestão de recursos é serviço financeiro do regime específico (art. 182, VIII)"}
+  "8179900002": {nome: "Outras despesas administrativas", creditavel: false, confianca: baixa,
+                 justificativa: "composição não divulgada; fica fora do crédito (o crédito fica subestimado na parte creditável desta subconta)"}
+
+# Fora do grupo 8.1.7, registradas para justificar a exclusão
+excluidas_fora_8_1_7:
+  "8181000000": {nome: "Despesas de amortização", justificativa: "amortização não é aquisição; o crédito do ativo intangível é tomado na aquisição e não é observável no resultado"}
+  "8182000009": {nome: "Despesas de depreciação", justificativa: "depreciação não é aquisição; o crédito do imobilizado é tomado integralmente na aquisição (art. 47), não ao longo da vida útil"}
+  "8182500004": {nome: "Perdas por redução ao valor recuperável de ativos de uso", justificativa: "ajuste contábil, sem aquisição"}
+
+# --- resultado da calculadora local (gerado por scripts/consultar_aquisicoes.py; não editar) ---
+calculadora:
+  versao:
+    versaoApp: 1.7.3
+    versaoDb: V0074
+    dataVersaoDb: '2026-11-26'
+  subcontas:
+    '8170300003':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8170600002':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 70.0
+        aliquota_efetiva_pct: 3.42
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 70.0
+        aliquota_efetiva_pct: 7.95
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 70.0
+        aliquota_efetiva_pct: 8.373
+        credito_adquirente: true
+    '8171200009':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8171800007':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 30.0
+        aliquota_efetiva_pct: 7.98
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 30.0
+        aliquota_efetiva_pct: 18.55
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 30.0
+        aliquota_efetiva_pct: 19.537
+        credito_adquirente: true
+    '8172100005':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8172400004':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8173900008':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8174200006':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8174500005':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8174800004':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8175700000':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8176000008':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8176300007':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8176600006':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 11.4
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 26.5
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 0.0
+        aliquota_efetiva_pct: 27.91
+        credito_adquirente: true
+    '8177500002':
+      '2027':
+        aliquota_nominal_pct: 11.4
+        reducao_pct: 40.0
+        aliquota_efetiva_pct: 6.84
+        credito_adquirente: true
+      2033_teto:
+        aliquota_nominal_pct: 26.5
+        reducao_pct: 40.0
+        aliquota_efetiva_pct: 15.9
+        credito_adquirente: true
+      2033_cgibs:
+        aliquota_nominal_pct: 27.91
+        reducao_pct: 40.0
+        aliquota_efetiva_pct: 16.746
+        credito_adquirente: true

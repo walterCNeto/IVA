@@ -2,8 +2,15 @@
 
 A simulação estima uma alíquota neutra de IBS+CBS entre 6,268% e 6,498% por trimestre (6,392% no período de 3T24 a 2T26),
 no tratamento padrão das perdas (PDD como proxy). A LC 227/2026 fixou a soma legal em 10,850% para 2027. Este documento
-testa três hipóteses para a diferença, mede cada uma em pontos percentuais (p.p.) da alíquota neutra e mostra o que fica
-sem explicação. Nenhum parâmetro foi ajustado para fechar a conta.
+testa quatro hipóteses para a diferença, (a) a (d), mede cada uma em pontos percentuais (p.p.) da alíquota neutra e mostra
+o que fica sem explicação. Uma quinta, (e), o crédito do cliente pessoa jurídica, é descrita sem medida. Nenhum
+parâmetro foi ajustado para fechar a conta.
+
+**Achado.** O crédito sobre as aquisições dos bancos (d) é a peça que faltava. Sem ele, a leitura mais favorável à lei
+deixava 3,643 p.p. (2027) e 3,961 p.p. (2033) sem explicação. Com ele, sobram 1,520 p.p. em 2027, e em 2033 a neutra
+combinada passa da alíquota legal em 1,000 p.p. (crédito a 26,500%) a 1,286 p.p. (27,910%). A alíquota legal fica
+dentro da faixa que dados públicos conseguem justificar, e a variação de carga sem o crédito (+86,085% em 2027) é só o
+limite superior sem o crédito das aquisições.
 
 Números de `dados_publicados/reconciliacao_aliquota.csv`, gerados por `rtclab/fin/reconciliacao.py` (chamado por
 `python -m rtclab.fin.simulacao`) e publicados por `scripts/publicar_dados.py`. Grupo de 10 conglomerados, 8 trimestres,
@@ -61,6 +68,12 @@ mínimo e o máximo da neutra recalculada trimestre a trimestre.
 | combinada: (a) com a carga no teto (c5) | 8,539 | 6,311 a 9,757 | +2,146 | 5,996 | +1,377 |
 | 2027 no mesmo ano: ISS mantido e § 10, sem (a) e (c) | 5,347 | 5,297 a 5,388 | −1,045 | 3,864 | −0,755 |
 | combinada de 2027: ISS mantido, § 10, (a) e teto (c5) | 7,207 | 5,137 a 8,303 | +0,814 | 5,089 | +0,470 |
+| **(d)** crédito sobre aquisições, alíquota de 2027 (11,400%) | 8,184 | 7,931 a 8,406 | +1,791 | 5,913 | +1,294 |
+| **(d)** idem, 70% dos fornecedores no regime regular | 7,646 | 7,432 a 7,830 | +1,254 | 5,525 | +0,906 |
+| **(d)** crédito sobre aquisições, 2033, teto (26,500%) | 10,557 | 10,134 a 10,991 | +4,164 | 7,628 | +3,009 |
+| **(d)** idem, 70% dos fornecedores no regime regular | 9,307 | 8,974 a 9,630 | +2,915 | 6,725 | +2,106 |
+| **(d)** crédito sobre aquisições, 2033, CGIBS (27,910%) | 10,778 | 10,339 a 11,233 | +4,386 | 7,788 | +3,169 |
+| **(d)** idem, 70% dos fornecedores no regime regular | 9,462 | 9,118 a 9,799 | +3,070 | 6,837 | +2,218 |
 
 ### (a) Exclusões do § 9º
 
@@ -77,7 +90,8 @@ Juntas, as exclusões elevam a neutra em 0,566 p.p. (6,958%) e explicam 12,696% 
 pequeno porque o ISS é 1,742% da base e a conversão de alíquota "por dentro" em "por fora" só pesa na proporção da
 própria alíquota.
 
-Efeito do § 9º nos cenários legais (débito com a opção ligada, mesma carga atual):
+Efeito do § 9º nos cenários legais (débito com a opção ligada, mesma carga atual). As variações desta tabela não
+abatem o crédito das aquisições (d) e são, portanto, limites superiores sem o crédito das aquisições:
 
 | tratamento | cenário | débito sem § 9º | débito com § 9º | diferença | variação sem § 9º (% da carga) | variação com § 9º (% da carga) |
 |---|---|---:|---:|---:|---:|---:|
@@ -117,53 +131,153 @@ menos deduções e ISS de 5% sobre tarifas. As Despesas Tributárias publicadas 
 - O máximo coerente com o dado é usar a carga no teto (c5): +1,338 p.p., para 7,730%, com faixa trimestral larga
   (5,840% a 8,725%), porque as Despesas Tributárias oscilam mais que a premissa.
 
+### (d) Crédito sobre as aquisições
+
+No regime novo o banco toma crédito do IBS/CBS pago nas aquisições (LC 214/2025, art. 47), e o fisco perde essa
+arrecadação. Para manter a receita, o débito sobre os serviços financeiros precisa cobrir a carga atual **mais** o
+crédito: a neutra passa de C/B para (C + Cr)/B.
+
+**Fonte.** Balancete Cosif do conglomerado prudencial (BCB, documento 4060), grupo 8.1.7 (despesas administrativas),
+aberto por subconta (`rtclab/fin/cosif.py`, sobre os arquivos baixados pelo coletor do repositório DadosBancoSafra). Os
+códigos de conglomerado do Cosif são os mesmos do IF.data. O resultado acumula no semestre, e junho e dezembro saem por
+diferença. A soma das subcontas fecha com o total 8.1.7 em todos os trimestres com abertura. Até 4T24 o arquivo público
+traz só o total do grupo. Nesses dois trimestres o total de cada instituição é aberto pela composição média da própria
+instituição em 2025-2026 (**premissa assumida**), que responde por 24,784% da despesa do período.
+
+**Classificação** (`rtclab/fin/aquisicoes_depara.yaml`). Cada subconta recebe um item representativo (NBS ou NCM),
+o cClassTrib e um grau de confiança. A alíquota efetiva e a redução vêm da calculadora local da Receita (v1.7.3, base
+V0074): `/dados-abertos` para a classificação e cálculo de um item de R$ 1.000 em São Paulo por cenário
+(`scripts/consultar_aquisicoes.py`).
+
+| subconta | item | cClassTrib | redução | confiança | despesa do período (R$ mil) |
+|---|---|---|---:|---|---:|
+| processamento de dados | NBS 1.1509.00.00 | 000001 | 0,000% | alta | 43.356.156,752 |
+| serviços técnicos especializados | NBS 1.1501.10.00 | 000001 | 0,000% | média | 27.629.669,982 |
+| serviços de terceiros | NBS 1.1806.40.00 | 000001 | 0,000% | média | 26.193.671,652 |
+| manutenção e conservação | NBS 1.2001.60.00 | 000001 | 0,000% | alta | 10.825.950,939 |
+| aluguéis | NBS 1.1002.20.00 | 200027 | 70,000% | média | 9.040.417,958 |
+| vigilância e segurança | NBS 1.1802.50.00 | 000001 | 0,000% | alta | 7.882.398,682 |
+| propaganda e publicidade | NBS 1.1406.33.00 | 000001 | 0,000% | alta | 7.766.495,948 |
+| honorários | NBS 1.1301.20.00 | 200052 | 30,000% | baixa | 6.020.280,942 |
+| comunicações | NBS 1.1701.33.00 | 000001 | 0,000% | alta | 5.614.717,608 |
+| promoções e relações públicas | NBS 1.1401.32.00 | 000001 | 0,000% | baixa | 4.410.093,276 |
+| transporte | NBS 1.0501.15.00 | 000001 | 0,000% | média | 3.947.968,985 |
+| água, energia e gás | NCM 2716.00.00 | 000001 | 0,000% | média | 3.472.649,808 |
+| viagem no país | NBS 1.0303.11.00 | 200048 | 40,000% | baixa | 1.540.771,672 |
+| material | NCM 4802.56.10 | 000001 | 0,000% | média | 1.501.622,082 |
+| publicações | NBS 1.2101.30.00 | 000001 | 0,000% | baixa | 82.972,942 |
+
+Valores exatos, a três casas, em `dados_publicados/aquisicoes_subcontas.csv`. A despesa creditável soma
+R$ 159.285.839,228 mil, 35,337% do grupo 8.1.7 e 66,036% das despesas administrativas do IF.data (que excluem pessoal).
+Por confiança: alta, R$ 75.445.719,929 mil (47,365%); média, R$ 71.786.000,467 mil; baixa,
+R$ 12.054.118,832 mil (7,568%).
+
+**Fora do crédito, com justificativa.** Pessoal (proventos, encargos, benefícios, treinamento, estagiários; 55,818% do
+grupo) não é aquisição de bem ou serviço. Despesas tributárias, multas e contribuições filantrópicas não são operação
+onerosa com fornecedor. Seguros e serviços do sistema financeiro são serviços financeiros do regime específico, cujo
+crédito ao adquirente segue regra própria (art. 195 e seguintes) e não foi medido. Viagem ao exterior é importação de
+serviço consumido fora do país. A taxa de administração do fundo é serviço financeiro. "Outras despesas
+administrativas" (R$ 19.331.050,944 mil) tem composição desconhecida e fica fora por prudência. Depreciação e amortização
+(grupo 8.1.8) não geram crédito na despesa: o crédito do ativo imobilizado é tomado na aquisição, que o balancete não
+mostra.
+
+**Alíquotas do crédito** (premissas assumidas, `aliquotas_credito` no YAML):
+
+- **2027:** CBS de referência de 11,300% (estimativa do TCU, a substituir pela resolução do Senado) mais IBS de 0,100%
+  (0,050% estadual e 0,050% municipal) = 11,400%.
+- **2033:** dois cenários, 26,500% (teto da LC 214) e 27,910% (estimativa do CGIBS).
+- Fornecedores: 100% no regime regular, com sensibilidade de 70%. Fornecedor do Simples Nacional transfere crédito
+  menor, aqui tratado como nenhum.
+- O valor da aquisição sem tributo é a despesa contabilizada hoje. Se o preço de hoje carrega PIS/Cofins e ISS que
+  saem do preço, o crédito em reais fica um pouco menor.
+
+**Resultado.** O crédito do período soma R$ 17.161.007,520 mil a 11,400%, R$ 39.891.815,728 mil a 26,500% e
+R$ 42.014.361,399 mil a 27,910%, isto é, 10,774%, 25,044% e 26,377% da despesa creditável, abaixo da alíquota nominal por
+causa das reduções de aluguéis, honorários e viagens. Sozinho, ele eleva a neutra de 6,392% para 8,184% (2027), 10,557%
+(2033, teto) e 10,778% (2033, CGIBS). Com 70% dos fornecedores no regime regular, 7,646%, 9,307% e 9,462%.
+
+### (e) Crédito ao cliente pessoa jurídica (não medido)
+
+O cliente pessoa jurídica no regime regular toma crédito do IBS/CBS que paga ao banco nas operações em que a lei o
+admite (LC 214/2025, arts. 194 e 195, e as regras da DeRE). Para o fisco, esse crédito é outra arrecadação perdida, e
+uma alíquota legal calibrada para a neutralidade da arrecadação **líquida** do setor precisa ser maior para compensá-lo.
+O efeito vai no mesmo sentido de (d) e aumentaria a alíquota neutra. Não há dado público que separe, por banco, a
+receita de serviços e de intermediação cobrada de pessoas jurídicas no regime regular, nem a parcela dessas operações
+que dá direito a crédito. Por isso a hipótese fica descrita e não medida, e não entra no resíduo.
+
 ## 4. O que sobra
 
-Na leitura mais favorável à lei, (a) e (c) juntas (exclusões do § 9º e carga no teto) levam a neutra a 8,539% no
-regime pleno. O efeito combinado (+2,146 p.p.) passa da soma das partes (0,566 + 1,338) porque a conversão "por fora"
-cresce com a carga. A hipótese (b), sozinha, joga contra.
+A combinação final soma, no mesmo ano da alíquota legal, as exclusões do § 9º (a), a carga atual no teto das Despesas
+Tributárias (c5) e o crédito sobre as aquisições (d):
 
-A comparação com 10,850% precisa ainda respeitar o ano:
+- **2027 (10,850%).** O ISS continua devido e o § 10 reduz a soma nas tarifas: t = (K + Cr + red·Y)/(X − K − Cr), com
+  K a carga sem o ISS, Y as tarifas e X a margem com tarifas.
+- **2033 (12,500%).** O ISS está extinto: t·B/(1+t) − Cr = carga, isto é, t = (carga + Cr)/(B − carga − Cr).
 
-- **2027 (10,850%).** O ISS continua devido e o § 10 reduz em 2,000 p.p. a soma nas tarifas. A neutra do mesmo ano só
-  precisa repor o PIS/Cofins: 5,347% sem (a) e (c), 7,207% com elas. A comparação no mesmo ano **aumenta** a distância
-  em 1,045 p.p.
-- **2033 (12,500%).** O ISS está extinto e não há redução. A comparação certa é com a neutra do regime pleno, 8,539%.
+| combinação, PDD como proxy | 2027 (10,850%) | 2033, crédito a 26,500% | 2033, crédito a 27,910% |
+|---|---:|---:|---:|
+| sem o crédito (Etapa 1): (a) e (c5) | 7,207 | 8,539 | 8,539 |
+| **(a), (c5) e (d): neutra combinada final (%)** | **9,330** | **13,500** | **13,786** |
+| faixa trimestral (%) | 7,027 a 10,609 | 10,749 a 15,140 | 11,002 a 15,453 |
+| **resíduo final (p.p.)** | **+1,520** | **−1,000** | **−1,286** |
+| resíduo em R$ mil, período, ordem de grandeza | 13.178.849,100 | −8.439.236,128 | −10.827.100,004 |
+| (a) e (d), carga da premissa (sem c5): neutra (%) | 7,737 | 11,803 | 12,080 |
+| resíduo (p.p.) | +3,113 | +0,697 | +0,420 |
+| (a) e (d) com 70% regular, carga da premissa: neutra (%) | 7,110 | 10,263 | 10,451 |
+| resíduo (p.p.) | +3,740 | +2,237 | +2,049 |
+| tratamento sem dedução, (a), (c5) e (d): resíduo (p.p.) | +4,300 | +3,098 | +2,906 |
 
-| | 2027 (10,850%) | 2033 (12,500%) |
-|---|---:|---:|
-| neutra combinada do mesmo ano, PDD como proxy (%) | 7,207 | 8,539 |
-| **resíduo sem explicação (p.p.)** | **3,643** | **3,961** |
-| resíduo em R$ mil, período, ordem de grandeza | 32.201.825,938 | 34.352.621,107 |
-| resíduo em % das despesas administrativas do período | 13,350 | 14,242 |
-| resíduo no tratamento sem dedução (p.p.) | 5,761 | 6,504 |
+Antes do crédito sobravam 3,643 p.p. (2027) e 3,961 p.p. (2033), cerca de um terço da alíquota legal. O crédito sobre
+aquisições é, de longe, a maior peça medida: +2,123 p.p. na combinação de 2027 e +4,961 a +5,247 p.p. na de 2033.
 
-Sobram entre 3,643 e 3,961 p.p., cerca de um terço da alíquota legal (33,576% em 2027 e 31,688% em 2033), mesmo na leitura mais favorável. Os dois resíduos
-são próximos: a trajetória de 10,850% a 12,500% acompanha a saída do ISS e a retirada do § 10, e a diferença de nível
-não vem do calendário da transição.
+Leitura do resíduo, sem forçar o fechamento:
 
-Candidatos não testados aqui, sem dado público para medir:
+- **2033.** Com a carga no teto e o crédito, a neutra combinada (13,500% a 13,786%) passa da alíquota legal de
+  12,500%. Com a carga da premissa, fica entre 11,803% e 12,080%, abaixo dela por 0,420 a 0,697 p.p. A alíquota legal
+  de 2033 está, portanto, **dentro** da faixa que a carga atual observável e o crédito das aquisições justificam. O
+  resíduo muda de sinal conforme a carga atual seja a da premissa ou a do teto, e esse é o intervalo de incerteza que
+  dados públicos permitem.
+- **2027.** Sobram 1,520 p.p. mesmo na leitura mais favorável, porque a alíquota do crédito de 2027 é baixa (11,400%,
+  quase só CBS) e o débito de 10,850% sobre os serviços financeiros recompõe também a carga do PIS/Cofins, que ainda é
+  a maior parte da carga substituída. A transição de 2027 a 2032 pede, então, uma alíquota acima da neutra do mesmo
+  ano. É compatível com a leitura de que a lei fixou a trajetória pela neutralidade de 2033 e não ano a ano.
+- **Sensibilidade.** Com 70% dos fornecedores no regime regular, o resíduo volta a 3,740 p.p. em 2027 e a 2,049 a
+  2,237 p.p. em 2033 (carga da premissa). No tratamento sem dedução de perdas a base é maior, e os resíduos ficam
+  entre 2,906 e 4,300 p.p.
+- **O que puxaria a neutra ainda para cima:** o crédito do cliente PJ (e), não medido; a parte creditável de "outras
+  despesas administrativas"; e os serviços financeiros adquiridos por outros bancos. **Para baixo:** fornecedores
+  fora do regime regular; o preço de hoje sem PIS/Cofins e ISS; a composição imputada de 2024.
 
-- **Crédito das aquisições.** No regime novo a instituição toma crédito do IBS/CBS pago nas aquisições (o motor tem
-  `credito_aquisicoes`, que a simulação com IF.data deixa em zero). A neutralidade arrecadatória exige alíquota
-  maior sobre a base para compensar esse crédito. O resíduo equivale a 13,350% a 14,242% das despesas administrativas
-  do período (R$ 241.209.469,668 mil). Essa é a ordem de grandeza do crédito com a alíquota de referência do regime
-  geral sobre a parte tributada dessas despesas. É o candidato mais forte, mas a parcela creditável não é publicada.
+Candidatos ainda não testados, sem dado público para medir:
+
 - **Amostra.** A lei calibra o setor inteiro (seguradoras, previdência, capitalização, cooperativas, IPs, consórcios,
   arranjos de pagamento), e a estimativa usa 10 conglomerados bancários.
 - **Conceito de receita.** A DRE do IF.data compensa resultados (câmbio, derivativos, ajustes a valor justo) que a base
   legal pode tratar de outro modo, e as linhas `a_classificar` e a conta 141857 mudam a base em alguns pontos
   percentuais.
-- **Escolha de política.** Nada na lei diz que 10,850% é a alíquota de neutralidade. O resíduo também é compatível com
-  aumento intencional de carga.
+- **Escolha de política.** Nada na lei diz que 10,850% é a alíquota de neutralidade. O resíduo de 2027 também é
+  compatível com aumento intencional de carga na transição.
 
-## 5. Onde está no código
+## 5. Consequência para a variação de carga
+
+A variação de carga sem o crédito (+86,085% em 2027 e +95,545% em 2033 no tratamento padrão) é o **limite superior sem
+o crédito das aquisições**, não previsão. Com o crédito, que é direito do banco pelo art. 47, a variação agregada cai
+para +58,061% em 2027 e fica entre +26,935% (crédito a 27,910%) e +30,401% (26,500%) em 2033. Com 70% dos fornecedores no
+regime regular, +66,468% em 2027 e +47,518% a +49,944% em 2033. A variação continua positiva porque o débito legal é
+calculado sem o § 9º, sem o crédito do cliente PJ e contra a carga atual da premissa, que fica abaixo do teto observado.
+
+## 6. Onde está no código
 
 - `rtclab/fin/parametros.yaml`: `aliquota_total` (soma e `reducao_iss` por ano, status `confirmado`),
   `iss_remanescente` (ADCT, art. 128), `exclusoes_par9`.
 - `rtclab/fin/regime_especifico.py`: `aliquota_legal(ano)`, `fracao_iss(ano)` e `apurar(..., exclusoes_par9=...)`. O
   débito é base × soma − parcela sujeita ao ISS × redução do § 10.
-- `rtclab/fin/simulacao.py`: cenários `legal_2027` e `legal_2033` nos dois tratamentos de perdas, com
-  `reducao_iss_pp` e `iss_remanescente` em `saidas/fin_simulacao.csv` e `saidas/fin_ranking.csv`.
+- `rtclab/fin/cosif.py`: despesas por subconta 8.1.7 do balancete Cosif (cache em `dados/cosif/`, fora do git).
+- `rtclab/fin/aquisicoes_depara.yaml` e `rtclab/fin/aquisicoes.py`: de-para das subcontas, alíquotas da calculadora e
+  cálculo do crédito; `scripts/consultar_aquisicoes.py` consulta a calculadora e grava o bloco `calculadora` do YAML.
+- `rtclab/fin/simulacao.py`: cenários `legal_2027`, `legal_2033_teto` e `legal_2033_cgibs` nos dois tratamentos de
+  perdas, com `reducao_iss_pp`, `iss_remanescente`, `credito_aquisicoes`, `credito_aquisicoes_70`,
+  `variacao_sem_credito_rs` e `aliquota_neutra_com_credito_pct` em `saidas/fin_simulacao.csv` e
+  `saidas/fin_ranking.csv`.
 - `rtclab/fin/reconciliacao.py`: as hipóteses deste documento (`saidas/fin_reconciliacao.csv`, publicado em
   `dados_publicados/reconciliacao_aliquota.csv`).

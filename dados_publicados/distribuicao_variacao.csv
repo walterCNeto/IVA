@@ -1,11 +1,13 @@
 tratamento_perdas,cenario,n_instituicoes,minimo,q1,mediana,q3,maximo
-proxy_pdd,legal_2027,10,79.080,85.284,90.832,100.567,109.912
-proxy_pdd,legal_2033,10,84.677,94.298,102.906,117.480,132.493
+proxy_pdd,legal_2027,10,46.379,58.239,63.142,66.722,71.485
+proxy_pdd,legal_2033_cgibs,10,4.616,21.237,33.501,37.825,46.031
+proxy_pdd,legal_2033_teto,10,8.661,26.359,36.657,42.193,49.447
 proxy_pdd,neutralidade,10,-5.539,-0.614,3.764,11.204,18.685
 proxy_pdd,neutralidade_mais_10,10,3.907,9.324,14.140,22.324,30.553
 proxy_pdd,neutralidade_menos_10,10,-14.985,-10.553,-6.613,0.084,6.816
-sem_deducao,legal_2027,10,121.523,123.970,141.889,171.685,218.687
-sem_deducao,legal_2033,10,139.305,143.414,160.800,199.706,245.968
+sem_deducao,legal_2027,10,88.830,95.875,113.405,134.615,197.392
+sem_deducao,legal_2033_cgibs,10,60.945,74.062,91.063,102.170,193.831
+sem_deducao,legal_2033_teto,10,65.118,77.440,94.586,107.486,196.465
 sem_deducao,neutralidade,10,-12.197,-10.314,-3.784,11.045,28.202
 sem_deducao,neutralidade_mais_10,10,-3.417,-1.346,5.838,22.149,41.023
 sem_deducao,neutralidade_menos_10,10,-20.978,-19.283,-13.405,-0.060,15.382

@@ -4,9 +4,13 @@ Por instituição e trimestre: base nova (motor `regime_especifico.apurar` sobre
 PIS/Cofins + ISS e três alíquotas de IBS+CBS:
 - neutralidade: Σ carga atual / Σ base nova das instituições no trimestre (espírito do art. 233);
 - neutralidade_mais_10 e neutralidade_menos_10: a mesma alíquota × 1,10 e × 0,90;
-- legal_2027 e legal_2033: a soma legal do art. 233 (LC 227/2026), 10,85% e 12,50%, com a redução do § 10 (2 p.p. em
-  2027, nenhuma em 2033) na parcela da base sujeita ao ISS (tarifas e comissões). Nos cenários legais o ISS ainda devido
-  no ano (todo em 2027, nada em 2033; ADCT, art. 128) soma-se ao débito novo antes da comparação com a carga atual.
+- legal_2027, legal_2033_teto e legal_2033_cgibs: a soma legal do art. 233 (LC 227/2026), 10,850% e 12,500%, com a
+  redução do § 10 (2,000 p.p. em 2027, nenhuma em 2033) na parcela da base sujeita ao ISS (tarifas e comissões), menos o
+  crédito sobre as aquisições (despesas administrativas Cosif 8.1.7, rtclab.fin.aquisicoes) à alíquota de referência do
+  regime geral do cenário: 11,400% em 2027; 26,500% (teto) ou 27,910% (estimativa do CGIBS) em 2033. O ISS ainda devido
+  no ano (todo em 2027, nada em 2033; ADCT, art. 128) soma-se ao débito antes da comparação com a carga atual.
+  `variacao_rs` é a variação com o crédito (100% dos fornecedores no regime regular); `variacao_credito_70_rs`, com 70%;
+  `variacao_sem_credito_rs`, sem crédito (limite superior).
 
 Carga atual, premissa assumida (o IF.data só publica "Despesas Tributárias" sem abertura):
 PIS/Cofins 4,65% × (receitas − despesas de intermediação, as mesmas linhas da base nova) e
@@ -23,7 +27,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from rtclab.fin import dere, ifdata
+from rtclab.fin import aquisicoes, cosif, dere, ifdata
 from rtclab.fin.regime_especifico import PARAM, TRATAMENTOS_PERDAS, aliquota_legal, apurar, fracao_iss
 
 DEPARA = yaml.safe_load(Path(__file__).with_name("depara_ifdata.yaml").read_text(encoding="utf-8"))
@@ -32,7 +36,9 @@ PIS_COFINS = 0.0465
 ISS = 0.05
 FONTE_CARGA = "premissa assumida"
 CENARIOS = {"neutralidade": 1.0, "neutralidade_mais_10": 1.10, "neutralidade_menos_10": 0.90}
-CENARIOS_LEGAIS = {"legal_2027": 2027, "legal_2033": 2033}   # art. 233, I e VI, e § 10
+# cenário legal -> (ano da alíquota do art. 233, cenário da alíquota do crédito em aquisicoes_depara.yaml)
+CENARIOS_LEGAIS = {"legal_2027": (2027, "2027"), "legal_2033_teto": (2033, "2033_teto"),
+                   "legal_2033_cgibs": (2033, "2033_cgibs")}
 ANO_MOTOR = 2027
 
 
@@ -101,34 +107,54 @@ def bases(dre: pd.DataFrame, tratamento_perdas: str = "proxy_pdd") -> pd.DataFra
     return out.reset_index()
 
 
-def simular(base: pd.DataFrame) -> pd.DataFrame:
-    """Cinco cenários por instituição e trimestre: três de neutralidade (calculada trimestre a trimestre e
-    separadamente em cada tratamento de perdas) e dois com a alíquota legal (art. 233). Colunas dos legais:
-    `reducao_iss_pp` (§ 10) e `iss_remanescente` (ISS ainda devido no ano, somado ao débito na variação)."""
+def simular(base: pd.DataFrame, credito: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Seis cenários por instituição e trimestre: três de neutralidade (calculada trimestre a trimestre e
+    separadamente em cada tratamento de perdas) e três com a alíquota legal (art. 233). Colunas dos legais:
+    `reducao_iss_pp` (§ 10), `iss_remanescente` (ISS ainda devido no ano, somado ao débito na variação),
+    `credito_aquisicoes` e `aliquota_neutra_com_credito_pct`. `credito`: saída de `creditos()` por (anomes, chave);
+    sem ele o crédito é zero."""
     if "tratamento_perdas" not in base:
         base = base.assign(tratamento_perdas="proxy_pdd")
+    cols_cred = [f"credito_{c}" for c in aquisicoes.CENARIOS_CREDITO]
+    cols_cred += [f"credito70_{c}" for c in aquisicoes.CENARIOS_CREDITO] + ["despesa_creditavel", "despesa_817"]
+    base = base.drop(columns=[c for c in cols_cred if c in base])
+    if credito is not None:
+        base = base.merge(credito, on=["anomes", "chave"], how="left")
+    for c in cols_cred:
+        base[c] = base[c].fillna(0.0) if c in base else 0.0
     if "base_iss" not in base:
         base = base.assign(base_iss=base.tarifas_comissoes.clip(lower=0).clip(upper=base.base_nova))
     soma = base.groupby(["tratamento_perdas", "anomes"])[["carga_atual", "base_nova"]].transform("sum")
     neutra = soma.carga_atual / soma.base_nova
     saidas = []
-    cenarios = [(c, f, None) for c, f in CENARIOS.items()] + [(c, None, a) for c, a in CENARIOS_LEGAIS.items()]
-    for cen, fator, ano in cenarios:
+    cenarios = [(c, f, None) for c, f in CENARIOS.items()] + [(c, None, l) for c, l in CENARIOS_LEGAIS.items()]
+    for cen, fator, leg in cenarios:
         s = base.copy()
         s.insert(0, "cenario", cen)
         s["aliquota_neutra_pct"] = 100 * neutra
-        if ano is None:
+        if leg is None:
             s["aliquota_pct"] = 100 * neutra * fator
             s["reducao_iss_pp"] = 0.0
             s["debito"] = s.base_nova * neutra * fator
             s["iss_remanescente"] = 0.0
+            s["credito_aquisicoes"] = s["credito_aquisicoes_70"] = 0.0
+            s["aliquota_neutra_com_credito_pct"] = float("nan")
         else:
+            ano, cc = leg
             aliq, red = aliquota_legal(ano)
             s["aliquota_pct"] = 100 * aliq
             s["reducao_iss_pp"] = 100 * red
             s["debito"] = s.base_nova * aliq - s.base_iss * red
             s["iss_remanescente"] = ISS * fracao_iss(ano) * s.tarifas_comissoes.clip(lower=0)
-        s["variacao_rs"] = s.debito + s.iss_remanescente - s.carga_atual
+            s["credito_aquisicoes"] = s[f"credito_{cc}"]
+            s["credito_aquisicoes_70"] = s[f"credito70_{cc}"]
+            g = s.groupby(["tratamento_perdas", "anomes"])
+            s["aliquota_neutra_com_credito_pct"] = 100 * (
+                g.carga_atual.transform("sum") + g.credito_aquisicoes.transform("sum")) / g.base_nova.transform("sum")
+        bruto = s.debito + s.iss_remanescente - s.carga_atual
+        s["variacao_sem_credito_rs"] = bruto
+        s["variacao_credito_70_rs"] = bruto - s.credito_aquisicoes_70
+        s["variacao_rs"] = bruto - s.credito_aquisicoes
         s["variacao_pct_resultado_intermediacao"] = 100 * s.variacao_rs / s.resultado_intermediacao.where(
             s.resultado_intermediacao != 0)
         s["efeito_custo_credito_bps"] = 1e4 * s.variacao_rs / s.carteira_credito.where(s.carteira_credito > 0)
@@ -139,11 +165,13 @@ def simular(base: pd.DataFrame) -> pd.DataFrame:
 def ranking(sim: pd.DataFrame) -> pd.DataFrame:
     """Acumulado dos trimestres por cenário e instituição, ordenado pela variação de carga (% da carga atual)."""
     g = sim.groupby(["tratamento_perdas", "cenario", "chave", "instituicao", "is_safra"])
-    r = g[["base_nova", "debito", "carga_atual", "variacao_rs", "resultado_intermediacao"]].sum()
+    r = g[["base_nova", "debito", "credito_aquisicoes", "carga_atual", "variacao_rs", "variacao_sem_credito_rs",
+           "resultado_intermediacao"]].sum()
     r["carteira_media"] = g["carteira_credito"].mean()
     r["trimestres"] = g.size()
     r = r.reset_index()
     r["variacao_carga_pct"] = 100 * r.variacao_rs / r.carga_atual
+    r["variacao_sem_credito_pct"] = 100 * r.variacao_sem_credito_rs / r.carga_atual
     r["variacao_pct_resultado_intermediacao"] = 100 * r.variacao_rs / r.resultado_intermediacao
     r["efeito_custo_credito_bps_aa"] = 1e4 * r.variacao_rs / r.carteira_media * 4 / r.trimestres
     pares = r[~r.is_safra].groupby(["tratamento_perdas", "cenario"])["variacao_carga_pct"].median()
@@ -184,9 +212,27 @@ def diag_a_classificar(dre: pd.DataFrame) -> pd.DataFrame:
     return out.reindex(out.valor.abs().sort_values(ascending=False).index).reset_index(drop=True)
 
 
-def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.DataFrame, pd.DataFrame]:
+def creditos(desp: pd.DataFrame) -> pd.DataFrame:
+    """Crédito sobre aquisições por (anomes, chave), com 100% (credito_<cenário>) e 70% (credito70_<cenário>) dos
+    fornecedores no regime regular."""
+    c100 = aquisicoes.credito(desp, aquisicoes.FRACAO_REGULAR)
+    c70 = aquisicoes.credito(desp, aquisicoes.FRACAO_SENSIBILIDADE)
+    c70 = c70[["anomes", "chave", *[f"credito_{c}" for c in aquisicoes.CENARIOS_CREDITO]]].rename(
+        columns={f"credito_{c}": f"credito70_{c}" for c in aquisicoes.CENARIOS_CREDITO})
+    return c100.merge(c70, on=["anomes", "chave"])
+
+
+def despesas_cosif(dre: pd.DataFrame, trimestres: list[str], cosif_cache: Path | None = None,
+                   cosif_bronze: Path | None = None) -> pd.DataFrame:
+    codigos = dict(dre[["cod_conglomerado", "chave"]].drop_duplicates().itertuples(index=False))
+    return cosif.despesas_trimestrais(trimestres, codigos, cosif_cache or cosif.CACHE, cosif_bronze)
+
+
+def rodar(trimestres: list[str], saida: Path | None = None, cosif_cache: Path | None = None,
+          cosif_bronze: Path | None = None, **kw) -> tuple[pd.DataFrame, pd.DataFrame]:
     dre = ifdata.dre_trimestral(trimestres, **kw)
-    sim = simular(pd.concat([bases(dre, t) for t in TRATAMENTOS_PERDAS], ignore_index=True))
+    desp = despesas_cosif(dre, trimestres, cosif_cache, cosif_bronze)
+    sim = simular(pd.concat([bases(dre, t) for t in TRATAMENTOS_PERDAS], ignore_index=True), creditos(desp))
     rk = ranking(sim)
     estoque = ifdata.saldos(trimestres, "rel2", set(DEPARA["auxiliares"]["estoque_provisao"]), **kw)
     prazo = efeito_prazo(sim, estoque)
@@ -195,6 +241,8 @@ def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.Da
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
         rec.round(3).to_csv(saida / "fin_reconciliacao.csv", index=False, float_format="%.3f")
+        aquisicoes.resumo_subcontas(desp).round(3).to_csv(saida / "fin_aquisicoes_subcontas.csv", index=False,
+                                                          float_format="%.3f")
         prazo.round(3).to_csv(saida / "fin_efeito_prazo.csv", index=False, float_format="%.3f")
         diag_a_classificar(dre).round(3).to_csv(saida / "diag_a_classificar.csv", index=False, float_format="%.3f")
         dere.divergencias(DEPARA, dre).round(3).to_csv(saida / "divergencias_dere.csv", index=False,
@@ -211,10 +259,11 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--bronze", type=Path, help="pasta data/bronze/bcb_ifdata do coletor safra_dados")
     ap.add_argument("--sem-rede", action="store_true")
+    ap.add_argument("--cosif-bronze", type=Path, help="pasta data/bronze/bcb_cosif do coletor safra_dados")
     ap.add_argument("--saida", type=Path, default=ifdata.RAIZ / "saidas")
     a = ap.parse_args()
     tri = ifdata.ultimos_trimestres(a.n)
-    sim, rk = rodar(tri, a.saida, bronze=a.bronze, rede=not a.sem_rede)
+    sim, rk = rodar(tri, a.saida, cosif_bronze=a.cosif_bronze, bronze=a.bronze, rede=not a.sem_rede)
     n = sim[sim.cenario == "neutralidade"]
     neutra = n.pivot_table(index="anomes", columns="tratamento_perdas", values="aliquota_pct", aggfunc="first")
     print("alíquota neutra por trimestre (%), por tratamento de perdas:")
@@ -226,7 +275,7 @@ def main() -> None:
         sel = rk[(rk.cenario == "neutralidade") & (rk.tratamento_perdas == t)]
         print(sel[cols].round(3).to_string(index=False))
     print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv, divergencias_dere.csv, "
-          "depara_baixa_confianca.csv, fin_efeito_prazo.csv, fin_reconciliacao.csv")
+          "depara_baixa_confianca.csv, fin_efeito_prazo.csv, fin_reconciliacao.csv, fin_aquisicoes_subcontas.csv")
 
 
 if __name__ == "__main__":

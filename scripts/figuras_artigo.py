@@ -25,7 +25,9 @@ CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidad
 CENARIOS_TXT = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidade +10%",
                 "neutralidade_menos_10": "Neutralidade −10%"}
 TRATAMENTOS = {"proxy_pdd": "PDD como \\textit{proxy}", "sem_deducao": "Sem dedução"}
-LEGAIS = {"legal_2027": "Legal 2027 (10,850\\%)", "legal_2033": "Legal 2033 (12,500\\%)"}
+LEGAIS = {"legal_2027": "2027 (10,850\\%; crédito a 11,400\\%)",
+          "legal_2033_teto": "2033 (12,500\\%; crédito a 26,500\\%)",
+          "legal_2033_cgibs": "2033 (12,500\\%; crédito a 27,910\\%)"}
 HIPOTESES = {  # linhas da tabela de reconciliação (rtclab/fin/reconciliacao.py)
     "referencia": "Referência: motor, regime pleno, sem § 9º",
     "a1_par9_iss": "(a) § 9º, II: ISS fora da base",
@@ -41,6 +43,13 @@ HIPOTESES = {  # linhas da tabela de reconciliação (rtclab/fin/reconciliacao.p
     "combinada_a_c5": "Combinada: (a) com carga no teto",
     "neutra_2027_mesmo_ano": "2027 no mesmo ano: ISS mantido e § 10",
     "combinada_2027_mesmo_ano": "Combinada de 2027: ISS mantido, § 10, (a) e teto",
+    "d_credito_2027": "(d) Crédito das aquisições a 11,400\\% (2027)",
+    "d_credito_2027_70": "(d) Idem, 70\\% dos fornecedores no regime regular",
+    "d_credito_2033_teto": "(d) Crédito das aquisições a 26,500\\% (2033)",
+    "d_credito_2033_cgibs": "(d) Crédito das aquisições a 27,910\\% (2033)",
+    "final_2027_a_c5_d": "Final de 2027: ISS mantido, § 10, (a), teto e (d)",
+    "final_2033_teto_a_c5_d": "Final de 2033: (a), teto e (d) a 26,500\\%",
+    "final_2033_cgibs_a_c5_d": "Final de 2033: (a), teto e (d) a 27,910\\%",
 }
 TRATAMENTOS_TXT = {"proxy_pdd": "PDD como proxy", "sem_deducao": "Sem dedução de perdas"}
 DESTINOS = {"intermediacao_credito": "receita: crédito", "arrendamento_financeiro": "receita: arrendamento",
@@ -141,17 +150,20 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
 
     # Tabela 4b: cenários com a alíquota legal (art. 233), acumulado do grupo e distribuição entre instituições
     acc_leg = ag[ag.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"])[
-        ["base_nova", "debito", "iss_remanescente", "carga_atual", "variacao_rs"]].sum()
+        ["base_nova", "debito", "iss_remanescente", "credito_aquisicoes", "carga_atual", "variacao_rs",
+         "variacao_credito_70_rs", "variacao_sem_credito_rs"]].sum()
     dl = dist_leg.set_index(["tratamento_perdas", "cenario"])
     linhas = []
     for t in TRATAMENTOS:
         for c in LEGAIS:
             r = acc_leg.loc[(t, c)]
-            linhas.append([TRATAMENTOS[t], LEGAIS[c], br(r.debito), br(r.iss_remanescente), br(r.variacao_rs),
-                           br(100 * r.variacao_rs / r.carga_atual), br(dl.loc[(t, c), "minimo"]),
+            linhas.append([TRATAMENTOS[t], LEGAIS[c], br(r.debito), br(r.iss_remanescente), br(r.credito_aquisicoes),
+                           br(100 * r.variacao_rs / r.carga_atual), br(100 * r.variacao_credito_70_rs / r.carga_atual),
+                           br(100 * r.variacao_sem_credito_rs / r.carga_atual), br(dl.loc[(t, c), "minimo"]),
                            br(dl.loc[(t, c), "mediana"]), br(dl.loc[(t, c), "maximo"])])
-    tabela(tab / "tab_legal.tex", ["Tratamento", "Cenário", "Débito", "ISS remanescente", "Variação", "Variação (\\%)",
-                                    "Mín. (\\%)", "Mediana (\\%)", "Máx. (\\%)"], linhas, "llrrrrrrr")
+    tabela(tab / "tab_legal.tex", ["Tratamento", "Cenário", "Débito", "ISS rem.", "Crédito", "Com crédito (\\%)",
+                                    "70\\% regular (\\%)", "Limite sup. sem crédito (\\%)", "Mín. (\\%)",
+                                    "Mediana (\\%)", "Máx. (\\%)"], linhas, "p{1.6cm}p{2.4cm}rrrrrrrrr")
     gerados.append(tab / "tab_legal.tex")
 
     # Tabela 4c: reconciliação entre a alíquota neutra e a legal
@@ -161,14 +173,31 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
         linhas.append([tex_esc(rot).replace("\\\\%", "\\%"), br(p_.aliquota_neutra_pct),
                        f"{br(p_.aliquota_min_pct)} a {br(p_.aliquota_max_pct)}",
                        br(p_.efeito_pp), br(s_.aliquota_neutra_pct), br(s_.efeito_pp)])
-    rod = [[f"Resíduo: {lab}", br(100 * rec.loc[("proxy_pdd", h), "aliquota_neutra_pct"] / 100), "",
+    rod = [[f"Resíduo {lab}", br(100 * rec.loc[("proxy_pdd", h), "aliquota_neutra_pct"] / 100), "",
             br(rec.loc[("proxy_pdd", h), "efeito_pp"]), "", br(rec.loc[("sem_deducao", h), "efeito_pp"])]
-           for h, lab in (("residuo_legal_2027", "legal de 2027 menos a combinada de 2027"),
-                          ("residuo_legal_2033", "legal de 2033 menos a combinada"))]
+           for h, lab in (("residuo_legal_2027", "2027, sem o crédito"),
+                          ("residuo_legal_2033", "2033, sem o crédito"),
+                          ("residuo_final_2027_a_c5_d", "final de 2027, com o crédito"),
+                          ("residuo_final_2033_teto_a_c5_d", "final de 2033, crédito a 26,500\\%"),
+                          ("residuo_final_2033_cgibs_a_c5_d", "final de 2033, crédito a 27,910\\%"))]
     tabela(tab / "tab_reconciliacao.tex", ["Hipótese", "Neutra (\\%)", "Faixa trimestral (\\%)", "Efeito (p.p.)",
                                             "Neutra, sem dedução (\\%)", "Efeito (p.p.)"], linhas,
            "p{5.6cm}rrrrr", rod)
     gerados.append(tab / "tab_reconciliacao.tex")
+
+    # Tabela 4d: crédito sobre aquisições por subconta Cosif 8.1.7 (creditáveis)
+    sub = pd.read_csv(dados / "aquisicoes_subcontas.csv", dtype={"conta": str, "cClassTrib": str})
+    cr = sub[sub.creditavel]
+    nome = lambda n: n.replace("(-) DESPESAS DE ", "").lower()  # noqa: E731
+    linhas = [[tex_esc(nome(r.nome_conta)), r.cClassTrib, {"alta": "alta", "media": "média", "baixa": "baixa"}[
+        r.confianca], br(r.despesa), br(r.aliquota_2027_pct), br(r.aliquota_2033_teto_pct), br(r.credito_2027),
+               br(r.credito_2033_teto)] for r in cr.itertuples()]
+    tabela(tab / "tab_aquisicoes.tex", ["Subconta", "cClassTrib", "Confiança", "Despesa", "Alíq. 2027 (\\%)",
+                                         "Alíq. 2033 (\\%)", "Crédito 2027", "Crédito 2033"], linhas,
+           "p{4.2cm}llrrrrr", [["Total creditável", "", "", br(cr.despesa.sum()), br(100 * cr.credito_2027.sum() /
+                                cr.despesa.sum()), br(100 * cr.credito_2033_teto.sum() / cr.despesa.sum()),
+                                br(cr.credito_2027.sum()), br(cr.credito_2033_teto.sum())]])
+    gerados.append(tab / "tab_aquisicoes.tex")
 
     # Tabela 5: efeito de prazo
     linhas = [[tri(r.anomes), br(r.pdd_liquida), br(r.aumento_estoque), br(r.proxy_baixa), br(r.descasamento),
@@ -291,13 +320,37 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
     rp, rs = rec.loc["proxy_pdd"], rec.loc["sem_deducao"]
     ref = rp.loc["referencia", "aliquota_neutra_pct"]
     pdd_leg = ag[(ag.tratamento_perdas == "proxy_pdd") & (ag.cenario == "neutralidade")]
+
+    def pct(t: str, c: str, col: str) -> float:
+        return 100 * acc_leg.loc[(t, c), col] / acc_leg.loc[(t, c), "carga_atual"]
     m.update({
-        "LegalVinteSetePct": 100 * acc_leg.loc[("proxy_pdd", "legal_2027"), "variacao_rs"] / acc_leg.loc[
-            ("proxy_pdd", "legal_2027"), "carga_atual"],
-        "LegalTrintaTresPct": 100 * acc_leg.loc[("proxy_pdd", "legal_2033"), "variacao_rs"] / acc_leg.loc[
-            ("proxy_pdd", "legal_2033"), "carga_atual"],
-        "LegalVinteSeteSemPct": 100 * acc_leg.loc[("sem_deducao", "legal_2027"), "variacao_rs"] / acc_leg.loc[
-            ("sem_deducao", "legal_2027"), "carga_atual"],
+        # sem o crédito: limite superior sem o crédito das aquisições
+        "LegalVinteSetePct": pct("proxy_pdd", "legal_2027", "variacao_sem_credito_rs"),
+        "LegalTrintaTresPct": pct("proxy_pdd", "legal_2033_teto", "variacao_sem_credito_rs"),
+        "LegalVinteSeteSemPct": pct("sem_deducao", "legal_2027", "variacao_sem_credito_rs"),
+        # com o crédito: resultado principal
+        "CredVinteSetePct": pct("proxy_pdd", "legal_2027", "variacao_rs"),
+        "CredTetoPct": pct("proxy_pdd", "legal_2033_teto", "variacao_rs"),
+        "CredCgibsPct": pct("proxy_pdd", "legal_2033_cgibs", "variacao_rs"),
+        "CredVinteSeteSetentaPct": pct("proxy_pdd", "legal_2027", "variacao_credito_70_rs"),
+        "CredTetoSetentaPct": pct("proxy_pdd", "legal_2033_teto", "variacao_credito_70_rs"),
+        "CredCgibsSetentaPct": pct("proxy_pdd", "legal_2033_cgibs", "variacao_credito_70_rs"),
+        "CredVinteSeteSemPct": pct("sem_deducao", "legal_2027", "variacao_rs"),
+        "CredTetoSemPct": pct("sem_deducao", "legal_2033_teto", "variacao_rs"),
+        "CredCgibsSemPct": pct("sem_deducao", "legal_2033_cgibs", "variacao_rs"),
+        "CredVinteSete": acc_leg.loc[("proxy_pdd", "legal_2027"), "credito_aquisicoes"],
+        "CredTeto": acc_leg.loc[("proxy_pdd", "legal_2033_teto"), "credito_aquisicoes"],
+        "CredCgibs": acc_leg.loc[("proxy_pdd", "legal_2033_cgibs"), "credito_aquisicoes"],
+        "CredVinteSeteMin": dl.loc[("proxy_pdd", "legal_2027"), "minimo"],
+        "CredVinteSeteMed": dl.loc[("proxy_pdd", "legal_2027"), "mediana"],
+        "CredVinteSeteMax": dl.loc[("proxy_pdd", "legal_2027"), "maximo"],
+        "CredTetoMed": dl.loc[("proxy_pdd", "legal_2033_teto"), "mediana"],
+        "CredCgibsMed": dl.loc[("proxy_pdd", "legal_2033_cgibs"), "mediana"],
+        "CredDespesa": cr.despesa.sum(), "CredDespesaPct": 100 * cr.despesa.sum() / sub.despesa.sum(),
+        "CredDespesaAdmPct": 100 * cr.despesa.sum() / rp.loc["residuo_legal_2027", "base"],
+        "CredImputadaPct": 100 * sub.despesa_imputada.sum() / sub.despesa.sum(),
+        "CredPessoalPct": 100 * sub[sub.conta.isin(["8172700003", "8173000001", "8173300000", "8173600009",
+                                                     "8173700002"])].despesa.sum() / sub.despesa.sum(),
         "LegalVinteSeteVar": acc_leg.loc[("proxy_pdd", "legal_2027"), "variacao_rs"],
         "LegalVinteSeteMin": dl.loc[("proxy_pdd", "legal_2027"), "minimo"],
         "LegalVinteSeteMed": dl.loc[("proxy_pdd", "legal_2027"), "mediana"],
@@ -323,6 +376,25 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
         "RecResTrintaTresAdm": 100 * rp.loc["residuo_legal_2033", "carga"] / rp.loc["residuo_legal_2033", "base"],
         "RecResVinteSeteSem": rs.loc["residuo_legal_2027", "efeito_pp"],
         "RecResTrintaTresSem": rs.loc["residuo_legal_2033", "efeito_pp"],
+        "RecDVinteSete": rp.loc["d_credito_2027", "aliquota_neutra_pct"],
+        "RecDVinteSeteEf": rp.loc["d_credito_2027", "efeito_pp"],
+        "RecDVinteSeteSetenta": rp.loc["d_credito_2027_70", "aliquota_neutra_pct"],
+        "RecDTeto": rp.loc["d_credito_2033_teto", "aliquota_neutra_pct"],
+        "RecDCgibs": rp.loc["d_credito_2033_cgibs", "aliquota_neutra_pct"],
+        "RecFinalVinteSete": rp.loc["final_2027_a_c5_d", "aliquota_neutra_pct"],
+        "RecFinalTeto": rp.loc["final_2033_teto_a_c5_d", "aliquota_neutra_pct"],
+        "RecFinalCgibs": rp.loc["final_2033_cgibs_a_c5_d", "aliquota_neutra_pct"],
+        "RecFinalPremTeto": rp.loc["final_2033_teto_a_d", "aliquota_neutra_pct"],
+        "RecFinalPremCgibs": rp.loc["final_2033_cgibs_a_d", "aliquota_neutra_pct"],
+        "RecResFinalVinteSete": rp.loc["residuo_final_2027_a_c5_d", "efeito_pp"],
+        "RecResFinalTeto": rp.loc["residuo_final_2033_teto_a_c5_d", "efeito_pp"],
+        "RecResFinalCgibs": rp.loc["residuo_final_2033_cgibs_a_c5_d", "efeito_pp"],
+        "RecResFinalTetoAbs": -rp.loc["residuo_final_2033_teto_a_c5_d", "efeito_pp"],
+        "RecResFinalCgibsAbs": -rp.loc["residuo_final_2033_cgibs_a_c5_d", "efeito_pp"],
+        "RecResFinalVinteSeteSetenta": rp.loc["residuo_final_2027_a_d70", "efeito_pp"],
+        "RecResFinalVinteSeteSem": rs.loc["residuo_final_2027_a_c5_d", "efeito_pp"],
+        "RecResFinalTetoSem": rs.loc["residuo_final_2033_teto_a_c5_d", "efeito_pp"],
+        "RecResFinalCgibsSem": rs.loc["residuo_final_2033_cgibs_a_c5_d", "efeito_pp"],
     })
     for t, tt in [("proxy_pdd", "Proxy"), ("sem_deducao", "Sem")]:
         for c, cc in [("neutralidade", "Neutra"), ("neutralidade_mais_10", "Mais"), ("neutralidade_menos_10", "Menos")]:

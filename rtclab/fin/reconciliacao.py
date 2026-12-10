@@ -9,7 +9,11 @@ diferença: o que as hipóteses não explicam fica como resíduo.
     proporção da receita de crédito e menos as perdas de crédito do tratamento);
 (c) carga atual subestimada pela premissa (PIS/Cofins 4,65% e ISS 5%): PIS/Cofins sem dedução da PDD, PIS/Cofins
     também sobre as outras receitas operacionais, captação deduzida por inteiro (sem o rateio do art. 202), ISS de 2% e,
-    como teto, as Despesas Tributárias publicadas no IF.data.
+    como teto, as Despesas Tributárias publicadas no IF.data;
+(d) crédito sobre as aquisições (despesas administrativas Cosif 8.1.7, rtclab.fin.aquisicoes): a neutra passa a repor
+    a carga atual mais o crédito, (C + Cr)/B, com a alíquota do crédito de 2027 (11,400%) e as duas de 2033 (26,500% e
+    27,910%), e 70% dos fornecedores no regime regular como sensibilidade.
+O crédito ao cliente PJ (e) não muda a arrecadação do banco e só é descrito em docs/reconciliacao_aliquota.md.
 
 Saída agregada (sem instituição): uma linha por tratamento de perdas e hipótese, com a alíquota neutra do período,
 mínimo e máximo por trimestre e o efeito em p.p. Valores em R$ mil, 3 casas.
@@ -18,6 +22,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from rtclab.fin.aquisicoes import CENARIOS_CREDITO
 from rtclab.fin.regime_especifico import PARAM, aliquota_legal
 
 PIS_COFINS = 0.0465
@@ -117,6 +122,32 @@ def reconciliar(sim: pd.DataFrame, comp: pd.DataFrame) -> pd.DataFrame:
         X, Y, K = B - iss, (Bi - iss).clip(lower=0), dt - iss
         r.append(_linha(trat, "combinada_2027_mesmo_ano", "combinada",
                         "2027: ISS mantido, § 10, § 9º (I e II) e carga no teto (c5)", K + red27 * Y, X - K, ref))
+        # (d) crédito sobre aquisições
+        cr = {c: x[f"credito_{c}"] if f"credito_{c}" in x else 0.0 * B for c in CENARIOS_CREDITO}
+        cr70 = {c: x[f"credito70_{c}"] if f"credito70_{c}" in x else 0.0 * B for c in CENARIOS_CREDITO}
+        for c in CENARIOS_CREDITO:
+            r.append(_linha(trat, f"d_credito_{c}", "d", f"crédito sobre aquisições, alíquota {c}", C + cr[c], B, ref))
+            r.append(_linha(trat, f"d_credito_{c}_70", "d", f"crédito sobre aquisições, alíquota {c}, 70% dos "
+                            "fornecedores no regime regular", C + cr70[c], B, ref))
+        # combinadas com crédito (d). 2027 no mesmo ano (ISS mantido e somado, § 10, § 9º):
+        #   t·X/(1+t) − red·Y/(1+t) − Cr + I = carga  =>  t = (K + Cr + red·Y)/(X − K − Cr), K = carga − I
+        # 2033 (ISS extinto; § 9º, I):  t·B/(1+t) − Cr = carga  =>  t = (carga + Cr)/(B − carga − Cr)
+        def c27(carga, cred):
+            k = carga - iss
+            return k + cred + red27 * Y, X - k - cred
+
+        def c33(carga, cred):
+            return carga + cred, B - carga - cred
+        r.append(_linha(trat, "combinada_2033", "combinada", "2033: § 9º, I, e carga no teto (c5), sem ISS",
+                        *c33(dt, 0.0), ref))
+        finais = [("2027", "2027", c27), ("2033_teto", "2033_teto", c33), ("2033_cgibs", "2033_cgibs", c33)]
+        for nome, c, f in finais:
+            r.append(_linha(trat, f"final_{nome}_a_d", "final", f"{nome}: § 9º e crédito (d), carga da premissa",
+                            *f(C, cr[c]), ref))
+            r.append(_linha(trat, f"final_{nome}_a_d70", "final", f"{nome}: § 9º e crédito (d) com 70% dos "
+                            "fornecedores no regime regular, carga da premissa", *f(C, cr70[c]), ref))
+            r.append(_linha(trat, f"final_{nome}_a_c5_d", "final", f"{nome}: § 9º, carga no teto (c5) e crédito (d)",
+                            *f(dt, cr[c]), ref))
         out += r
         tab = pd.DataFrame(r).set_index("hipotese")
         adm = x.despesas_administrativas.sum()
@@ -129,4 +160,16 @@ def reconciliar(sim: pd.DataFrame, comp: pd.DataFrame) -> pd.DataFrame:
                                      "R$ mil sem explicação; base = despesas administrativas",
                         "carga": resid_rs, "base": adm, "aliquota_neutra_pct": 100 * leg,
                         "aliquota_min_pct": float("nan"), "aliquota_max_pct": float("nan"), "efeito_pp": resid_pp})
+        # resíduo final, com o crédito (negativo: a neutra combinada passa da alíquota legal)
+        for nome, leg in (("2027", leg27), ("2033_teto", leg33), ("2033_cgibs", leg33)):
+            for sufixo in ("a_d", "a_d70", "a_c5_d"):
+                comb = tab.loc[f"final_{nome}_{sufixo}"]
+                resid_pp = 100 * leg - comb.aliquota_neutra_pct
+                out.append({"tratamento_perdas": trat, "hipotese": f"residuo_final_{nome}_{sufixo}",
+                            "grupo": "resíduo final",
+                            "descricao": f"alíquota legal {100 * leg:.3f}% menos a combinada final {sufixo} (p.p.); "
+                                         "carga = R$ mil sem explicação; base = despesas administrativas",
+                            "carga": resid_pp / 100 * comb.base, "base": adm, "aliquota_neutra_pct": 100 * leg,
+                            "aliquota_min_pct": float("nan"), "aliquota_max_pct": float("nan"),
+                            "efeito_pp": resid_pp})
     return pd.DataFrame(out)

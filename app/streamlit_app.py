@@ -35,6 +35,8 @@ CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidad
             "neutralidade_menos_10": "Neutralidade −10%"}
 CINZA = {"escuro": "#222222", "medio": "#7a7a7a", "claro": "#c4c4c4"}
 ANOS_LEGAIS = (2027, 2033)   # anos marcados no gráfico do simulador (art. 233, I e VI)
+CENARIOS_LEGAIS = {"legal_2027": "2027 (crédito a 11,400%)", "legal_2033_teto": "2033 (crédito a 26,500%)",
+                   "legal_2033_cgibs": "2033 (crédito a 27,910%)"}
 
 
 # ---------- utilidades ----------
@@ -81,6 +83,12 @@ def modo_nominal() -> bool:
 def carregar_publicados() -> dict[str, pd.DataFrame]:
     return {n: pd.read_csv(PUBLICADOS / f"{n}.csv", dtype={"anomes": str} if n != "distribuicao_variacao" else None)
             for n in ("agregado_fin", "distribuicao_variacao", "efeito_prazo_grupo")}
+
+
+@st.cache_data
+def carregar_aquisicoes() -> pd.DataFrame | None:
+    arq = PUBLICADOS / "aquisicoes_subcontas.csv"
+    return pd.read_csv(arq, dtype={"conta": str, "cClassTrib": str}) if arq.is_file() else None
 
 
 @st.cache_data
@@ -161,9 +169,17 @@ def aba_visao_geral() -> None:
         "2032 e **12,500% em 2033** (e daí em diante, art. 189, II). Para os serviços sujeitos ao ISS, a soma cai "
         "2,000 p.p. em 2027 e 2028 e 1,800 a 1,200 p.p. de 2029 a 2032 (§ 10). A base exclui o próprio IBS/CBS e o "
         "ISS (§ 9º). O app compara essas alíquotas com a **alíquota neutra**, a que iguala o débito novo à carga "
-        "atual: no tratamento padrão ela fica entre 6,268% e 6,498% por trimestre, bem abaixo da legal. A diferença "
-        "é decomposta em `docs/reconciliacao_aliquota.md`; mesmo na leitura mais favorável sobram de 3,643 a 3,961 "
-        "p.p. sem explicação com dado público.")
+        "atual: no tratamento padrão ela fica entre 6,268% e 6,498% por trimestre, bem abaixo da legal.")
+    st.markdown(
+        "**Crédito das aquisições e reconciliação.** No regime novo o banco toma crédito do IBS/CBS pago nas "
+        "aquisições (art. 47). Com as despesas administrativas creditáveis do balancete Cosif (grupo 8.1.7) e a "
+        "alíquota efetiva da calculadora da Receita, o crédito eleva a alíquota neutra para 8,184% (crédito a "
+        "11,400% em 2027) e 10,557% a 10,778% (crédito a 26,500% ou 27,910% em 2033). Somado às exclusões do § 9º e à "
+        "carga atual no teto das Despesas Tributárias, deixa 1,520 p.p. sem explicação em 2027 e, em 2033, uma "
+        "neutra de 13,500% a 13,786%, acima dos 12,500% legais: a alíquota legal fica dentro da faixa que o dado "
+        "público justifica (`docs/reconciliacao_aliquota.md`). **Resultado principal:** com o crédito, a carga do "
+        "grupo sobe 58,061% em 2027 e de 26,935% a 30,401% em 2033. A variação sem o crédito (+86,085% em 2027) é "
+        "só o limite superior sem o crédito das aquisições, não uma previsão.")
     st.subheader("Fonte dos dados")
     st.markdown(
         "- DRE trimestral do **IF.data** (Banco Central, relatório 4, conglomerados prudenciais), 8 trimestres, "
@@ -172,6 +188,9 @@ def aba_visao_geral() -> None:
         "- A **carga atual é premissa assumida**: o IF.data não abre as despesas tributárias; usa-se PIS/Cofins de "
         "4,65% sobre receitas menos despesas de intermediação e ISS de 5% sobre tarifas e comissões.\n"
         "- A neutralidade é calibrada entre as 10 instituições, trimestre a trimestre, e não no sistema financeiro.\n"
+        "- Crédito das aquisições: **balancete Cosif** (BCB, documento 4060), despesas administrativas por subconta; "
+        "até 4T24 só o total do grupo, aberto pela composição média de 2025-2026. 100% dos fornecedores no regime "
+        "regular (sensibilidade de 70%).\n"
         "- Os dados estão em **R$ mil** e são exibidos na maior unidade que deixa o número entre 1 e 999 (mi, bi, tri); nas tabelas, uma unidade por coluna, indicada no cabeçalho. Os resultados são cenários, não projeção.")
     st.subheader("Artigo")
     pdfs = sorted(ARTIGO.glob("*.pdf")) if ARTIGO.is_dir() else []
@@ -236,16 +255,18 @@ def aba_simulador(d: dict[str, pd.DataFrame]) -> None:
     st.plotly_chart(layout(g, "alíquota (%)", "aliquota"), width="stretch")
     st.caption("Linhas pontilhadas: soma legal de IBS+CBS (LC 214/2025, art. 233, redação da LC 227/2026). Em 2027 os "
                "serviços sujeitos ao ISS (tarifas) têm 2,000 p.p. a menos (§ 10) e o ISS continua devido; em 2033 não "
-               "há redução. O controle de alíquota aplica uma alíquota única a toda a base, sem o § 10.")
+               "há redução. O controle de alíquota aplica uma alíquota única a toda a base, sem o § 10 e sem crédito.")
     legal = d["agregado_fin"]
-    legal = legal[legal.cenario.isin([f"legal_{a}" for a in ANOS_LEGAIS]) & (legal.tratamento_perdas == trat)]
+    legal = legal[legal.cenario.isin(list(CENARIOS_LEGAIS)) & (legal.tratamento_perdas == trat)]
     if not legal.empty:
-        lg = legal.groupby("cenario")[["debito", "iss_remanescente", "carga_atual", "variacao_rs"]].sum()
+        lg = legal.groupby("cenario")[["debito", "iss_remanescente", "credito_aquisicoes", "carga_atual",
+                                       "variacao_rs", "variacao_sem_credito_rs"]].sum().reindex(list(CENARIOS_LEGAIS))
         c = st.columns(len(lg))
         for col, (cen, row) in zip(c, lg.iterrows()):
-            ano = int(cen.split("_")[1])
-            col.metric(f"Variação com a alíquota legal de {ano} (§ 10 e ISS remanescente)", fmt_reais(row.variacao_rs),
+            col.metric(f"Variação com crédito, {CENARIOS_LEGAIS[cen]}", fmt_reais(row.variacao_rs),
                        fmt_pct(100 * row.variacao_rs / row.carga_atual, sinal=True), delta_color="off")
+            col.caption(f"crédito das aquisições: {fmt_reais(row.credito_aquisicoes)}; limite superior sem o crédito "
+                        f"das aquisições: {fmt_pct(100 * row.variacao_sem_credito_rs / row.carga_atual, sinal=True)}")
     tabela(pd.concat([r, tot], ignore_index=True), reais=["base de cálculo", "débito", "carga atual", "variação"],
            pct_sinal=["variação (% da carga)"], aliquota=["alíquota neutra (%)"])
     st.caption("Valores monetários na unidade indicada em cada coluna. Variação = débito − carga atual. A conta 141857 só existe no leiaute da Res. CMN "
@@ -354,6 +375,23 @@ def aba_premissas() -> None:
     st.caption("De 2034 em diante vale a alíquota de 2033 (art. 189, II). A base exclui o próprio IBS/CBS e o ISS "
                "(art. 233, § 9º); no motor, opção `exclusoes_par9`. Os cenários publicados usam a base sem o § 9º; "
                "o efeito está em `docs/reconciliacao_aliquota.md`.")
+    st.subheader("Crédito sobre aquisições (`aquisicoes_depara.yaml`)")
+    sub = carregar_aquisicoes()
+    if sub is not None:
+        sub = sub.copy()
+        tabela(pd.DataFrame({
+            "subconta Cosif": sub.nome_conta.str.replace("(-) DESPESAS DE ", "", regex=False).str.lower(),
+            "creditável": sub.creditavel.map({True: "sim", False: "não"}), "cClassTrib": sub.cClassTrib.fillna(""),
+            "confiança": sub.confianca, "despesa do período": sub.despesa,
+            "alíquota 2027": sub.aliquota_2027_pct.map(lambda x: fmt_aliquota(x, casas=3)),
+            "alíquota 2033 (teto)": sub.aliquota_2033_teto_pct.map(lambda x: fmt_aliquota(x, casas=3)),
+            "alíquota 2033 (CGIBS)": sub.aliquota_2033_cgibs_pct.map(lambda x: fmt_aliquota(x, casas=3))}),
+            reais=["despesa do período"])
+    st.caption("Alíquotas do crédito (premissas assumidas): 2027 = CBS de referência de 11,300% (estimativa do TCU, a "
+               "substituir pela resolução do Senado) + IBS de 0,100%; 2033 = 26,500% (teto da LC 214) ou 27,910% "
+               "(estimativa do CGIBS). Alíquota efetiva e reduções (aluguéis, honorários, viagens) pela calculadora da "
+               "Receita. 100% dos fornecedores no regime regular, sensibilidade de 70%. Pessoal, tributos, seguros, "
+               "serviços do sistema financeiro e outras despesas sem composição ficam fora; depreciação também.")
     st.subheader("Premissas e base legal (`parametros.yaml`)")
     p = carregar_premissas()
     status = st.multiselect("Status", sorted(p.status.unique()), default=sorted(p.status.unique()), key="prem_status")

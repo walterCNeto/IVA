@@ -41,7 +41,9 @@ rtc-lab/
 │   └── fin/ifdata.py            # DRE trimestral do IF.data (BCB) por conglomerado, com cache
 │   └── fin/depara_ifdata.yaml   # contas da DRE do IF.data -> linhas de parametros.yaml
 │   └── fin/simulacao.py         # cenários de alíquota (neutralidade ±10% e legal 2027/2033) por instituição
-│   └── fin/reconciliacao.py     # alíquota neutra × legal: hipóteses (a) § 9º, (b) só crédito, (c) carga atual
+│   └── fin/reconciliacao.py     # alíquota neutra × legal: (a) § 9º, (b) só crédito, (c) carga atual, (d) crédito das aquisições
+│   └── fin/cosif.py             # despesas administrativas por subconta Cosif 8.1.7 (balancete do conglomerado, doc. 4060)
+│   └── fin/aquisicoes.py        # crédito de IBS/CBS sobre aquisições (de-para em aquisicoes_depara.yaml)
 ├── cenarios/
 │   ├── nao_financeiras/         # JSON no leiaute da API oficial
 │   └── financeiras/             # DRE gerencial por linha de receita (CSV)
@@ -77,7 +79,8 @@ Câmbio e os demais resultados de intermediação entram como receita pelo valor
 (linha `outros_resultados_intermediacao`, art. 182, a confirmar). Como o IF.data não abre as Despesas Tributárias,
 a carga atual é **premissa assumida**: PIS/Cofins 4,65% sobre receitas menos despesas de intermediação e ISS 5%
 sobre tarifas e comissões. A alíquota de neutralidade iguala, trimestre a trimestre, o débito novo à carga atual
-somada das dez instituições; os outros cenários são ±10% sobre ela e a alíquota legal (`legal_2027` e `legal_2033`). Saídas em `saidas/fin_simulacao.csv`
+somada das dez instituições; os outros cenários são ±10% sobre ela e a alíquota legal com o crédito das aquisições (`legal_2027`,
+`legal_2033_teto` e `legal_2033_cgibs`). Saídas em `saidas/fin_simulacao.csv`
 (instituição × trimestre × cenário: base nova, débito, carga atual, variação em R$ mil e em % do resultado de
 intermediação, efeito em pontos-base sobre a carteira de crédito) e `saidas/fin_ranking.csv` (Safra vs. pares,
 acumulado, ordenado pela variação de carga). Os dados ficam em cache em `dados/ifdata/` (fora do git); a fonte é,
@@ -105,19 +108,39 @@ financeiros em 10,850% (2027 e 2028), 11,000% (2029), 11,150% (2030), 11,300% (2
 e daí em diante pelo art. 189, II). Nos serviços sujeitos ao ISS a soma cai 2,000, 1,800, 1,600, 1,400 e 1,200 p.p. de
 2027 a 2032
 (§ 10), e a base exclui o próprio IBS/CBS e o ISS (§ 9º). Os valores estão em `parametros.yaml` com status
-`confirmado`; o motor aplica o § 10 sobre tarifas e comissões e tem o § 9º como opção (`--exclusoes-par9`). Os
-cenários `legal_2027` (com o ISS ainda devido somado ao débito) e `legal_2033` entram nos mesmos CSVs:
+`confirmado`; o motor aplica o § 10 sobre tarifas e comissões e tem o § 9º como opção (`--exclusoes-par9`).
+
+**Crédito das aquisições.** Do débito legal abate-se o crédito de IBS/CBS sobre as aquisições (art. 47): despesas
+administrativas do balancete Cosif do conglomerado prudencial (grupo 8.1.7, documento 4060, lido do bronze do coletor
+`safra_dados`, `--cosif-bronze`; cache em `dados/cosif/`) por subconta, com NBS/NCM, cClassTrib e grau de confiança em
+`rtclab/fin/aquisicoes_depara.yaml` e alíquota efetiva da calculadora local da Receita
+(`python scripts/consultar_aquisicoes.py`, com a calculadora em `localhost:8080`). Pessoal, tributos, seguros,
+serviços do sistema financeiro, multas, doações, viagens ao exterior, "outras despesas administrativas" e depreciação
+ficam fora, com justificativa no YAML. Premissas assumidas: alíquota do crédito de 11.400% em 2027 (CBS de referência
+de 11.300% do TCU, a substituir pela resolução do Senado, + IBS 0.100%) e, em 2033, 26.500% (teto da LC 214,
+`legal_2033_teto`) ou 27.910% (estimativa do CGIBS, `legal_2033_cgibs`); 100% dos fornecedores no regime regular, com
+sensibilidade de 70%; até 4T24 o Cosif público só tem o total 8.1.7, aberto pela composição de 2025-2026. A despesa
+creditável soma R$ 159285839.228 mil (35.337% do grupo 8.1.7).
+
+O resultado principal é a variação **com** o crédito. A variação sem o crédito é o limite superior sem o crédito das
+aquisições, não uma previsão.
 
 | | PDD como proxy | sem dedução de perdas |
 |---|---:|---:|
-| variação agregada, legal 2027 (% da carga atual) | 86.085 | 151.257 |
-| variação agregada, legal 2033 (% da carga atual) | 95.545 | 170.630 |
-| variação por banco, legal 2027: mínimo / mediana / máximo | 79.080 / 90.832 / 109.912 | 121.523 / 141.889 / 218.687 |
+| crédito das aquisições, 2027 / 2033 teto / 2033 CGIBS (R$ mil) | 17161007.520 / 39891815.728 / 42014361.399 | idem |
+| **variação agregada com crédito, legal 2027 (% da carga atual)** | **58.061** | 123.233 |
+| **variação agregada com crédito, legal 2033 (faixa CGIBS–teto)** | **26.935 a 30.401** | 102.020 a 105.486 |
+| idem, 70% dos fornecedores no regime regular: 2027 / 2033 | 66.468 / 47.518 a 49.944 | 131.640 / 122.603 a 125.029 |
+| limite superior sem o crédito das aquisições: 2027 / 2033 | 86.085 / 95.545 | 151.257 / 170.630 |
+| variação por banco com crédito, legal 2027: mínimo / mediana / máximo | 46.379 / 63.142 / 71.485 | 88.830 / 113.404 / 197.392 |
+| alíquota neutra com crédito: 2027 / 2033 teto / 2033 CGIBS (%) | 8.184 / 10.557 / 10.778 | 5.913 / 7.628 / 7.788 |
 
-A legal fica bem acima da neutra estimada. `docs/reconciliacao_aliquota.md` decompõe a diferença: as exclusões do
-§ 9º somam +0.566 p.p.; restringir a neutralidade ao crédito dá −1.742 p.p. (crédito não paga ISS); a carga atual no
-teto observável (Despesas Tributárias do IF.data) soma +1.338 p.p. Mesmo na leitura mais favorável sobram 3.643 p.p.
-em 2027 e 3.961 p.p. em 2033 sem explicação com dado público (candidato principal: crédito das aquisições).
+**Reconciliação (achado principal).** `docs/reconciliacao_aliquota.md` decompõe a distância entre a legal e a neutra:
+as exclusões do § 9º somam +0.566 p.p.; restringir a neutralidade ao crédito dá −1.742 p.p. (crédito não paga ISS); a
+carga atual no teto observável (Despesas Tributárias do IF.data) soma +1.338 p.p.; o crédito das aquisições (d) soma
++1.791 p.p. em 2027 e +4.164 a +4.386 p.p. em 2033. Sem (d) sobravam 3.643 p.p. (2027) e 3.961 p.p. (2033). Com (d),
+o resíduo final é de 1.520 p.p. em 2027, e em 2033 a neutra combinada (13.500% a 13.786%) passa da legal em 1.000 a
+1.286 p.p. O crédito ao cliente PJ (e) é descrito sem medida. O resíduo não é forçado a fechar.
 
 Efeito de prazo (ordem de grandeza): a provisão não dedutível antecipa cerca de R$ 3177959.830 mil de tributo
 em 7 trimestres (5.885% da carga atual), recuperados na baixa.
@@ -140,7 +163,7 @@ Os dados vêm de `dados_publicados/`, versionado e sem coluna por instituição.
 simulação (precisa do cache do IF.data em `dados/ifdata/` para a conta 141857):
 
 ```bash
-python scripts/publicar_dados.py   # saidas/ -> dados_publicados/{agregado_fin,distribuicao_variacao,efeito_prazo_grupo,reconciliacao_aliquota}.csv
+python scripts/publicar_dados.py   # saidas/ -> dados_publicados/{agregado_fin,distribuicao_variacao,efeito_prazo_grupo,reconciliacao_aliquota,aquisicoes_subcontas}.csv
 ```
 
 **Rodar localmente**
