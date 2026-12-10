@@ -1,0 +1,7 @@
+tratamento_perdas,cenario,n_instituicoes,minimo,q1,mediana,q3,maximo
+proxy_pdd,neutralidade,10,-5.539,-0.614,3.764,11.204,18.685
+proxy_pdd,neutralidade_mais_10,10,3.907,9.324,14.140,22.324,30.553
+proxy_pdd,neutralidade_menos_10,10,-14.985,-10.553,-6.613,0.084,6.816
+sem_deducao,neutralidade,10,-12.197,-10.314,-3.784,11.045,28.202
+sem_deducao,neutralidade_mais_10,10,-3.417,-1.346,5.838,22.149,41.023
+sem_deducao,neutralidade_menos_10,10,-20.978,-19.283,-13.405,-0.060,15.382

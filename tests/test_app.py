@@ -1,0 +1,164 @@
+"""Teste de fumaça do app Streamlit (uma aba por teste) e da publicação de dados agregados sem identificação."""
+import importlib.util
+import re
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+pytest.importorskip("streamlit")
+from streamlit.testing.v1 import AppTest  # noqa: E402
+
+from rtclab.fin import ifdata, simulacao  # noqa: E402
+
+RAIZ = Path(__file__).parents[1]
+APP = str(RAIZ / "app" / "streamlit_app.py")
+FIX = Path(__file__).parent / "fixtures" / "ifdata"
+PUB = RAIZ / "dados_publicados"
+
+spec = importlib.util.spec_from_file_location("publicar_dados", RAIZ / "scripts" / "publicar_dados.py")
+publicar_dados = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(publicar_dados)
+
+NOMES = {n for n, _ in ifdata.INSTITUICOES.values()} | {
+    "Safra", "Itaú", "Itau", "Unibanco", "Bradesco", "Santander", "BTG", "Pactual", "Banco do Brasil",
+    "Econômica", "Votorantim", "Daycoval"}
+CNPJS = {c for _, c in ifdata.INSTITUICOES.values()}
+CHAVES = set(ifdata.INSTITUICOES) - {"caixa", "abc"}   # palavras comuns; "Caixa" e "ABC" entram por grafia exata
+
+
+def _identificadores(texto: str) -> list[str]:
+    achados = [n for n in NOMES if re.search(rf"\b{re.escape(n)}\b", texto, re.IGNORECASE)]
+    achados += re.findall(r"\b(?:Caixa|ABC)\b", texto)
+    achados += [c for c in CNPJS if re.search(rf"(?<!\d){c}(?!\d)", texto)]
+    achados += re.findall(r"\bC\d{7}\b", texto)
+    achados += [k for k in CHAVES if re.search(rf"\b{k}\b", texto)]
+    return achados
+
+
+def _app(monkeypatch, nominal=False) -> AppTest:
+    monkeypatch.delenv("IVA_MODO_NOMINAL", raising=False)
+    if nominal:
+        monkeypatch.setenv("IVA_MODO_NOMINAL", "1")
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    return at
+
+
+def _valores(tabela_df) -> list:
+    return tabela_df.value.to_numpy().tolist()
+
+
+# ---------- publicação ----------
+def _sim_fixture():
+    dre = ifdata.dre_trimestral(["202603", "202606"], cache=FIX, rede=False, chaves=["safra", "daycoval"])
+    return simulacao.simular(pd.concat([simulacao.bases(dre, t) for t in ("proxy_pdd", "sem_deducao")],
+                                       ignore_index=True))
+
+
+def test_publicar_sem_coluna_por_instituicao(tmp_path):
+    sim = _sim_fixture()
+    prazo = simulacao.efeito_prazo(sim, ifdata.saldos(["202603", "202606"], "rel2", set(simulacao.DEPARA["auxiliares"][
+        "estoque_provisao"]), cache=FIX, rede=False, chaves=["safra", "daycoval"]))
+    arqs = publicar_dados.publicar(sim, prazo, pd.Series({"202603": 10.0, "202606": 20.0}), tmp_path)
+    assert {a.name for a in arqs} == {"agregado_fin.csv", "distribuicao_variacao.csv", "efeito_prazo_grupo.csv"}
+    agg = pd.read_csv(tmp_path / "agregado_fin.csv")
+    assert (agg.n_instituicoes == 2).all() and len(agg) == 2 * 3 * 2   # trimestre × cenário × tratamento
+    soma = sim[(sim.cenario == "neutralidade") & (sim.tratamento_perdas == "proxy_pdd") & (sim.anomes == "202606")]
+    linha = agg[(agg.cenario == "neutralidade") & (agg.tratamento_perdas == "proxy_pdd") & (agg.anomes == 202606)]
+    assert linha.base_nova.iat[0] == pytest.approx(soma.base_nova.sum(), abs=1e-3)
+    assert linha.receita_141857.iat[0] == 20.0
+    for a in arqs:
+        assert _identificadores(a.read_text(encoding="utf-8")) == [], a.name
+
+
+@pytest.mark.parametrize("arq", ["agregado_fin", "distribuicao_variacao", "efeito_prazo_grupo"])
+def test_dados_publicados_sem_identificacao(arq):
+    f = PUB / f"{arq}.csv"
+    assert f.is_file()
+    df = pd.read_csv(f)
+    proibidas = {"chave", "instituicao", "cod_conglomerado", "is_safra", "cnpj", "banco"}
+    assert not proibidas & set(df.columns)
+    assert _identificadores(f.read_text(encoding="utf-8")) == []
+    textuais = df.select_dtypes(object)
+    vocabulario = {"neutralidade", "neutralidade_mais_10", "neutralidade_menos_10", "proxy_pdd", "sem_deducao",
+                   "ordem de grandeza"}
+    assert set(textuais.to_numpy().ravel()) <= vocabulario
+    if "n_instituicoes" in df:
+        assert df.n_instituicoes.max() <= 10
+
+
+# ---------- abas ----------
+def test_abas_existem_sem_modo_nominal(monkeypatch):
+    at = _app(monkeypatch)
+    assert [t.label for t in at.tabs] == ["Visão geral", "Simulador financeiro", "Sensibilidade", "Efeito de prazo",
+                                          "Não financeiras", "Premissas"]
+
+
+def test_modo_nominal_exige_variavel_e_arquivo(monkeypatch, tmp_path):
+    ranking = RAIZ / "saidas" / "fin_ranking.csv"
+    if not ranking.is_file():
+        pytest.skip("saidas/fin_ranking.csv ausente")
+    at = _app(monkeypatch, nominal=True)
+    assert at.tabs[-1].label == "Por instituição" and len(at.tabs) == 7
+    assert not _app(monkeypatch).tabs[-1].label == "Por instituição"
+    # variável ligada mas sem o arquivo: a aba não aparece
+    app_src = (RAIZ / "app" / "streamlit_app.py").read_text(encoding="utf-8")
+    assert "os.environ.get(\"IVA_MODO_NOMINAL\") == \"1\" and RANKING.is_file()" in app_src
+
+
+def test_aba_visao_geral(monkeypatch):
+    at = _app(monkeypatch)
+    texto = " ".join(m.value for m in at.tabs[0].markdown)
+    assert "arts. 181" in texto and "IF.data" in texto and "R$ mil" in texto
+
+
+def test_aba_simulador(monkeypatch):
+    at = _app(monkeypatch)
+    sl = {s.key: s for s in at.slider}
+    assert sl["sim_aliquota"].min == 0.0 and sl["sim_aliquota"].max == 15.0
+    assert sl["sim_parcela"].min == 0 and sl["sim_parcela"].max == 100
+    assert {s.key for s in at.selectbox} >= {"sim_tratamento"}
+    antes = at.tabs[1].metric[0].value
+    at.slider(key="sim_aliquota").set_value(9.0).run()
+    assert not at.exception and at.tabs[1].metric[0].value != antes
+    # a alíquota neutra separa a queda do aumento de carga
+    neutra = float(at.tabs[1].metric[2].value)
+    at.slider(key="sim_aliquota").set_value(neutra - 0.5).run()
+    assert float(at.tabs[1].metric[0].value) < 0
+    at.slider(key="sim_aliquota").set_value(neutra + 0.5).run()
+    assert float(at.tabs[1].metric[0].value) > 0
+    at.selectbox(key="sim_tratamento").select("sem_deducao").run()
+    assert not at.exception and float(at.tabs[1].metric[2].value) < neutra
+    n_neutra = at.tabs[1].metric[2].value
+    at.slider(key="sim_parcela").set_value(100).run()
+    assert not at.exception and float(at.tabs[1].metric[2].value) > float(n_neutra)   # base menor, alíquota neutra maior
+
+
+def test_aba_sensibilidade(monkeypatch):
+    at = _app(monkeypatch)
+    assert len(at.tabs[2].radio) == 1
+    for cen in ("neutralidade_mais_10", "neutralidade_menos_10"):
+        at.radio(key="sens_cenario").set_value(cen).run()
+        assert not at.exception
+
+
+def test_aba_efeito_prazo(monkeypatch):
+    at = _app(monkeypatch)
+    texto = " ".join(m.value for m in at.tabs[3].markdown)
+    assert "411210002" in texto and "4.966" in texto and "art. 192, V" in texto
+    assert at.tabs[3].metric[0].value == "3177959.830"
+
+
+def test_aba_nao_financeiras(monkeypatch):
+    at = _app(monkeypatch)
+    assert len(at.tabs[4].multiselect) == 1
+    at.multiselect(key="naofin_cat").set_value(["lacuna real"]).run()
+    assert not at.exception
+
+
+def test_aba_premissas(monkeypatch):
+    at = _app(monkeypatch)
+    assert len(at.tabs[5].multiselect) == 1
+    at.multiselect(key="prem_status").set_value(["a_confirmar"]).run()
+    assert not at.exception

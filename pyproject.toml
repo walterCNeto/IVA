@@ -7,7 +7,8 @@ license = {text = "MIT"}
 dependencies = ["requests", "pandas", "pyyaml"]
 
 [project.optional-dependencies]
-dev = ["pytest", "matplotlib", "pymupdf"]
+dev = ["pytest", "matplotlib", "pymupdf", "streamlit", "plotly"]
+app = ["streamlit", "plotly"]
 
 [tool.setuptools.packages.find]
 include = ["rtclab*"]

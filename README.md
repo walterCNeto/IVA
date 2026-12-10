@@ -46,6 +46,8 @@ rtc-lab/
 │   └── financeiras/             # DRE gerencial por linha de receita (CSV)
 ├── docs/PLANO.md                # fases, entregáveis e prompts do Claude Code
 ├── scripts/bootstrap.sh         # submódulos + build da calculadora
+├── app/streamlit_app.py         # app Streamlit (dados agregados)
+├── dados_publicados/            # agregados do grupo, versionados
 └── tests/
 ```
 
@@ -105,6 +107,46 @@ legal das linhas está em `parametros.yaml` (LC 214/2025, arts. 182, 185–187, 
 art. 286) e o motor rateia a despesa de captação pelo art. 202. Perdas de crédito têm dois tratamentos (`tratamento_perdas`): `proxy_pdd`, o padrão, deduz a PDD líquida do IF.data no lugar da perda efetiva (premissa assumida, arts. 186 e 192, V); `sem_deducao` não deduz perda de crédito nem perda esperada de TVM e dá o teto da base. A simulação roda os dois, com alíquota neutra própria em cada um, e o relatório traz a sensibilidade. Cada conta do de-para traz o código de tributação
 da DeRE (Anexo I, Tabela 11, extraída para `rtclab/fin/dere_codigos.csv` por `scripts/extrair_dere.py`); onde o
 tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv` (situação aberta ou justificada), sem mudar o de-para; os mapeamentos de baixa confiança vão para `saidas/depara_baixa_confianca.csv`. O descasamento de prazo entre provisão e perda efetiva vai para `saidas/fin_efeito_prazo.csv`.
+
+## App Streamlit
+
+`app/streamlit_app.py` mostra a simulação financeira só com **agregados do grupo** (soma das 10 instituições), em
+seis abas: visão geral, simulador (alíquota IBS+CBS de 0 a 15%, tratamento das perdas e parcela da conta 141857
+tratada como regime geral), sensibilidade, efeito de prazo, não financeiras (fixtures de `tests/fixtures`) e
+premissas (`parametros.yaml`). Valores em R$ mil, três casas decimais.
+
+Os dados vêm de `dados_publicados/`, versionado e sem coluna por instituição. Para regerar depois de rodar a
+simulação (precisa do cache do IF.data em `dados/ifdata/` para a conta 141857):
+
+```bash
+python scripts/publicar_dados.py   # saidas/fin_simulacao.csv -> dados_publicados/{agregado_fin,distribuicao_variacao,efeito_prazo_grupo}.csv
+```
+
+**Rodar localmente**
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Modo nominal (uso interno): com `saidas/fin_ranking.csv` presente e `IVA_MODO_NOMINAL=1` o app mostra também a aba
+"Por instituição"; sem os dois, a aba não aparece. No Community Cloud `saidas/` não existe (está no `.gitignore`), então
+o app publicado nunca mostra instituições.
+
+```bash
+IVA_MODO_NOMINAL=1 streamlit run app/streamlit_app.py          # PowerShell: $env:IVA_MODO_NOMINAL=1
+```
+
+**Publicar no Streamlit Community Cloud**
+
+1. Suba o repositório para o GitHub (os submódulos de `vendor/` não são necessários ao app).
+2. Em [share.streamlit.io](https://share.streamlit.io) escolha *Create app*, aponte para o repositório, a branch `main`
+   e o arquivo principal `app/streamlit_app.py`.
+3. Em *Advanced settings* use Python 3.11 ou superior; as dependências saem de `app/requirements.txt`
+   (o Cloud procura esse arquivo ao lado do script).
+4. Não defina `IVA_MODO_NOMINAL` no Cloud. Antes de publicar, rode `python scripts/publicar_dados.py` e
+   `pytest tests/test_app.py` (a segunda garante que `dados_publicados/` não traz nomes, CNPJs nem códigos).
+5. O link do PDF do artigo aparece na aba "Visão geral" quando houver um `.pdf` em `artigo/`.
 
 ## Avisos
 

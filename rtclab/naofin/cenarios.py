@@ -13,8 +13,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from rtclab.cliente import Calculadora
-
 
 def _f(x) -> float:
     try:
@@ -85,6 +83,8 @@ def main() -> None:
     ap.add_argument("--csv")
     ap.add_argument("--saidas", default="saidas", help="diretório de saída de lacunas.csv")
     a = ap.parse_args()
+    from rtclab.cliente import Calculadora  # import local: o app Streamlit usa só consolidar, sem requests
+
     calc = Calculadora()
     linhas = []
     for arq in a.arquivos:
