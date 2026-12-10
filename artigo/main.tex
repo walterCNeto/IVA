@@ -1,4 +1,4 @@
-\documentclass[11pt,a4paper]{article}
+﻿\documentclass[11pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -28,15 +28,15 @@
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.75}
 
-% Endereço do aplicativo interativo (Streamlit Community Cloud).
-\newcommand{\urlapp}{\url{<URL_DO_APP>}}
+% EndereÃ§o do aplicativo interativo (Streamlit Community Cloud).
+\newcommand{\urlapp}{\url{https://SEU-APP.streamlit.app}}
 
 \input{tabelas/numeros}
 
-\title{\textbf{O regime específico de serviços financeiros na Reforma Tributária do Consumo: base de cálculo, neutralidade e efeito de prazo com dados públicos}}
-\author{Walter C. Neto\thanks{Este trabalho usa apenas dados públicos e expressa somente a visão do autor, sem
-representar a posição de qualquer instituição. Código e dados em \url{https://github.com/walterCNeto/IVA}, sob
-licença MIT; o texto está licenciado sob CC BY 4.0.}}
+\title{\textbf{O regime especÃ­fico de serviÃ§os financeiros na Reforma TributÃ¡ria do Consumo: base de cÃ¡lculo, neutralidade e efeito de prazo com dados pÃºblicos}}
+\author{Walter C. Neto\thanks{Este trabalho usa apenas dados pÃºblicos e expressa somente a visÃ£o do autor, sem
+representar a posiÃ§Ã£o de qualquer instituiÃ§Ã£o. CÃ³digo e dados em \url{https://github.com/walterCNeto/IVA}, sob
+licenÃ§a MIT; o texto estÃ¡ licenciado sob CC BY 4.0.}}
 \date{Dezembro de 2026}
 
 \begin{document}
@@ -44,24 +44,24 @@ licença MIT; o texto está licenciado sob CC BY 4.0.}}
 \maketitle
 
 \begin{abstract}
-\noindent A Lei Complementar n.\textordmasculine\ 214/2025 submete os serviços financeiros a um regime específico
-do IBS e da CBS, cuja base é a receita das operações deduzida de despesas enumeradas em lei. Este artigo simula esse
-regime com a demonstração de resultado pública do IF.data, do Banco Central do Brasil, para dez conglomerados
+\noindent A Lei Complementar n.\textordmasculine\ 214/2025 submete os serviÃ§os financeiros a um regime especÃ­fico
+do IBS e da CBS, cuja base Ã© a receita das operaÃ§Ãµes deduzida de despesas enumeradas em lei. Este artigo simula esse
+regime com a demonstraÃ§Ã£o de resultado pÃºblica do IF.data, do Banco Central do Brasil, para dez conglomerados
 prudenciais entre o terceiro trimestre de 2024 e o segundo de 2026. As contas dos dois leiautes do IF.data, anterior e
-posterior à Resolução CMN n.\textordmasculine\ 4.966, são associadas aos códigos de tributação da Declaração de Regimes
-Específicos do Comitê Gestor do IBS. Com a carga atual de PIS/Cofins e ISS tomada por premissa, a alíquota somada de
-IBS e CBS que preserva a arrecadação do grupo fica entre \nAliqProxyMin\% e \nAliqProxyMax\% quando a despesa de
-provisão substitui a perda efetiva, e entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda é deduzida. Mesmo
-na neutralidade agregada, a carga se redistribui entre as instituições, com variação mediana de \nDistProxyNeutraMed\% e
-amplitude de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual. A vedação à dedução de provisões antecipa
-tributo que só retorna na baixa, estimado em \nPrazoTotal\ R\$ mil em \nPrazoN\ trimestres (\nPrazoPct\% da carga
-atual). O trabalho registra ainda as lacunas da calculadora oficial da Receita Federal para operações não
-financeiras. Todos os resultados são agregados e reproduzíveis em aplicativo interativo de acesso aberto.
+posterior Ã  ResoluÃ§Ã£o CMN n.\textordmasculine\ 4.966, sÃ£o associadas aos cÃ³digos de tributaÃ§Ã£o da DeclaraÃ§Ã£o de Regimes
+EspecÃ­ficos do ComitÃª Gestor do IBS. Com a carga atual de PIS/Cofins e ISS tomada por premissa, a alÃ­quota somada de
+IBS e CBS que preserva a arrecadaÃ§Ã£o do grupo fica entre \nAliqProxyMin\% e \nAliqProxyMax\% quando a despesa de
+provisÃ£o substitui a perda efetiva, e entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda Ã© deduzida. Mesmo
+na neutralidade agregada, a carga se redistribui entre as instituiÃ§Ãµes, com variaÃ§Ã£o mediana de \nDistProxyNeutraMed\% e
+amplitude de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual. A vedaÃ§Ã£o Ã  deduÃ§Ã£o de provisÃµes antecipa
+tributo que sÃ³ retorna na baixa, estimado em \nPrazoTotal\ R\$ mil em \nPrazoN\ trimestres (\nPrazoPct\% da carga
+atual). O trabalho registra ainda as lacunas da calculadora oficial da Receita Federal para operaÃ§Ãµes nÃ£o
+financeiras. Todos os resultados sÃ£o agregados e reproduzÃ­veis em aplicativo interativo de acesso aberto.
 
-\medskip\noindent\textbf{Palavras-chave:} IBS; CBS; IVA; serviços financeiros; regime específico; neutralidade
-tributária.
+\medskip\noindent\textbf{Palavras-chave:} IBS; CBS; IVA; serviÃ§os financeiros; regime especÃ­fico; neutralidade
+tributÃ¡ria.
 
-\medskip\noindent\textbf{Classificação JEL:} H25; H22; G21.
+\medskip\noindent\textbf{ClassificaÃ§Ã£o JEL:} H25; H22; G21.
 \end{abstract}
 
 \begin{otherlanguage}{english}
@@ -79,475 +79,475 @@ application.
 \end{otherlanguage}
 
 % =====================================================================================================================
-\section{Introdução}
+\section{IntroduÃ§Ã£o}
 
 A Emenda Constitucional n.\textordmasculine\ 132/2023 substituiu cinco tributos sobre o consumo por um imposto sobre
-valor adicionado dual, composto pelo Imposto sobre Bens e Serviços (IBS), de competência compartilhada entre estados e
-municípios, e pela Contribuição Social sobre Bens e Serviços (CBS), federal \cite{ec132}. A Lei Complementar
+valor adicionado dual, composto pelo Imposto sobre Bens e ServiÃ§os (IBS), de competÃªncia compartilhada entre estados e
+municÃ­pios, e pela ContribuiÃ§Ã£o Social sobre Bens e ServiÃ§os (CBS), federal \cite{ec132}. A Lei Complementar
 n.\textordmasculine\ 214/2025, alterada pela Lei Complementar n.\textordmasculine\ 227/2026, institui os dois tributos e
-reserva aos serviços financeiros um regime específico, em que a base de cálculo é formada pelas receitas das operações
-deduzidas de um rol fechado de despesas \cite{lc214,lc227}. A escolha responde a um problema antigo da tributação do
-valor adicionado, a dificuldade de identificar, operação a operação, a remuneração do intermediário financeiro quando
-ela está embutida na diferença entre taxas ativas e passivas.
+reserva aos serviÃ§os financeiros um regime especÃ­fico, em que a base de cÃ¡lculo Ã© formada pelas receitas das operaÃ§Ãµes
+deduzidas de um rol fechado de despesas \cite{lc214,lc227}. A escolha responde a um problema antigo da tributaÃ§Ã£o do
+valor adicionado, a dificuldade de identificar, operaÃ§Ã£o a operaÃ§Ã£o, a remuneraÃ§Ã£o do intermediÃ¡rio financeiro quando
+ela estÃ¡ embutida na diferenÃ§a entre taxas ativas e passivas.
 
-O regime específico levanta três questões quantitativas que a literatura brasileira ainda não respondeu com dados
-abertos. A primeira é o tamanho da base de cálculo que resulta da lei quando aplicada às demonstrações contábeis dos
-bancos. A segunda é a alíquota que, sobre essa base, reproduziria a arrecadação atual de PIS/Cofins e ISS do setor,
-referência natural para a calibragem da alíquota de transição. A terceira é o efeito da regra sobre perdas de crédito, que admite a
-dedução apenas da perda efetiva e não da provisão, sobre o momento do recolhimento.
+O regime especÃ­fico levanta trÃªs questÃµes quantitativas que a literatura brasileira ainda nÃ£o respondeu com dados
+abertos. A primeira Ã© o tamanho da base de cÃ¡lculo que resulta da lei quando aplicada Ã s demonstraÃ§Ãµes contÃ¡beis dos
+bancos. A segunda Ã© a alÃ­quota que, sobre essa base, reproduziria a arrecadaÃ§Ã£o atual de PIS/Cofins e ISS do setor,
+referÃªncia natural para a calibragem da alÃ­quota de transiÃ§Ã£o. A terceira Ã© o efeito da regra sobre perdas de crÃ©dito, que admite a
+deduÃ§Ã£o apenas da perda efetiva e nÃ£o da provisÃ£o, sobre o momento do recolhimento.
 
-Este artigo responde às três questões com a demonstração de resultado publicada no IF.data, do Banco Central do
+Este artigo responde Ã s trÃªs questÃµes com a demonstraÃ§Ã£o de resultado publicada no IF.data, do Banco Central do
 Brasil, para dez conglomerados prudenciais em oito trimestres, de julho de 2024 a junho de 2026 \cite{ifdata}. A
-contribuição é dupla. Do lado metodológico, o trabalho constrói um de-para entre as contas dos dois leiautes do IF.data,
-anterior e posterior à Resolução CMN n.\textordmasculine\ 4.966, e os códigos de tributação da Declaração de Regimes
-Específicos (DeRE) publicada pelo Comitê Gestor do IBS, com o fundamento legal de cada linha \cite{res4966,dere2026}.
-Do lado empírico, o trabalho oferece a primeira estimativa pública da alíquota de neutralidade do regime e da
-dispersão da variação de carga entre instituições, acompanhada de uma medida do tributo antecipado pela vedação à
-dedução de provisões.
+contribuiÃ§Ã£o Ã© dupla. Do lado metodolÃ³gico, o trabalho constrÃ³i um de-para entre as contas dos dois leiautes do IF.data,
+anterior e posterior Ã  ResoluÃ§Ã£o CMN n.\textordmasculine\ 4.966, e os cÃ³digos de tributaÃ§Ã£o da DeclaraÃ§Ã£o de Regimes
+EspecÃ­ficos (DeRE) publicada pelo ComitÃª Gestor do IBS, com o fundamento legal de cada linha \cite{res4966,dere2026}.
+Do lado empÃ­rico, o trabalho oferece a primeira estimativa pÃºblica da alÃ­quota de neutralidade do regime e da
+dispersÃ£o da variaÃ§Ã£o de carga entre instituiÃ§Ãµes, acompanhada de uma medida do tributo antecipado pela vedaÃ§Ã£o Ã 
+deduÃ§Ã£o de provisÃµes.
 
-Os resultados indicam que a alíquota somada de IBS e CBS que iguala o débito novo à carga atual do grupo fica entre
-\nAliqProxyMin\% e \nAliqProxyMax\% por trimestre quando a despesa líquida de provisão é usada como substituta da perda
-efetiva, e entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda é deduzida. A neutralidade agregada convive com
-redistribuição relevante, pois a variação de carga acumulada vai de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da
-carga atual entre as instituições. A vedação à dedução de provisões antecipa, na ordem de grandeza estimada,
-\nPrazoTotal\ R\$ mil de tributo em \nPrazoN\ trimestres, o equivalente a \nPrazoPct\% da carga atual do período.
+Os resultados indicam que a alÃ­quota somada de IBS e CBS que iguala o dÃ©bito novo Ã  carga atual do grupo fica entre
+\nAliqProxyMin\% e \nAliqProxyMax\% por trimestre quando a despesa lÃ­quida de provisÃ£o Ã© usada como substituta da perda
+efetiva, e entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda Ã© deduzida. A neutralidade agregada convive com
+redistribuiÃ§Ã£o relevante, pois a variaÃ§Ã£o de carga acumulada vai de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da
+carga atual entre as instituiÃ§Ãµes. A vedaÃ§Ã£o Ã  deduÃ§Ã£o de provisÃµes antecipa, na ordem de grandeza estimada,
+\nPrazoTotal\ R\$ mil de tributo em \nPrazoN\ trimestres, o equivalente a \nPrazoPct\% da carga atual do perÃ­odo.
 
-Todas as estimativas podem ser reproduzidas no aplicativo interativo que acompanha o artigo, disponível em
-\urlapp, onde o leitor altera a alíquota, o tratamento das perdas e o enquadramento de receitas de serviços e observa o
-efeito sobre os agregados. O código e os dados publicados estão no repositório do trabalho \cite{repositorio}.
+Todas as estimativas podem ser reproduzidas no aplicativo interativo que acompanha o artigo, disponÃ­vel em
+\urlapp, onde o leitor altera a alÃ­quota, o tratamento das perdas e o enquadramento de receitas de serviÃ§os e observa o
+efeito sobre os agregados. O cÃ³digo e os dados publicados estÃ£o no repositÃ³rio do trabalho \cite{repositorio}.
 
-O texto se organiza em oito seções. A Seção~\ref{sec:teoria} revisa o problema conceitual e as soluções adotadas no
-mundo. A Seção~\ref{sec:legal} descreve o marco legal brasileiro. A Seção~\ref{sec:metodos} apresenta dados e
-métodos, e a Seção~\ref{sec:resultados}, os resultados. A Seção~\ref{sec:lacunas} trata das lacunas da calculadora
-oficial para operações não financeiras, a Seção~\ref{sec:limitacoes} discute as limitações e a
-Seção~\ref{sec:conclusao} conclui com uma agenda de pesquisa.
+O texto se organiza em oito seÃ§Ãµes. A SeÃ§Ã£o~\ref{sec:teoria} revisa o problema conceitual e as soluÃ§Ãµes adotadas no
+mundo. A SeÃ§Ã£o~\ref{sec:legal} descreve o marco legal brasileiro. A SeÃ§Ã£o~\ref{sec:metodos} apresenta dados e
+mÃ©todos, e a SeÃ§Ã£o~\ref{sec:resultados}, os resultados. A SeÃ§Ã£o~\ref{sec:lacunas} trata das lacunas da calculadora
+oficial para operaÃ§Ãµes nÃ£o financeiras, a SeÃ§Ã£o~\ref{sec:limitacoes} discute as limitaÃ§Ãµes e a
+SeÃ§Ã£o~\ref{sec:conclusao} conclui com uma agenda de pesquisa.
 
 % =====================================================================================================================
-\section{Referencial teórico}\label{sec:teoria}
+\section{Referencial teÃ³rico}\label{sec:teoria}
 
-\subsection{A margem implícita}
+\subsection{A margem implÃ­cita}
 
-Em um imposto sobre valor adicionado do tipo crédito-fatura, cada fornecedor destaca o tributo sobre o preço de venda
-e se credita do tributo pago nas aquisições. O método pressupõe que o preço do serviço seja observável em cada
-operação. Nos serviços de intermediação financeira essa condição não se verifica. O banco remunera o depositante
-abaixo de uma taxa de referência e cobra do tomador acima dela, e o valor do serviço prestado a cada parte é a
-distância entre a taxa contratada e essa referência. A margem é implícita, conhecida apenas no agregado e após o
-fato, e não pode ser atribuída a cada cliente no momento da operação \cite{ebrill2001,zee2006}.
+Em um imposto sobre valor adicionado do tipo crÃ©dito-fatura, cada fornecedor destaca o tributo sobre o preÃ§o de venda
+e se credita do tributo pago nas aquisiÃ§Ãµes. O mÃ©todo pressupÃµe que o preÃ§o do serviÃ§o seja observÃ¡vel em cada
+operaÃ§Ã£o. Nos serviÃ§os de intermediaÃ§Ã£o financeira essa condiÃ§Ã£o nÃ£o se verifica. O banco remunera o depositante
+abaixo de uma taxa de referÃªncia e cobra do tomador acima dela, e o valor do serviÃ§o prestado a cada parte Ã© a
+distÃ¢ncia entre a taxa contratada e essa referÃªncia. A margem Ã© implÃ­cita, conhecida apenas no agregado e apÃ³s o
+fato, e nÃ£o pode ser atribuÃ­da a cada cliente no momento da operaÃ§Ã£o \cite{ebrill2001,zee2006}.
 
-Duas consequências decorrem daí. Quando o serviço é prestado a consumidores finais, a ausência de tributação significa
-que parte do consumo escapa à base do imposto. Quando é prestado a empresas, a tributação sem crédito para o adquirente
-gera cumulatividade, pois o tributo pago pelo banco sobre seus insumos se incorpora ao preço do crédito e não é
-recuperado pela empresa tomadora. A literatura trata esse par de distorções, subtributação do consumo das famílias e
-sobretributação dos insumos das empresas, como o núcleo do problema \cite{zee2006,huizinga2002}.
+Duas consequÃªncias decorrem daÃ­. Quando o serviÃ§o Ã© prestado a consumidores finais, a ausÃªncia de tributaÃ§Ã£o significa
+que parte do consumo escapa Ã  base do imposto. Quando Ã© prestado a empresas, a tributaÃ§Ã£o sem crÃ©dito para o adquirente
+gera cumulatividade, pois o tributo pago pelo banco sobre seus insumos se incorpora ao preÃ§o do crÃ©dito e nÃ£o Ã©
+recuperado pela empresa tomadora. A literatura trata esse par de distorÃ§Ãµes, subtributaÃ§Ã£o do consumo das famÃ­lias e
+sobretributaÃ§Ã£o dos insumos das empresas, como o nÃºcleo do problema \cite{zee2006,huizinga2002}.
 
-\subsection{Soluções internacionais}
+\subsection{SoluÃ§Ãµes internacionais}
 
-A solução mais difundida é a isenção. O fornecedor não destaca imposto sobre os serviços de margem e não se credita do
-imposto pago nas aquisições. O tributo não recuperável sobre insumos passa a ser uma tributação indireta e imperfeita
-do valor adicionado, com incentivo à produção interna de serviços que poderiam ser contratados de terceiros e com
-cumulatividade nas vendas a empresas. Para a Alemanha, \citeonline{buettner2014} estimam, em modelo de equilíbrio geral,
-que a revogação da isenção traria ganho de arrecadação expressivo e ganho de bem-estar modesto quando a receita
-adicional financia a redução de tributos distorcivos sobre o trabalho.
+A soluÃ§Ã£o mais difundida Ã© a isenÃ§Ã£o. O fornecedor nÃ£o destaca imposto sobre os serviÃ§os de margem e nÃ£o se credita do
+imposto pago nas aquisiÃ§Ãµes. O tributo nÃ£o recuperÃ¡vel sobre insumos passa a ser uma tributaÃ§Ã£o indireta e imperfeita
+do valor adicionado, com incentivo Ã  produÃ§Ã£o interna de serviÃ§os que poderiam ser contratados de terceiros e com
+cumulatividade nas vendas a empresas. Para a Alemanha, \citeonline{buettner2014} estimam, em modelo de equilÃ­brio geral,
+que a revogaÃ§Ã£o da isenÃ§Ã£o traria ganho de arrecadaÃ§Ã£o expressivo e ganho de bem-estar modesto quando a receita
+adicional financia a reduÃ§Ã£o de tributos distorcivos sobre o trabalho.
 
-O método do fluxo de caixa, proposto por \citeonline{poddar1997}, trata entradas de recursos como vendas tributáveis e
-saídas como compras creditáveis, de modo que o tributo acumulado ao longo da vida da operação coincide com o
-incidente sobre a margem. Para lidar com o descasamento temporal e com a transição, os autores propõem uma conta de
-suspensão do imposto, em que o tributo sobre os fluxos de principal é diferido até a liquidação. A proposta resolve o
-problema conceitual ao custo de exigências operacionais elevadas.
+O mÃ©todo do fluxo de caixa, proposto por \citeonline{poddar1997}, trata entradas de recursos como vendas tributÃ¡veis e
+saÃ­das como compras creditÃ¡veis, de modo que o tributo acumulado ao longo da vida da operaÃ§Ã£o coincide com o
+incidente sobre a margem. Para lidar com o descasamento temporal e com a transiÃ§Ã£o, os autores propÃµem uma conta de
+suspensÃ£o do imposto, em que o tributo sobre os fluxos de principal Ã© diferido atÃ© a liquidaÃ§Ã£o. A proposta resolve o
+problema conceitual ao custo de exigÃªncias operacionais elevadas.
 
-Uma terceira via aplica alíquota zero às vendas a empresas, com direito a crédito das aquisições, e tributa as vendas
-a consumidores finais. \citeonline{huizinga2002} propõe esse desenho para a União Europeia e argumenta que ele elevaria
-a arrecadação com impacto pequeno sobre o bem-estar agregado. A opção pela tributação, que permite ao fornecedor
-renunciar à isenção nas operações com empresas, foi avaliada por \citeonline{delaferia2010}, que apontam a redução da
+Uma terceira via aplica alÃ­quota zero Ã s vendas a empresas, com direito a crÃ©dito das aquisiÃ§Ãµes, e tributa as vendas
+a consumidores finais. \citeonline{huizinga2002} propÃµe esse desenho para a UniÃ£o Europeia e argumenta que ele elevaria
+a arrecadaÃ§Ã£o com impacto pequeno sobre o bem-estar agregado. A opÃ§Ã£o pela tributaÃ§Ã£o, que permite ao fornecedor
+renunciar Ã  isenÃ§Ã£o nas operaÃ§Ãµes com empresas, foi avaliada por \citeonline{delaferia2010}, que apontam a reduÃ§Ã£o da
 desvantagem dos fornecedores europeus frente aos estrangeiros nas vendas a empresas e estimam um limite superior para a
 perda de receita.
 
-A quarta família tributa a margem diretamente, pela diferença entre receitas e despesas financeiras do fornecedor,
-apurada por período e não por operação. Trata-se de um método de subtração base contra base, que dispensa a atribuição
-da margem a cada cliente e preserva a arrecadação sobre o setor, ao preço de não permitir, em sua forma pura, o crédito
+A quarta famÃ­lia tributa a margem diretamente, pela diferenÃ§a entre receitas e despesas financeiras do fornecedor,
+apurada por perÃ­odo e nÃ£o por operaÃ§Ã£o. Trata-se de um mÃ©todo de subtraÃ§Ã£o base contra base, que dispensa a atribuiÃ§Ã£o
+da margem a cada cliente e preserva a arrecadaÃ§Ã£o sobre o setor, ao preÃ§o de nÃ£o permitir, em sua forma pura, o crÃ©dito
 ao adquirente empresarial \cite{zee2006,ebrill2001}.
 
 \subsection{A escolha brasileira}
 
-O regime específico da LC 214/2025 filia-se à quarta família. A base é a receita das operações, deduzida de despesas
-enumeradas, como as de captação, as perdas efetivas no recebimento de créditos e os custos de operações com títulos e
-derivativos, apurada por período \cite{lc214}. O legislador combinou essa base com a apropriação de créditos pelos
-adquirentes empresariais em parte das operações, nos termos dos arts. 194 e 195 indicados pela DeRE, e com uma
-alíquota própria, disciplinada no art. 233 para o período de 2027 a 2033 \cite{dere2026}. A escolha afasta o Brasil da isenção europeia e aproxima a tributação da margem efetiva, o que torna central a
-definição precisa das receitas e das deduções.
+O regime especÃ­fico da LC 214/2025 filia-se Ã  quarta famÃ­lia. A base Ã© a receita das operaÃ§Ãµes, deduzida de despesas
+enumeradas, como as de captaÃ§Ã£o, as perdas efetivas no recebimento de crÃ©ditos e os custos de operaÃ§Ãµes com tÃ­tulos e
+derivativos, apurada por perÃ­odo \cite{lc214}. O legislador combinou essa base com a apropriaÃ§Ã£o de crÃ©ditos pelos
+adquirentes empresariais em parte das operaÃ§Ãµes, nos termos dos arts. 194 e 195 indicados pela DeRE, e com uma
+alÃ­quota prÃ³pria, disciplinada no art. 233 para o perÃ­odo de 2027 a 2033 \cite{dere2026}. A escolha afasta o Brasil da isenÃ§Ã£o europeia e aproxima a tributaÃ§Ã£o da margem efetiva, o que torna central a
+definiÃ§Ã£o precisa das receitas e das deduÃ§Ãµes.
 
 % =====================================================================================================================
 \section{Marco legal}\label{sec:legal}
 
-A EC 132/2023 previu regimes específicos para setores em que a sistemática geral de crédito e débito não se aplica com
-facilidade, entre eles os serviços financeiros \cite{ec132}. A LC 214/2025 disciplina o regime em seu Livro~I,
-Título~V, Capítulo~II \cite{lc214}. A LC 227/2026 alterou a redação de dispositivos do capítulo, inclusive a regra de
-transição \cite{lc227}, e o Decreto n.\textordmasculine\ 12.955/2026 regulamentou a apuração \cite{dec12955}. Os
-dispositivos usados neste trabalho, todos com redação conferida, são os seguintes.
+A EC 132/2023 previu regimes especÃ­ficos para setores em que a sistemÃ¡tica geral de crÃ©dito e dÃ©bito nÃ£o se aplica com
+facilidade, entre eles os serviÃ§os financeiros \cite{ec132}. A LC 214/2025 disciplina o regime em seu Livro~I,
+TÃ­tulo~V, CapÃ­tulo~II \cite{lc214}. A LC 227/2026 alterou a redaÃ§Ã£o de dispositivos do capÃ­tulo, inclusive a regra de
+transiÃ§Ã£o \cite{lc227}, e o Decreto n.\textordmasculine\ 12.955/2026 regulamentou a apuraÃ§Ã£o \cite{dec12955}. Os
+dispositivos usados neste trabalho, todos com redaÃ§Ã£o conferida, sÃ£o os seguintes.
 
 \begin{itemize}
-  \item \textbf{Arts. 181 a 183.} Sujeição ao regime específico dos fornecedores supervisionados no Sistema Financeiro
-  Nacional e delimitação das operações abrangidas. O art. 182 inclui o resultado de intermediação financeira e o de
-  câmbio entre as receitas do regime, e o art. 183 separa os serviços não financeiros, tributados no regime geral.
-  \item \textbf{Art. 185.} Base de cálculo formada pelas receitas das operações com as deduções do capítulo.
-  \item \textbf{Art. 186.} Reversões de provisão e recuperações de créditos baixados entram na base quando a provisão
+  \item \textbf{Arts. 181 a 183.} SujeiÃ§Ã£o ao regime especÃ­fico dos fornecedores supervisionados no Sistema Financeiro
+  Nacional e delimitaÃ§Ã£o das operaÃ§Ãµes abrangidas. O art. 182 inclui o resultado de intermediaÃ§Ã£o financeira e o de
+  cÃ¢mbio entre as receitas do regime, e o art. 183 separa os serviÃ§os nÃ£o financeiros, tributados no regime geral.
+  \item \textbf{Art. 185.} Base de cÃ¡lculo formada pelas receitas das operaÃ§Ãµes com as deduÃ§Ãµes do capÃ­tulo.
+  \item \textbf{Art. 186.} ReversÃµes de provisÃ£o e recuperaÃ§Ãµes de crÃ©ditos baixados entram na base quando a provisÃ£o
   ou a baixa tiverem sido deduzidas antes.
-  \item \textbf{Art. 187.} Vedação à dedução de despesas não previstas no capítulo, como as de pessoal e as
+  \item \textbf{Art. 187.} VedaÃ§Ã£o Ã  deduÃ§Ã£o de despesas nÃ£o previstas no capÃ­tulo, como as de pessoal e as
   administrativas.
-  \item \textbf{Art. 192.} Deduções das despesas de captação (inciso~I), de câmbio (inciso~II), das perdas em
-  operações com títulos e valores mobiliários (inciso~III) e das perdas no recebimento de créditos (inciso~V), além do
-  tratamento de derivativos pelo valor líquido (§~7\textordmasculine).
-  \item \textbf{Art. 201.} Arrendamento mercantil, com dedução das despesas de arrendamento comprovadas (inciso~II,
-  alínea~b).
-  \item \textbf{Art. 202.} Rateio da despesa de captação entre as naturezas de receita, com dedução apenas da parcela
-  atribuída às atividades para as quais a dedução é prevista.
-  \item \textbf{Art. 233.} Alíquotas do regime de 2027 a 2033, na redação da LC 227/2026.
-  \item \textbf{Decreto 12.955/2026, art. 286.} Regulamenta a dedução de perdas (inciso~V) e a inclusão na base do
-  resultado de derivativos e da variação cambial (§§~5\textordmasculine\ e 7\textordmasculine).
+  \item \textbf{Art. 192.} DeduÃ§Ãµes das despesas de captaÃ§Ã£o (inciso~I), de cÃ¢mbio (inciso~II), das perdas em
+  operaÃ§Ãµes com tÃ­tulos e valores mobiliÃ¡rios (inciso~III) e das perdas no recebimento de crÃ©ditos (inciso~V), alÃ©m do
+  tratamento de derivativos pelo valor lÃ­quido (Â§~7\textordmasculine).
+  \item \textbf{Art. 201.} Arrendamento mercantil, com deduÃ§Ã£o das despesas de arrendamento comprovadas (inciso~II,
+  alÃ­nea~b).
+  \item \textbf{Art. 202.} Rateio da despesa de captaÃ§Ã£o entre as naturezas de receita, com deduÃ§Ã£o apenas da parcela
+  atribuÃ­da Ã s atividades para as quais a deduÃ§Ã£o Ã© prevista.
+  \item \textbf{Art. 233.} AlÃ­quotas do regime de 2027 a 2033, na redaÃ§Ã£o da LC 227/2026.
+  \item \textbf{Decreto 12.955/2026, art. 286.} Regulamenta a deduÃ§Ã£o de perdas (inciso~V) e a inclusÃ£o na base do
+  resultado de derivativos e da variaÃ§Ã£o cambial (Â§Â§~5\textordmasculine\ e 7\textordmasculine).
 \end{itemize}
 
-O Comitê Gestor do IBS publicou em 2026 o leiaute da Declaração de Regimes Específicos (DeRE), cujo Anexo~I traz a
-tabela de códigos de tributação das rubricas contábeis \cite{dere2026}. Cada código classifica a rubrica como receita
-tributável, receita não tributável, dedução, despesa não dedutível ou receita do regime regular, e indica o dispositivo
-legal correspondente. A tabela torna operacional a lei, e é contra ela que o de-para deste trabalho foi conferido. Dois
-códigos são decisivos para os resultados. O código 411210002 classifica a provisão para perdas como não dedutível, com
-remissão ao art. 186, e o código 411101101 classifica a despesa de captação como dedução, com remissão ao art. 192,~I.
+O ComitÃª Gestor do IBS publicou em 2026 o leiaute da DeclaraÃ§Ã£o de Regimes EspecÃ­ficos (DeRE), cujo Anexo~I traz a
+tabela de cÃ³digos de tributaÃ§Ã£o das rubricas contÃ¡beis \cite{dere2026}. Cada cÃ³digo classifica a rubrica como receita
+tributÃ¡vel, receita nÃ£o tributÃ¡vel, deduÃ§Ã£o, despesa nÃ£o dedutÃ­vel ou receita do regime regular, e indica o dispositivo
+legal correspondente. A tabela torna operacional a lei, e Ã© contra ela que o de-para deste trabalho foi conferido. Dois
+cÃ³digos sÃ£o decisivos para os resultados. O cÃ³digo 411210002 classifica a provisÃ£o para perdas como nÃ£o dedutÃ­vel, com
+remissÃ£o ao art. 186, e o cÃ³digo 411101101 classifica a despesa de captaÃ§Ã£o como deduÃ§Ã£o, com remissÃ£o ao art. 192,~I.
 
 % =====================================================================================================================
-\section{Dados e métodos}\label{sec:metodos}
+\section{Dados e mÃ©todos}\label{sec:metodos}
 
 \subsection{Fonte e amostra}
 
-Os dados vêm do IF.data, do Banco Central do Brasil, obtidos pelo serviço de dados abertos Olinda \cite{ifdata}. A
-unidade é o conglomerado prudencial. A amostra reúne dez conglomerados do segmento bancário, entre grandes bancos de
-varejo, bancos públicos e bancos médios de atacado, e cobre oito trimestres, do terceiro de 2024 ao segundo de 2026.
-Usam-se o relatório~4 (demonstração de resultado), o relatório~1 (carteira de crédito) e o relatório~2 (ativo, para o
-estoque de provisão). A demonstração é publicada acumulada no semestre, e os trimestres encerrados em junho e dezembro
-são obtidos por diferença. Valores em R\$ mil.
+Os dados vÃªm do IF.data, do Banco Central do Brasil, obtidos pelo serviÃ§o de dados abertos Olinda \cite{ifdata}. A
+unidade Ã© o conglomerado prudencial. A amostra reÃºne dez conglomerados do segmento bancÃ¡rio, entre grandes bancos de
+varejo, bancos pÃºblicos e bancos mÃ©dios de atacado, e cobre oito trimestres, do terceiro de 2024 ao segundo de 2026.
+Usam-se o relatÃ³rio~4 (demonstraÃ§Ã£o de resultado), o relatÃ³rio~1 (carteira de crÃ©dito) e o relatÃ³rio~2 (ativo, para o
+estoque de provisÃ£o). A demonstraÃ§Ã£o Ã© publicada acumulada no semestre, e os trimestres encerrados em junho e dezembro
+sÃ£o obtidos por diferenÃ§a. Valores em R\$ mil.
 
-Por compromisso com a não identificação, o artigo e os dados publicados no repositório trazem apenas a soma das dez
-instituições e a distribuição da variação de carga entre elas, resumida por mínimo, quartis e máximo.
+Por compromisso com a nÃ£o identificaÃ§Ã£o, o artigo e os dados publicados no repositÃ³rio trazem apenas a soma das dez
+instituiÃ§Ãµes e a distribuiÃ§Ã£o da variaÃ§Ã£o de carga entre elas, resumida por mÃ­nimo, quartis e mÃ¡ximo.
 
 \subsection{Os dois leiautes e o de-para}
 
-A Resolução CMN n.\textordmasculine\ 4.966 alterou os critérios contábeis de instrumentos financeiros a partir de
-janeiro de 2025, e o IF.data mudou de leiaute com ela \cite{res4966}. Até o quarto trimestre de 2024 a demonstração
-segue o padrão Cosif, com contas do IF.data de numeração 78xxx. Desde o primeiro trimestre de 2025 segue o novo padrão, com contas
-1418xx e 1428xx, que abre receitas de juros, ajustes de variação cambial e de valor justo e o resultado com perda
+A ResoluÃ§Ã£o CMN n.\textordmasculine\ 4.966 alterou os critÃ©rios contÃ¡beis de instrumentos financeiros a partir de
+janeiro de 2025, e o IF.data mudou de leiaute com ela \cite{res4966}. AtÃ© o quarto trimestre de 2024 a demonstraÃ§Ã£o
+segue o padrÃ£o Cosif, com contas do IF.data de numeraÃ§Ã£o 78xxx. Desde o primeiro trimestre de 2025 segue o novo padrÃ£o, com contas
+1418xx e 1428xx, que abre receitas de juros, ajustes de variaÃ§Ã£o cambial e de valor justo e o resultado com perda
 esperada por carteira.
 
-Cada conta dos dois leiautes foi associada a um destino. Receitas tributáveis vão às linhas de receita (crédito,
-arrendamento, títulos e derivativos, câmbio e demais resultados de intermediação, tarifas e comissões). Despesas
-dedutíveis vão às linhas de dedução (captação, arrendamento, perdas). Despesas de pessoal, administrativas e outras
-ficam vedadas pelo art. 187. Receitas que não são serviço financeiro, tributos sobre a renda e participações ficam fora
-da base. Contas ambíguas ficam a classificar, fora da base e monitoradas. Cada conta recebe ainda o código de tributação
-da DeRE e um grau de confiança, e as divergências entre o destino e o código são registradas com justificativa. O
-Apêndice~\ref{ap:depara} traz a tabela completa.
+Cada conta dos dois leiautes foi associada a um destino. Receitas tributÃ¡veis vÃ£o Ã s linhas de receita (crÃ©dito,
+arrendamento, tÃ­tulos e derivativos, cÃ¢mbio e demais resultados de intermediaÃ§Ã£o, tarifas e comissÃµes). Despesas
+dedutÃ­veis vÃ£o Ã s linhas de deduÃ§Ã£o (captaÃ§Ã£o, arrendamento, perdas). Despesas de pessoal, administrativas e outras
+ficam vedadas pelo art. 187. Receitas que nÃ£o sÃ£o serviÃ§o financeiro, tributos sobre a renda e participaÃ§Ãµes ficam fora
+da base. Contas ambÃ­guas ficam a classificar, fora da base e monitoradas. Cada conta recebe ainda o cÃ³digo de tributaÃ§Ã£o
+da DeRE e um grau de confianÃ§a, e as divergÃªncias entre o destino e o cÃ³digo sÃ£o registradas com justificativa. O
+ApÃªndice~\ref{ap:depara} traz a tabela completa.
 
-Câmbio e demais resultados de intermediação entram pelo valor líquido nos dois leiautes, conforme os arts. 182 e 192.
-A remuneração de recolhimentos compulsórios fica fora da base nos dois leiautes, em linha com o código 311211001 da
-DeRE. As despesas tributárias publicadas ficam fora da base, porque a dedução de PIS/Cofins e ISS do art. 12, §~2\textordmasculine,
-vale apenas na transição, quando os tributos antigos coexistem com os novos, e a simulação compara o regime pleno com
+CÃ¢mbio e demais resultados de intermediaÃ§Ã£o entram pelo valor lÃ­quido nos dois leiautes, conforme os arts. 182 e 192.
+A remuneraÃ§Ã£o de recolhimentos compulsÃ³rios fica fora da base nos dois leiautes, em linha com o cÃ³digo 311211001 da
+DeRE. As despesas tributÃ¡rias publicadas ficam fora da base, porque a deduÃ§Ã£o de PIS/Cofins e ISS do art. 12, Â§~2\textordmasculine,
+vale apenas na transiÃ§Ã£o, quando os tributos antigos coexistem com os novos, e a simulaÃ§Ã£o compara o regime pleno com
 o atual.
 
-\subsection{Base de cálculo e rateio do art. 202}
+\subsection{Base de cÃ¡lculo e rateio do art. 202}
 
-Para a instituição $i$ no trimestre $t$, sejam $R_{itk}$ as receitas por natureza $k$, $K_{it}$ a despesa de captação,
-$D_{it}$ as demais deduções admitidas (câmbio, títulos, arrendamento) e $P_{it}$ a despesa líquida de provisão para
-perdas de crédito e a perda esperada de títulos. A base nova é
+Para a instituiÃ§Ã£o $i$ no trimestre $t$, sejam $R_{itk}$ as receitas por natureza $k$, $K_{it}$ a despesa de captaÃ§Ã£o,
+$D_{it}$ as demais deduÃ§Ãµes admitidas (cÃ¢mbio, tÃ­tulos, arrendamento) e $P_{it}$ a despesa lÃ­quida de provisÃ£o para
+perdas de crÃ©dito e a perda esperada de tÃ­tulos. A base nova Ã©
 \begin{equation}\label{eq:base}
   B_{it} = \max\Bigl\{\textstyle\sum_k R_{itk} - f_{it}\,K_{it} - D_{it} - \lambda\,P_{it},\; 0\Bigr\},
 \end{equation}
-em que $\lambda$ indica o tratamento das perdas, descrito adiante, e $f_{it}$ é o fator de rateio do art. 202,
+em que $\lambda$ indica o tratamento das perdas, descrito adiante, e $f_{it}$ Ã© o fator de rateio do art. 202,
 \begin{equation}\label{eq:rateio}
   f_{it} = \frac{\sum_{k \in \mathcal{A}} R^{+}_{itk}}{\sum_{k} R^{+}_{itk}},
 \end{equation}
-com $\mathcal{A}$ o conjunto das naturezas para as quais a dedução da captação é prevista (crédito, câmbio, títulos e
-derivativos, arrendamento e demais resultados de intermediação) e $R^{+}$ a parte positiva da receita. Tarifas e
-comissões ficam fora do numerador. Linhas apuradas pelo valor líquido podem ser negativas e, nesse caso, não entram na
-proporção.
+com $\mathcal{A}$ o conjunto das naturezas para as quais a deduÃ§Ã£o da captaÃ§Ã£o Ã© prevista (crÃ©dito, cÃ¢mbio, tÃ­tulos e
+derivativos, arrendamento e demais resultados de intermediaÃ§Ã£o) e $R^{+}$ a parte positiva da receita. Tarifas e
+comissÃµes ficam fora do numerador. Linhas apuradas pelo valor lÃ­quido podem ser negativas e, nesse caso, nÃ£o entram na
+proporÃ§Ã£o.
 
 \subsection{Carga atual}
 
-O IF.data publica apenas o total das despesas tributárias, sem separar PIS/Cofins, ISS e outros tributos. A carga atual
-é, por isso, uma premissa assumida e não um dado observado,
+O IF.data publica apenas o total das despesas tributÃ¡rias, sem separar PIS/Cofins, ISS e outros tributos. A carga atual
+Ã©, por isso, uma premissa assumida e nÃ£o um dado observado,
 \begin{equation}\label{eq:carga}
   C_{it} = 0{,}0465 \cdot \max\bigl\{R_{it} - D^{\mathrm{int}}_{it},\, 0\bigr\} + 0{,}0500 \cdot T_{it},
 \end{equation}
-em que $R_{it} - D^{\mathrm{int}}_{it}$ são as receitas menos as despesas de intermediação, nas mesmas linhas da base
-nova sob o tratamento padrão das perdas, e $T_{it}$ são as tarifas e comissões. A alíquota de 4,650\% corresponde ao
-PIS/Cofins cumulativo das instituições financeiras e a de 5,000\% ao ISS na alíquota máxima. A carga atual não depende
+em que $R_{it} - D^{\mathrm{int}}_{it}$ sÃ£o as receitas menos as despesas de intermediaÃ§Ã£o, nas mesmas linhas da base
+nova sob o tratamento padrÃ£o das perdas, e $T_{it}$ sÃ£o as tarifas e comissÃµes. A alÃ­quota de 4,650\% corresponde ao
+PIS/Cofins cumulativo das instituiÃ§Ãµes financeiras e a de 5,000\% ao ISS na alÃ­quota mÃ¡xima. A carga atual nÃ£o depende
 do tratamento das perdas no regime novo, pois descreve o regime vigente.
 
-\subsection{Alíquota de neutralidade e cenários}
+\subsection{AlÃ­quota de neutralidade e cenÃ¡rios}
 
-A alíquota de neutralidade é calibrada trimestre a trimestre de modo que o débito novo do grupo iguale a carga atual
+A alÃ­quota de neutralidade Ã© calibrada trimestre a trimestre de modo que o dÃ©bito novo do grupo iguale a carga atual
 do grupo,
 \begin{equation}\label{eq:neutra}
   \tau_t = \frac{\sum_{i} C_{it}}{\sum_{i} B_{it}}.
 \end{equation}
-Os cenários aplicam $\phi\,\tau_t$, com $\phi \in \{1{,}000;\ 1{,}100;\ 0{,}900\}$, e a variação de carga acumulada da
-instituição, em porcentagem da carga atual, é
+Os cenÃ¡rios aplicam $\phi\,\tau_t$, com $\phi \in \{1{,}000;\ 1{,}100;\ 0{,}900\}$, e a variaÃ§Ã£o de carga acumulada da
+instituiÃ§Ã£o, em porcentagem da carga atual, Ã©
 \begin{equation}\label{eq:variacao}
   v_i = 100 \cdot \frac{\sum_t \bigl(\phi\,\tau_t B_{it} - C_{it}\bigr)}{\sum_t C_{it}}.
 \end{equation}
-Na neutralidade a variação agregada é nula por construção, e a distribuição de $v_i$ mede a redistribuição da carga
-entre as instituições. A calibragem é refeita em cada tratamento das perdas.
+Na neutralidade a variaÃ§Ã£o agregada Ã© nula por construÃ§Ã£o, e a distribuiÃ§Ã£o de $v_i$ mede a redistribuiÃ§Ã£o da carga
+entre as instituiÃ§Ãµes. A calibragem Ã© refeita em cada tratamento das perdas.
 
 \subsection{Tratamento das perdas}
 
-A DeRE não admite a dedução da provisão (código 411210002, art. 186) e admite a da perda efetiva (art. 192,~V, e
-Decreto 12.955/2026, art. 286,~V). O IF.data não separa baixas e recuperações da despesa de provisão. Dois tratamentos
-delimitam o problema. No primeiro, o padrão, a despesa líquida de provisão e a perda esperada de títulos substituem a
+A DeRE nÃ£o admite a deduÃ§Ã£o da provisÃ£o (cÃ³digo 411210002, art. 186) e admite a da perda efetiva (art. 192,~V, e
+Decreto 12.955/2026, art. 286,~V). O IF.data nÃ£o separa baixas e recuperaÃ§Ãµes da despesa de provisÃ£o. Dois tratamentos
+delimitam o problema. No primeiro, o padrÃ£o, a despesa lÃ­quida de provisÃ£o e a perda esperada de tÃ­tulos substituem a
 perda efetiva ($\lambda = 1$), premissa assumida com fundamento nos arts. 186 e 192, III e~V. No segundo, nenhuma
-perda é deduzida ($\lambda = 0$), o que fornece o teto da base.
+perda Ã© deduzida ($\lambda = 0$), o que fornece o teto da base.
 
 \subsection{Efeito de prazo}
 
-Como a provisão não deduz e a perda efetiva deduz, a instituição que provisiona antes de baixar recolhe tributo sobre
-a parcela provisionada no trimestre da constituição e o recupera no trimestre da baixa. Seja $E_t$ o estoque de
-provisão das carteiras de crédito, arrendamento, outras operações com característica de concessão de crédito e
-transações de pagamento pós-pagas, extraído do relatório~2. A baixa líquida do trimestre é aproximada por
-$\hat{Y}_t = P_t - \Delta E_t$, e o tributo antecipado é
+Como a provisÃ£o nÃ£o deduz e a perda efetiva deduz, a instituiÃ§Ã£o que provisiona antes de baixar recolhe tributo sobre
+a parcela provisionada no trimestre da constituiÃ§Ã£o e o recupera no trimestre da baixa. Seja $E_t$ o estoque de
+provisÃ£o das carteiras de crÃ©dito, arrendamento, outras operaÃ§Ãµes com caracterÃ­stica de concessÃ£o de crÃ©dito e
+transaÃ§Ãµes de pagamento pÃ³s-pagas, extraÃ­do do relatÃ³rio~2. A baixa lÃ­quida do trimestre Ã© aproximada por
+$\hat{Y}_t = P_t - \Delta E_t$, e o tributo antecipado Ã©
 \begin{equation}\label{eq:prazo}
   A_t = \bigl(P_t - \hat{Y}_t\bigr)\,\tau_t = \Delta E_t\,\tau_t,
 \end{equation}
-com $\tau_t$ a alíquota de neutralidade do tratamento padrão. A estimativa é uma ordem de grandeza, pois não separa
-recuperações, cessões e baixas contra provisão já existente. Trimestres sem base comparável ficam sem estimativa.
+com $\tau_t$ a alÃ­quota de neutralidade do tratamento padrÃ£o. A estimativa Ã© uma ordem de grandeza, pois nÃ£o separa
+recuperaÃ§Ãµes, cessÃµes e baixas contra provisÃ£o jÃ¡ existente. Trimestres sem base comparÃ¡vel ficam sem estimativa.
 
 \subsection{Calculadora oficial e teste de lacunas}
 
-A Receita Federal publicou em código aberto a calculadora dos novos tributos para o regime regular
-\cite{calculadora}. A ferramenta calcula por item de documento fiscal eletrônico e não apura o regime específico
-financeiro. Na base embarcada, as operações financeiras aparecem apenas como classificação na Nomenclatura Brasileira de
-Serviços, e o código de classificação tributária 820007 corresponde a um documento informativo, sem tributo calculado.
-Por isso a trilha financeira deste trabalho usa motor próprio, e a calculadora oficial é empregada na trilha não
-financeira. Ali se montaram doze cenários de operações nas áreas previstas no plano de evolução da ferramenta, com
-fato gerador em 18 de maio de 2027 e operação no estado de São Paulo, executados na versão 1.7.3. Cada cenário foi
-classificado como lacuna real, quando o tratamento não é implementado ou depende de norma não publicada, lacuna de
-leiaute, quando o cálculo roda sem campo ou código próprio para o tratamento, ou coberto.
+A Receita Federal publicou em cÃ³digo aberto a calculadora dos novos tributos para o regime regular
+\cite{calculadora}. A ferramenta calcula por item de documento fiscal eletrÃ´nico e nÃ£o apura o regime especÃ­fico
+financeiro. Na base embarcada, as operaÃ§Ãµes financeiras aparecem apenas como classificaÃ§Ã£o na Nomenclatura Brasileira de
+ServiÃ§os, e o cÃ³digo de classificaÃ§Ã£o tributÃ¡ria 820007 corresponde a um documento informativo, sem tributo calculado.
+Por isso a trilha financeira deste trabalho usa motor prÃ³prio, e a calculadora oficial Ã© empregada na trilha nÃ£o
+financeira. Ali se montaram doze cenÃ¡rios de operaÃ§Ãµes nas Ã¡reas previstas no plano de evoluÃ§Ã£o da ferramenta, com
+fato gerador em 18 de maio de 2027 e operaÃ§Ã£o no estado de SÃ£o Paulo, executados na versÃ£o 1.7.3. Cada cenÃ¡rio foi
+classificado como lacuna real, quando o tratamento nÃ£o Ã© implementado ou depende de norma nÃ£o publicada, lacuna de
+leiaute, quando o cÃ¡lculo roda sem campo ou cÃ³digo prÃ³prio para o tratamento, ou coberto.
 
-\subsection{Reprodução}
+\subsection{ReproduÃ§Ã£o}
 
-Os agregados publicados, as tabelas e as figuras deste artigo são gerados por rotinas do repositório a partir dos
-arquivos em \texttt{dados\_publicados/}. O aplicativo interativo, em \urlapp, lê os mesmos arquivos e permite alterar a
-alíquota entre 0,000\% e 15,000\%, o tratamento das perdas e a parcela das outras rendas de prestação de serviços
+Os agregados publicados, as tabelas e as figuras deste artigo sÃ£o gerados por rotinas do repositÃ³rio a partir dos
+arquivos em \texttt{dados\_publicados/}. O aplicativo interativo, em \urlapp, lÃª os mesmos arquivos e permite alterar a
+alÃ­quota entre 0,000\% e 15,000\%, o tratamento das perdas e a parcela das outras rendas de prestaÃ§Ã£o de serviÃ§os
 tratada como regime geral.
 
 % =====================================================================================================================
 \section{Resultados}\label{sec:resultados}
 
-\subsection{Base de cálculo e carga atual}
+\subsection{Base de cÃ¡lculo e carga atual}
 
-A Tabela~\ref{tab:agregado} apresenta, para o grupo, as receitas e deduções admitidas, a base nova e a carga atual
-estimada sob o tratamento padrão das perdas. No acumulado dos oito trimestres, a base nova soma \nBaseProxy\ R\$ mil e
-a carga atual, \nCargaTotal\ R\$ mil. As despesas vedadas pelo art. 187 somam \nVedadasTotal\ R\$ mil no período,
-montante superior à própria base, o que mostra o peso da regra de vedação no desenho do regime. A despesa líquida de
-provisão, deduzida como substituta da perda efetiva, soma \nPerdasTotal\ R\$ mil.
+A Tabela~\ref{tab:agregado} apresenta, para o grupo, as receitas e deduÃ§Ãµes admitidas, a base nova e a carga atual
+estimada sob o tratamento padrÃ£o das perdas. No acumulado dos oito trimestres, a base nova soma \nBaseProxy\ R\$ mil e
+a carga atual, \nCargaTotal\ R\$ mil. As despesas vedadas pelo art. 187 somam \nVedadasTotal\ R\$ mil no perÃ­odo,
+montante superior Ã  prÃ³pria base, o que mostra o peso da regra de vedaÃ§Ã£o no desenho do regime. A despesa lÃ­quida de
+provisÃ£o, deduzida como substituta da perda efetiva, soma \nPerdasTotal\ R\$ mil.
 
 \begin{table}[htbp]
   \centering
-  \caption{Base nova e carga atual do grupo por trimestre, tratamento padrão das perdas (R\$ mil)}\label{tab:agregado}
+  \caption{Base nova e carga atual do grupo por trimestre, tratamento padrÃ£o das perdas (R\$ mil)}\label{tab:agregado}
   \footnotesize\setlength{\tabcolsep}{4pt}
   \input{tabelas/tab_agregado}
-  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: soma das dez instituições. Carga atual por premissa assumida
-  (equação~\ref{eq:carga}). Deduções incluem a captação rateada pelo art. 202 e a despesa líquida de provisão como
-  substituta da perda efetiva. Fonte: elaboração própria com dados do IF.data.}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: soma das dez instituiÃ§Ãµes. Carga atual por premissa assumida
+  (equaÃ§Ã£o~\ref{eq:carga}). DeduÃ§Ãµes incluem a captaÃ§Ã£o rateada pelo art. 202 e a despesa lÃ­quida de provisÃ£o como
+  substituta da perda efetiva. Fonte: elaboraÃ§Ã£o prÃ³pria com dados do IF.data.}
 \end{table}
 
-\subsection{Alíquota de neutralidade}
+\subsection{AlÃ­quota de neutralidade}
 
-A alíquota de neutralidade é estável no tratamento padrão, entre \nAliqProxyMin\% e \nAliqProxyMax\% por trimestre
-(Tabela~\ref{tab:aliquota} e Figura~\ref{fig:aliquota}). Sem dedução de perdas, a base acumulada é \nRazaoBases\% maior
-e a alíquota cai para o intervalo de \nAliqSemMin\% a \nAliqSemMax\%, com diferença entre os tratamentos de
-\nAliqDifMin\ a \nAliqDifMax\ pontos percentuais. A diferença cresce a partir de 2025, quando a perda esperada da
-Resolução CMN 4.966 eleva a despesa de provisão. A troca de leiaute não produz salto visível na alíquota do
-tratamento padrão, o que sugere que o de-para preserva a comparabilidade entre os dois padrões contábeis.
+A alÃ­quota de neutralidade Ã© estÃ¡vel no tratamento padrÃ£o, entre \nAliqProxyMin\% e \nAliqProxyMax\% por trimestre
+(Tabela~\ref{tab:aliquota} e Figura~\ref{fig:aliquota}). Sem deduÃ§Ã£o de perdas, a base acumulada Ã© \nRazaoBases\% maior
+e a alÃ­quota cai para o intervalo de \nAliqSemMin\% a \nAliqSemMax\%, com diferenÃ§a entre os tratamentos de
+\nAliqDifMin\ a \nAliqDifMax\ pontos percentuais. A diferenÃ§a cresce a partir de 2025, quando a perda esperada da
+ResoluÃ§Ã£o CMN 4.966 eleva a despesa de provisÃ£o. A troca de leiaute nÃ£o produz salto visÃ­vel na alÃ­quota do
+tratamento padrÃ£o, o que sugere que o de-para preserva a comparabilidade entre os dois padrÃµes contÃ¡beis.
 
 \begin{table}[htbp]
   \centering
-  \caption{Alíquota de neutralidade de IBS e CBS por trimestre e tratamento das perdas}\label{tab:aliquota}
+  \caption{AlÃ­quota de neutralidade de IBS e CBS por trimestre e tratamento das perdas}\label{tab:aliquota}
   \footnotesize
   \input{tabelas/tab_aliquota}
-  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: alíquota somada que iguala o débito novo à carga atual do grupo
-  no trimestre (equação~\ref{eq:neutra}). Razão das bases é a base sem dedução dividida pela base do tratamento padrão.
-  Fonte: elaboração própria com dados do IF.data.}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: alÃ­quota somada que iguala o dÃ©bito novo Ã  carga atual do grupo
+  no trimestre (equaÃ§Ã£o~\ref{eq:neutra}). RazÃ£o das bases Ã© a base sem deduÃ§Ã£o dividida pela base do tratamento padrÃ£o.
+  Fonte: elaboraÃ§Ã£o prÃ³pria com dados do IF.data.}
 \end{table}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figuras/aliquota_neutra.pdf}
-  \caption{Alíquota de neutralidade por trimestre nos dois tratamentos das perdas. A linha pontilhada marca a troca
-  de leiaute do IF.data. Fonte: elaboração própria com dados do IF.data.}\label{fig:aliquota}
+  \caption{AlÃ­quota de neutralidade por trimestre nos dois tratamentos das perdas. A linha pontilhada marca a troca
+  de leiaute do IF.data. Fonte: elaboraÃ§Ã£o prÃ³pria com dados do IF.data.}\label{fig:aliquota}
 \end{figure}
 
-\subsection{Cenários e redistribuição da carga}
+\subsection{CenÃ¡rios e redistribuiÃ§Ã£o da carga}
 
-A Tabela~\ref{tab:cenarios} resume os três cenários no acumulado. Na neutralidade o débito iguala a carga atual, com
-resíduo de arredondamento na terceira casa decimal. Com a alíquota 10,000\% acima ou abaixo da neutra, a variação
-agregada é de \nVarDezPorCento\ R\$ mil, nos dois tratamentos.
+A Tabela~\ref{tab:cenarios} resume os trÃªs cenÃ¡rios no acumulado. Na neutralidade o dÃ©bito iguala a carga atual, com
+resÃ­duo de arredondamento na terceira casa decimal. Com a alÃ­quota 10,000\% acima ou abaixo da neutra, a variaÃ§Ã£o
+agregada Ã© de \nVarDezPorCento\ R\$ mil, nos dois tratamentos.
 
 \begin{table}[htbp]
   \centering
-  \caption{Cenários de alíquota, acumulado dos oito trimestres (R\$ mil)}\label{tab:cenarios}
+  \caption{CenÃ¡rios de alÃ­quota, acumulado dos oito trimestres (R\$ mil)}\label{tab:cenarios}
   \footnotesize\setlength{\tabcolsep}{2.5pt}
   \input{tabelas/tab_cenarios}
-  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: soma das dez instituições. Variação é o débito menos a carga
-  atual; em porcentagem, sobre a carga atual. Fonte: elaboração própria com dados do IF.data.}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: soma das dez instituiÃ§Ãµes. VariaÃ§Ã£o Ã© o dÃ©bito menos a carga
+  atual; em porcentagem, sobre a carga atual. Fonte: elaboraÃ§Ã£o prÃ³pria com dados do IF.data.}
 \end{table}
 
-O resultado agregado esconde a redistribuição. A Tabela~\ref{tab:distribuicao} e a Figura~\ref{fig:distribuicao}
-mostram a distribuição da variação de carga acumulada entre as dez instituições. No tratamento padrão e na
-neutralidade, a mediana é de \nDistProxyNeutraMed\%, o intervalo interquartil vai de \nDistProxyNeutraQum\% a
-\nDistProxyNeutraQtres\% e os extremos são \nDistProxyNeutraMin\% e \nDistProxyNeutraMax\%. A dispersão decorre de
-diferenças na composição de receitas e deduções, como o peso relativo de tarifas, hoje sujeitas também ao ISS, e o
-da captação dedutível, que o artigo não decompõe por instituição para preservar a não identificação. Sem
-dedução de perdas, a dispersão aumenta, com extremos de \nDistSemNeutraMin\% e \nDistSemNeutraMax\%, pois a carteira de
-crédito e o nível de provisionamento passam a pesar diretamente na base.
+O resultado agregado esconde a redistribuiÃ§Ã£o. A Tabela~\ref{tab:distribuicao} e a Figura~\ref{fig:distribuicao}
+mostram a distribuiÃ§Ã£o da variaÃ§Ã£o de carga acumulada entre as dez instituiÃ§Ãµes. No tratamento padrÃ£o e na
+neutralidade, a mediana Ã© de \nDistProxyNeutraMed\%, o intervalo interquartil vai de \nDistProxyNeutraQum\% a
+\nDistProxyNeutraQtres\% e os extremos sÃ£o \nDistProxyNeutraMin\% e \nDistProxyNeutraMax\%. A dispersÃ£o decorre de
+diferenÃ§as na composiÃ§Ã£o de receitas e deduÃ§Ãµes, como o peso relativo de tarifas, hoje sujeitas tambÃ©m ao ISS, e o
+da captaÃ§Ã£o dedutÃ­vel, que o artigo nÃ£o decompÃµe por instituiÃ§Ã£o para preservar a nÃ£o identificaÃ§Ã£o. Sem
+deduÃ§Ã£o de perdas, a dispersÃ£o aumenta, com extremos de \nDistSemNeutraMin\% e \nDistSemNeutraMax\%, pois a carteira de
+crÃ©dito e o nÃ­vel de provisionamento passam a pesar diretamente na base.
 
 \begin{table}[htbp]
   \centering
-  \caption{Distribuição da variação de carga acumulada entre as instituições (\% da carga atual)}\label{tab:distribuicao}
+  \caption{DistribuiÃ§Ã£o da variaÃ§Ã£o de carga acumulada entre as instituiÃ§Ãµes (\% da carga atual)}\label{tab:distribuicao}
   \footnotesize\setlength{\tabcolsep}{4pt}
   \input{tabelas/tab_distribuicao}
-  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: estatísticas da variação $v_i$ (equação~\ref{eq:variacao})
-  entre as dez instituições; nenhuma instituição é identificada. Fonte: elaboração própria com dados do IF.data.}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: estatÃ­sticas da variaÃ§Ã£o $v_i$ (equaÃ§Ã£o~\ref{eq:variacao})
+  entre as dez instituiÃ§Ãµes; nenhuma instituiÃ§Ã£o Ã© identificada. Fonte: elaboraÃ§Ã£o prÃ³pria com dados do IF.data.}
 \end{table}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.88\linewidth]{figuras/distribuicao_variacao.pdf}
-  \caption{Distribuição da variação de carga acumulada entre as instituições. A caixa vai do primeiro ao terceiro
-  quartil, o traço espesso marca a mediana e as hastes vão ao mínimo e ao máximo. Fonte: elaboração própria com dados
+  \caption{DistribuiÃ§Ã£o da variaÃ§Ã£o de carga acumulada entre as instituiÃ§Ãµes. A caixa vai do primeiro ao terceiro
+  quartil, o traÃ§o espesso marca a mediana e as hastes vÃ£o ao mÃ­nimo e ao mÃ¡ximo. Fonte: elaboraÃ§Ã£o prÃ³pria com dados
   do IF.data.}\label{fig:distribuicao}
 \end{figure}
 
 \subsection{Efeito de prazo}
 
-A Tabela~\ref{tab:prazo} e a Figura~\ref{fig:prazo} mostram o tributo antecipado pela vedação à dedução de provisões.
-No leiaute Cosif, o estoque de provisão quase não varia e o efeito é pequeno, no máximo \nPrazoPreMaxPct\% da carga
-atual. Sob a Resolução CMN 4.966, o estoque de perda esperada cresce todos os trimestres e o tributo antecipado fica
+A Tabela~\ref{tab:prazo} e a Figura~\ref{fig:prazo} mostram o tributo antecipado pela vedaÃ§Ã£o Ã  deduÃ§Ã£o de provisÃµes.
+No leiaute Cosif, o estoque de provisÃ£o quase nÃ£o varia e o efeito Ã© pequeno, no mÃ¡ximo \nPrazoPreMaxPct\% da carga
+atual. Sob a ResoluÃ§Ã£o CMN 4.966, o estoque de perda esperada cresce todos os trimestres e o tributo antecipado fica
 entre \nPrazoPosMinPct\% e \nPrazoMaxPct\% da carga atual. No total de \nPrazoN\ trimestres com estimativa, o efeito
-soma \nPrazoTotal\ R\$ mil, ou \nPrazoPct\% da carga atual. O valor é recuperado quando a perda se realiza, e o custo
-para a instituição é o de financiar o tributo até a baixa. O primeiro trimestre de 2025 fica sem estimativa porque o
-ajuste de adoção da nova norma foi lançado diretamente no patrimônio líquido, o que impede comparar os estoques.
+soma \nPrazoTotal\ R\$ mil, ou \nPrazoPct\% da carga atual. O valor Ã© recuperado quando a perda se realiza, e o custo
+para a instituiÃ§Ã£o Ã© o de financiar o tributo atÃ© a baixa. O primeiro trimestre de 2025 fica sem estimativa porque o
+ajuste de adoÃ§Ã£o da nova norma foi lanÃ§ado diretamente no patrimÃ´nio lÃ­quido, o que impede comparar os estoques.
 
 \begin{table}[htbp]
   \centering
-  \caption{Efeito de prazo da vedação à dedução de provisões, grupo (R\$ mil, ordem de grandeza)}\label{tab:prazo}
+  \caption{Efeito de prazo da vedaÃ§Ã£o Ã  deduÃ§Ã£o de provisÃµes, grupo (R\$ mil, ordem de grandeza)}\label{tab:prazo}
   \footnotesize\setlength{\tabcolsep}{4pt}
   \input{tabelas/tab_prazo}
-  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: tributo antecipado conforme a equação~\ref{eq:prazo}, com a
-  alíquota de neutralidade do tratamento padrão. O trimestre 1T25 não tem estimativa por causa da troca de leiaute.
-  Fonte: elaboração própria com dados do IF.data.}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: tributo antecipado conforme a equaÃ§Ã£o~\ref{eq:prazo}, com a
+  alÃ­quota de neutralidade do tratamento padrÃ£o. O trimestre 1T25 nÃ£o tem estimativa por causa da troca de leiaute.
+  Fonte: elaboraÃ§Ã£o prÃ³pria com dados do IF.data.}
 \end{table}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figuras/efeito_prazo.pdf}
-  \caption{Tributo antecipado por trimestre, com o percentual da carga atual sobre cada barra. Fonte: elaboração
-  própria com dados do IF.data.}\label{fig:prazo}
+  \caption{Tributo antecipado por trimestre, com o percentual da carga atual sobre cada barra. Fonte: elaboraÃ§Ã£o
+  prÃ³pria com dados do IF.data.}\label{fig:prazo}
 \end{figure}
 
 % =====================================================================================================================
 \section{Lacunas da calculadora oficial}\label{sec:lacunas}
 
-A trilha não financeira submeteu à calculadora oficial doze cenários de operações cujos tratamentos constam do plano
-de evolução da ferramenta. A Tabela~\ref{tab:lacunas} resume o resultado. Seis cenários são lacunas reais. Três
-envolvem combustíveis sob tributação monofásica (gasolina, óleo diesel e gás liquefeito de petróleo), que a
-ferramenta devolve com o código de erro de classificação em desenvolvimento. O crédito presumido nos fornecimentos a
-partir da Zona Franca de Manaus e a incorporação imobiliária em regime especial seguem a mesma situação. O crédito
-presumido do regime automotivo não pôde ser testado porque a ferramenta exige a alíquota do Imposto Seletivo para o
-item, ainda não fixada em lei, e o cenário deliberadamente não informa uma alíquota hipotética.
+A trilha nÃ£o financeira submeteu Ã  calculadora oficial doze cenÃ¡rios de operaÃ§Ãµes cujos tratamentos constam do plano
+de evoluÃ§Ã£o da ferramenta. A Tabela~\ref{tab:lacunas} resume o resultado. Seis cenÃ¡rios sÃ£o lacunas reais. TrÃªs
+envolvem combustÃ­veis sob tributaÃ§Ã£o monofÃ¡sica (gasolina, Ã³leo diesel e gÃ¡s liquefeito de petrÃ³leo), que a
+ferramenta devolve com o cÃ³digo de erro de classificaÃ§Ã£o em desenvolvimento. O crÃ©dito presumido nos fornecimentos a
+partir da Zona Franca de Manaus e a incorporaÃ§Ã£o imobiliÃ¡ria em regime especial seguem a mesma situaÃ§Ã£o. O crÃ©dito
+presumido do regime automotivo nÃ£o pÃ´de ser testado porque a ferramenta exige a alÃ­quota do Imposto Seletivo para o
+item, ainda nÃ£o fixada em lei, e o cenÃ¡rio deliberadamente nÃ£o informa uma alÃ­quota hipotÃ©tica.
 
-Um cenário é lacuna de leiaute. A venda no varejo com devolução de tributo na modalidade de desconto é calculada, sem
-código de classificação nem campo próprio para o desconto, de modo que o resultado mostra a operação sem o benefício.
-Os cinco cenários restantes estão cobertos, no sentido de que o cálculo roda com o tratamento específico do item.
-Dois deles, ligados à Zona Franca de Manaus, só passaram a ser calculados quando o cenário informou o grupo de
-tributação regular exigido pela ferramenta, e a falha anterior decorria do cenário e não do tratamento.
+Um cenÃ¡rio Ã© lacuna de leiaute. A venda no varejo com devoluÃ§Ã£o de tributo na modalidade de desconto Ã© calculada, sem
+cÃ³digo de classificaÃ§Ã£o nem campo prÃ³prio para o desconto, de modo que o resultado mostra a operaÃ§Ã£o sem o benefÃ­cio.
+Os cinco cenÃ¡rios restantes estÃ£o cobertos, no sentido de que o cÃ¡lculo roda com o tratamento especÃ­fico do item.
+Dois deles, ligados Ã  Zona Franca de Manaus, sÃ³ passaram a ser calculados quando o cenÃ¡rio informou o grupo de
+tributaÃ§Ã£o regular exigido pela ferramenta, e a falha anterior decorria do cenÃ¡rio e nÃ£o do tratamento.
 
 \begin{table}[htbp]
   \centering
-  \caption{Resultado do teste de lacunas da calculadora oficial, regime regular, versão 1.7.3}\label{tab:lacunas}
+  \caption{Resultado do teste de lacunas da calculadora oficial, regime regular, versÃ£o 1.7.3}\label{tab:lacunas}
   \footnotesize
   \begin{tabular}{p{0.42\linewidth}lp{0.30\linewidth}}
     \toprule
-    Operação & Categoria & Situação na calculadora \\
+    OperaÃ§Ã£o & Categoria & SituaÃ§Ã£o na calculadora \\
     \midrule
-    Gasolina A, óleo diesel e GLP (monofásicos) & Lacuna real & Classificação em desenvolvimento \\
-    Zona Franca de Manaus, crédito presumido de IBS & Lacuna real & Classificação em desenvolvimento \\
-    Regime automotivo, crédito presumido & Lacuna real & Exige alíquota do IS não fixada \\
-    Incorporação imobiliária em regime especial & Lacuna real & Classificação em desenvolvimento \\
-    Varejo com devolução em desconto & Lacuna de leiaute & Calculado sem campo próprio \\
-    Zona Franca de Manaus, venda e importação incentivada & Coberto & Calculado \\
-    Crédito presumido sob condição de revenda & Coberto & Calculado \\
-    Bens imóveis, redução e locação sobre receita bruta & Coberto & Calculado \\
+    Gasolina A, Ã³leo diesel e GLP (monofÃ¡sicos) & Lacuna real & ClassificaÃ§Ã£o em desenvolvimento \\
+    Zona Franca de Manaus, crÃ©dito presumido de IBS & Lacuna real & ClassificaÃ§Ã£o em desenvolvimento \\
+    Regime automotivo, crÃ©dito presumido & Lacuna real & Exige alÃ­quota do IS nÃ£o fixada \\
+    IncorporaÃ§Ã£o imobiliÃ¡ria em regime especial & Lacuna real & ClassificaÃ§Ã£o em desenvolvimento \\
+    Varejo com devoluÃ§Ã£o em desconto & Lacuna de leiaute & Calculado sem campo prÃ³prio \\
+    Zona Franca de Manaus, venda e importaÃ§Ã£o incentivada & Coberto & Calculado \\
+    CrÃ©dito presumido sob condiÃ§Ã£o de revenda & Coberto & Calculado \\
+    Bens imÃ³veis, reduÃ§Ã£o e locaÃ§Ã£o sobre receita bruta & Coberto & Calculado \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: doze cenários, com fato gerador em 18/05/2027 e operação em São
-  Paulo; linhas agrupam cenários da mesma natureza. Fonte: elaboração própria com a calculadora da Receita Federal.}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: doze cenÃ¡rios, com fato gerador em 18/05/2027 e operaÃ§Ã£o em SÃ£o
+  Paulo; linhas agrupam cenÃ¡rios da mesma natureza. Fonte: elaboraÃ§Ã£o prÃ³pria com a calculadora da Receita Federal.}
 \end{table}
 
-Para o setor financeiro, a lacuna é estrutural e não pontual. O regime específico é apurado sobre a base de receitas do
-período, com deduções, reversões e alíquota própria, enquanto a calculadora opera por item de documento fiscal. O plano
-de evolução publicado não prevê o regime específico financeiro, e as instituições dependerão de motor próprio para a
-apuração, usando a calculadora apenas do lado das aquisições.
+Para o setor financeiro, a lacuna Ã© estrutural e nÃ£o pontual. O regime especÃ­fico Ã© apurado sobre a base de receitas do
+perÃ­odo, com deduÃ§Ãµes, reversÃµes e alÃ­quota prÃ³pria, enquanto a calculadora opera por item de documento fiscal. O plano
+de evoluÃ§Ã£o publicado nÃ£o prevÃª o regime especÃ­fico financeiro, e as instituiÃ§Ãµes dependerÃ£o de motor prÃ³prio para a
+apuraÃ§Ã£o, usando a calculadora apenas do lado das aquisiÃ§Ãµes.
 
 % =====================================================================================================================
-\section{Limitações}\label{sec:limitacoes}
+\section{LimitaÃ§Ãµes}\label{sec:limitacoes}
 
-\paragraph{Proxy de perdas.} O IF.data não publica baixas e recuperações separadas da despesa de provisão. O
-tratamento padrão usa a despesa líquida de provisão como substituta da perda efetiva, o que superestima a dedução nos
-períodos de formação de estoque e a subestima nos de liberação. O tratamento sem dedução fornece o limite oposto, e a
-alíquota verdadeira deve situar-se entre os dois intervalos estimados.
+\paragraph{Proxy de perdas.} O IF.data nÃ£o publica baixas e recuperaÃ§Ãµes separadas da despesa de provisÃ£o. O
+tratamento padrÃ£o usa a despesa lÃ­quida de provisÃ£o como substituta da perda efetiva, o que superestima a deduÃ§Ã£o nos
+perÃ­odos de formaÃ§Ã£o de estoque e a subestima nos de liberaÃ§Ã£o. O tratamento sem deduÃ§Ã£o fornece o limite oposto, e a
+alÃ­quota verdadeira deve situar-se entre os dois intervalos estimados.
 
-\paragraph{Parcela do art. 183.} As outras rendas de prestação de serviços do leiaute de 2025 entram integralmente
-como tarifa do regime específico. Parte delas pode ser serviço não financeiro, tributado no regime geral pelo art. 183,
-e não é separável com dado público. Entre 2025 e 2026 essa conta soma \nParcelaNumMil\ R\$ mil, \nParcelaPct\% da base
-nova do tratamento padrão. O aplicativo permite retirar uma parcela dessa conta da base. O débito correspondente no
-regime geral, com alíquota e créditos próprios, não é modelado.
+\paragraph{Parcela do art. 183.} As outras rendas de prestaÃ§Ã£o de serviÃ§os do leiaute de 2025 entram integralmente
+como tarifa do regime especÃ­fico. Parte delas pode ser serviÃ§o nÃ£o financeiro, tributado no regime geral pelo art. 183,
+e nÃ£o Ã© separÃ¡vel com dado pÃºblico. Entre 2025 e 2026 essa conta soma \nParcelaNumMil\ R\$ mil, \nParcelaPct\% da base
+nova do tratamento padrÃ£o. O aplicativo permite retirar uma parcela dessa conta da base. O dÃ©bito correspondente no
+regime geral, com alÃ­quota e crÃ©ditos prÃ³prios, nÃ£o Ã© modelado.
 
-\paragraph{Neutralidade calibrada na amostra.} A alíquota de neutralidade é calibrada entre as dez instituições da
-amostra, trimestre a trimestre, e não no sistema financeiro. Com outra amostra, que inclua cooperativas, instituições
-de pagamento ou bancos de menor porte, a alíquota e a distribuição das variações seriam outras.
+\paragraph{Neutralidade calibrada na amostra.} A alÃ­quota de neutralidade Ã© calibrada entre as dez instituiÃ§Ãµes da
+amostra, trimestre a trimestre, e nÃ£o no sistema financeiro. Com outra amostra, que inclua cooperativas, instituiÃ§Ãµes
+de pagamento ou bancos de menor porte, a alÃ­quota e a distribuiÃ§Ã£o das variaÃ§Ãµes seriam outras.
 
-\paragraph{Alíquotas não publicadas.} As alíquotas do regime de 2027 a 2033, previstas no art. 233, ainda não foram
-publicadas. Os resultados são cenários de alíquota e não projeções de arrecadação, e a carga atual que os ancora é
-também uma premissa, pois as despesas tributárias do IF.data não são abertas por tributo.
+\paragraph{AlÃ­quotas nÃ£o publicadas.} As alÃ­quotas do regime de 2027 a 2033, previstas no art. 233, ainda nÃ£o foram
+publicadas. Os resultados sÃ£o cenÃ¡rios de alÃ­quota e nÃ£o projeÃ§Ãµes de arrecadaÃ§Ã£o, e a carga atual que os ancora Ã©
+tambÃ©m uma premissa, pois as despesas tributÃ¡rias do IF.data nÃ£o sÃ£o abertas por tributo.
 
-\paragraph{Aplicações voluntárias no Banco Central.} Os outros resultados de intermediação do leiaute de 2025 incluem as
-rendas de aplicações voluntárias no Banco Central, em montante pouco superior a um por cento da base nova segundo o
-balancete do primeiro semestre de 2026. Se essa renda não for tributável, a base a partir de 2025 está levemente
+\paragraph{AplicaÃ§Ãµes voluntÃ¡rias no Banco Central.} Os outros resultados de intermediaÃ§Ã£o do leiaute de 2025 incluem as
+rendas de aplicaÃ§Ãµes voluntÃ¡rias no Banco Central, em montante pouco superior a um por cento da base nova segundo o
+balancete do primeiro semestre de 2026. Se essa renda nÃ£o for tributÃ¡vel, a base a partir de 2025 estÃ¡ levemente
 superestimada.
 
-\paragraph{Trimestre sem efeito de prazo.} O primeiro trimestre de 2025 não tem estimativa do efeito de prazo, pois o
-ajuste de adoção da Resolução CMN 4.966 foi ao patrimônio líquido e o estoque de provisão do quarto trimestre de 2024
-não é comparável ao de perda esperada. O total do efeito cobre, por isso, sete dos oito trimestres.
+\paragraph{Trimestre sem efeito de prazo.} O primeiro trimestre de 2025 nÃ£o tem estimativa do efeito de prazo, pois o
+ajuste de adoÃ§Ã£o da ResoluÃ§Ã£o CMN 4.966 foi ao patrimÃ´nio lÃ­quido e o estoque de provisÃ£o do quarto trimestre de 2024
+nÃ£o Ã© comparÃ¡vel ao de perda esperada. O total do efeito cobre, por isso, sete dos oito trimestres.
 
 % =====================================================================================================================
-\section{Conclusão e agenda}\label{sec:conclusao}
+\section{ConclusÃ£o e agenda}\label{sec:conclusao}
 
-O regime específico de serviços financeiros da LC 214/2025 tributa a margem pela subtração de despesas enumeradas
-das receitas do período. Aplicado à demonstração de resultado pública de dez conglomerados, o regime produz uma
-alíquota de neutralidade entre \nAliqProxyMin\% e \nAliqProxyMax\% quando a provisão substitui a perda efetiva, e
-entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda é deduzida. A neutralidade do grupo redistribui a carga
-entre as instituições, com variações acumuladas de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual, e a
-vedação à dedução de provisões antecipa tributo da ordem de \nPrazoPct\% da carga atual. O de-para entre o IF.data e
-a DeRE, o código e o aplicativo ficam disponíveis para que outros pesquisadores e as próprias instituições refaçam as
+O regime especÃ­fico de serviÃ§os financeiros da LC 214/2025 tributa a margem pela subtraÃ§Ã£o de despesas enumeradas
+das receitas do perÃ­odo. Aplicado Ã  demonstraÃ§Ã£o de resultado pÃºblica de dez conglomerados, o regime produz uma
+alÃ­quota de neutralidade entre \nAliqProxyMin\% e \nAliqProxyMax\% quando a provisÃ£o substitui a perda efetiva, e
+entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda Ã© deduzida. A neutralidade do grupo redistribui a carga
+entre as instituiÃ§Ãµes, com variaÃ§Ãµes acumuladas de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual, e a
+vedaÃ§Ã£o Ã  deduÃ§Ã£o de provisÃµes antecipa tributo da ordem de \nPrazoPct\% da carga atual. O de-para entre o IF.data e
+a DeRE, o cÃ³digo e o aplicativo ficam disponÃ­veis para que outros pesquisadores e as prÃ³prias instituiÃ§Ãµes refaÃ§am as
 contas com suas premissas.
 
-Três extensões parecem prioritárias.
+TrÃªs extensÃµes parecem prioritÃ¡rias.
 \begin{enumerate}
-  \item \textbf{Baixas efetivas.} As notas explicativas das demonstrações financeiras enviadas à Comissão de Valores
-  Mobiliários pelas instituições de capital aberto divulgam baixas e recuperações. Com elas, a perda efetiva pode
-  substituir a despesa de provisão, estreitando o intervalo da alíquota e refinando o efeito de prazo.
-  \item \textbf{Preço do crédito.} A variação de carga e o custo de financiar o tributo antecipado podem ser
-  repassados ao spread. Medir esse repasse exige dados de taxas por modalidade e um modelo de formação de preço que
-  vá além da hipótese de repasse integral.
-  \item \textbf{Choque setorial na probabilidade de inadimplência.} A probabilidade de inadimplência (PD) da carteira
-  de pessoas jurídicas não foi medida neste trabalho. O mecanismo hipotético é que a variação setorial da carga
-  tributária das empresas não financeiras e a perda do diferimento de caixa com o \textit{split payment} afetam margem
-  e capital de giro e, por essa via, a PD da carteira de pessoas jurídicas.
+  \item \textbf{Baixas efetivas.} As notas explicativas das demonstraÃ§Ãµes financeiras enviadas Ã  ComissÃ£o de Valores
+  MobiliÃ¡rios pelas instituiÃ§Ãµes de capital aberto divulgam baixas e recuperaÃ§Ãµes. Com elas, a perda efetiva pode
+  substituir a despesa de provisÃ£o, estreitando o intervalo da alÃ­quota e refinando o efeito de prazo.
+  \item \textbf{PreÃ§o do crÃ©dito.} A variaÃ§Ã£o de carga e o custo de financiar o tributo antecipado podem ser
+  repassados ao spread. Medir esse repasse exige dados de taxas por modalidade e um modelo de formaÃ§Ã£o de preÃ§o que
+  vÃ¡ alÃ©m da hipÃ³tese de repasse integral.
+  \item \textbf{Choque setorial na probabilidade de inadimplÃªncia.} A probabilidade de inadimplÃªncia (PD) da carteira
+  de pessoas jurÃ­dicas nÃ£o foi medida neste trabalho. O mecanismo hipotÃ©tico Ã© que a variaÃ§Ã£o setorial da carga
+  tributÃ¡ria das empresas nÃ£o financeiras e a perda do diferimento de caixa com o \textit{split payment} afetam margem
+  e capital de giro e, por essa via, a PD da carteira de pessoas jurÃ­dicas.
 \end{enumerate}
 
 \bibliography{referencias}
@@ -557,12 +557,13 @@ Três extensões parecem prioritárias.
 \appendix
 \section{De-para das contas do IF.data}\label{ap:depara}
 
-A tabela associa cada conta da demonstração de resultado do IF.data, nos dois leiautes, ao código de tributação da
-DeRE, ao tratamento adotado na simulação e ao fundamento legal. Subtotais foram omitidos. Quando a conta não tem
-fundamento próprio conferido, a coluna traz o dispositivo indicado pela DeRE para o código. A classificação ``a
-classificar'' mantém a conta fora da base até revisão.
+A tabela associa cada conta da demonstraÃ§Ã£o de resultado do IF.data, nos dois leiautes, ao cÃ³digo de tributaÃ§Ã£o da
+DeRE, ao tratamento adotado na simulaÃ§Ã£o e ao fundamento legal. Subtotais foram omitidos. Quando a conta nÃ£o tem
+fundamento prÃ³prio conferido, a coluna traz o dispositivo indicado pela DeRE para o cÃ³digo. A classificaÃ§Ã£o ``a
+classificar'' mantÃ©m a conta fora da base atÃ© revisÃ£o.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}
 \input{tabelas/tab_depara}}
 
 \end{document}
+
