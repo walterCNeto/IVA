@@ -19,6 +19,8 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))  # o Community Cloud executa a partir da raiz, mas não a põe no sys.path
 
+from app.formatacao import (escalar_reais, fmt_aliquota, fmt_pb, fmt_pct, fmt_reais, fmt_reais_coluna,  # noqa: E402
+                            rotulo_unidade)
 from rtclab.naofin.cenarios import consolidar  # noqa: E402
 
 PUBLICADOS = RAIZ / "dados_publicados"
@@ -40,20 +42,34 @@ def tri(anomes) -> str:
     return f"{int(a[4:]) // 3}T{a[2:4]}"
 
 
-def n3(x) -> str:
-    return "-" if pd.isna(x) else f"{x:.3f}"
+def tabela(df: pd.DataFrame, reais=(), pct=(), pct_sinal=(), aliquota=(), pb=(), reais_unidade="mil") -> None:
+    """Tabela com números pré-formatados (padrão brasileiro). Colunas monetárias, em R$ mil (ou em R$ se
+    reais_unidade="R$"), ganham uma unidade só (a da mediana) indicada no cabeçalho, sem sufixo nos números."""
+    df = df.copy()
+    for c in reais:
+        v = df[c] / 1000 if reais_unidade == "R$" else df[c]
+        txt, un = fmt_reais_coluna(v.tolist())
+        df[c] = txt
+        df = df.rename(columns={c: f"{c} ({rotulo_unidade(un)})"})
+    for cols, f in ((pct, fmt_pct), (pct_sinal, lambda x: fmt_pct(x, sinal=True)), (aliquota, fmt_aliquota),
+                    (pb, lambda x: fmt_pb(x, sinal=True))):
+        for c in cols:
+            df[c] = df[c].map(f)
+    st.dataframe(df, hide_index=True, width="stretch")
 
 
-def tabela(df: pd.DataFrame) -> None:
-    cfg = {c: st.column_config.NumberColumn(format="%.3f") for c in df.columns if pd.api.types.is_float_dtype(df[c])}
-    st.dataframe(df, column_config=cfg, hide_index=True, width="stretch")
-
-
-def layout(fig: go.Figure, titulo_y: str) -> go.Figure:
+def layout(fig: go.Figure, titulo_y: str, tipo: str = "reais") -> go.Figure:
+    """tipo: reais (eixo já reescalado, título com a unidade), pct, pct_sinal ou aliquota (eixo em fração)."""
+    fmt = {"reais": ",.1f", "pct": ".0%", "pct_sinal": "+.0%", "aliquota": ".1%"}[tipo]
     fig.update_layout(template="simple_white", height=380, margin=dict(l=10, r=10, t=30, b=10),
-                      yaxis_title=titulo_y, legend=dict(orientation="h", y=-0.2))
-    fig.update_yaxes(hoverformat=".3f")
+                      yaxis_title=titulo_y, legend=dict(orientation="h", y=-0.2), separators=",.")
+    fig.update_yaxes(tickformat=fmt, hoverformat=fmt)
     return fig
+
+
+def frac(serie) -> list:
+    """Pontos percentuais -> fração, para os eixos plotly com tickformat em %."""
+    return [None if pd.isna(x) else x / 100 for x in serie]
 
 
 def modo_nominal() -> bool:
@@ -131,7 +147,7 @@ def aba_visao_geral() -> None:
         "- A **carga atual é premissa assumida**: o IF.data não abre as despesas tributárias; usa-se PIS/Cofins de "
         "4,65% sobre receitas menos despesas de intermediação e ISS de 5% sobre tarifas e comissões.\n"
         "- A neutralidade é calibrada entre as 10 instituições, trimestre a trimestre, e não no sistema financeiro.\n"
-        "- Valores em **R$ mil**, três casas decimais. Os resultados são cenários, não projeção.")
+        "- Os dados estão em **R$ mil** e são exibidos na maior unidade que deixa o número entre 1 e 999 (mi, bi, tri); nas tabelas, uma unidade por coluna, indicada no cabeçalho. Os resultados são cenários, não projeção.")
     st.subheader("Artigo")
     pdfs = sorted(ARTIGO.glob("*.pdf")) if ARTIGO.is_dir() else []
     if pdfs:
@@ -156,33 +172,40 @@ def aba_simulador(d: dict[str, pd.DataFrame]) -> None:
     r["base de cálculo"] = (a.base_nova - parcela / 100 * a.receita_141857).to_numpy()
     r["débito"] = r["base de cálculo"] * aliq / 100
     r["carga atual"] = a.carga_atual.to_numpy()
-    r["variação (R$ mil)"] = r["débito"] - r["carga atual"]
-    r["variação (% da carga)"] = 100 * r["variação (R$ mil)"] / r["carga atual"]
+    r["variação"] = r["débito"] - r["carga atual"]
+    r["variação (% da carga)"] = 100 * r["variação"] / r["carga atual"]
     r["alíquota neutra (%)"] = 100 * r["carga atual"] / r["base de cálculo"]
     total = {"trimestre": "Total"}
-    for c in ("base de cálculo", "débito", "carga atual", "variação (R$ mil)"):
+    for c in ("base de cálculo", "débito", "carga atual", "variação"):
         total[c] = r[c].sum()
-    total["variação (% da carga)"] = 100 * total["variação (R$ mil)"] / total["carga atual"]
+    total["variação (% da carga)"] = 100 * total["variação"] / total["carga atual"]
     total["alíquota neutra (%)"] = 100 * total["carga atual"] / total["base de cálculo"]
     tot = pd.DataFrame([total])
 
     m1, m2, m3 = st.columns(3)
-    m1.metric("Variação de carga no período (R$ mil)", n3(total["variação (R$ mil)"]))
-    m2.metric("Variação (% da carga atual)", n3(total["variação (% da carga)"]))
-    m3.metric("Alíquota neutra no período (%)", n3(total["alíquota neutra (%)"]))
+    m1.metric("Variação de carga no período", fmt_reais(total["variação"]))
+    m2.metric("Variação (% da carga atual)", fmt_pct(total["variação (% da carga)"], sinal=True))
+    m3.metric("Alíquota neutra no período", fmt_aliquota(total["alíquota neutra (%)"]))
 
     f = go.Figure()
-    f.add_bar(x=r.trimestre, y=r["carga atual"], name="Carga atual (premissa)", marker_color=CINZA["claro"])
-    f.add_bar(x=r.trimestre, y=r["débito"], name="Débito no regime específico", marker_color=CINZA["escuro"])
+    esc, un = escalar_reais(r["carga atual"].tolist() + r["débito"].tolist())
+    n = len(r)
+    for y, nome, cor, v in ((esc[:n], "Carga atual (premissa)", CINZA["claro"], r["carga atual"]),
+                            (esc[n:], "Débito no regime específico", CINZA["escuro"], r["débito"])):
+        f.add_bar(x=r.trimestre, y=y, name=nome, marker_color=cor, hovertext=[fmt_reais(x) for x in v],
+                  hoverinfo="text+name")
     f.update_layout(barmode="group")
-    st.plotly_chart(layout(f, "R$ mil"), width="stretch")
+    st.plotly_chart(layout(f, rotulo_unidade(un)), width="stretch")
     g = go.Figure()
-    g.add_scatter(x=r.trimestre, y=r["alíquota neutra (%)"], name="Alíquota neutra", mode="lines+markers",
-                  line=dict(color=CINZA["escuro"]))
-    g.add_hline(y=aliq, line=dict(color=CINZA["medio"], dash="dash"), annotation_text=f"alíquota escolhida: {aliq:.3f}%")
-    st.plotly_chart(layout(g, "%"), width="stretch")
-    tabela(pd.concat([r, tot], ignore_index=True))
-    st.caption("Valores em R$ mil. Variação = débito − carga atual. A conta 141857 só existe no leiaute da Res. CMN "
+    g.add_scatter(x=r.trimestre, y=frac(r["alíquota neutra (%)"]), name="Alíquota neutra", mode="lines+markers",
+                  line=dict(color=CINZA["escuro"]), hovertext=r["alíquota neutra (%)"].map(fmt_aliquota),
+                  hoverinfo="text+name")
+    g.add_hline(y=aliq / 100, line=dict(color=CINZA["medio"], dash="dash"),
+                annotation_text=f"alíquota escolhida: {fmt_aliquota(aliq)}")
+    st.plotly_chart(layout(g, "alíquota (%)", "aliquota"), width="stretch")
+    tabela(pd.concat([r, tot], ignore_index=True), reais=["base de cálculo", "débito", "carga atual", "variação"],
+           pct_sinal=["variação (% da carga)"], aliquota=["alíquota neutra (%)"])
+    st.caption("Valores monetários na unidade indicada em cada coluna. Variação = débito − carga atual. A conta 141857 só existe no leiaute da Res. CMN "
                "4.966 (desde 2025); antes disso a parcela não altera a base.")
 
 
@@ -196,14 +219,16 @@ def aba_sensibilidade(d: dict[str, pd.DataFrame]) -> None:
     f = go.Figure()
     for t, cor, tr in (("proxy_pdd", CINZA["escuro"], "solid"), ("sem_deducao", CINZA["medio"], "dash")):
         s = n[n.tratamento_perdas == t].sort_values("anomes")
-        f.add_scatter(x=s.anomes.map(tri), y=s.aliquota_neutra_pct, name=TRATAMENTOS[t], mode="lines+markers",
-                      line=dict(color=cor, dash=tr))
+        f.add_scatter(x=s.anomes.map(tri), y=frac(s.aliquota_neutra_pct), name=TRATAMENTOS[t], mode="lines+markers",
+                      line=dict(color=cor, dash=tr), hovertext=s.aliquota_neutra_pct.map(fmt_aliquota),
+                      hoverinfo="text+name")
     st.markdown("**Alíquota neutra por trimestre (%)**")
-    st.plotly_chart(layout(f, "%"), width="stretch")
+    st.plotly_chart(layout(f, "alíquota (%)", "aliquota"), width="stretch")
     p = n.pivot_table(index="anomes", columns="tratamento_perdas", values="aliquota_neutra_pct").reset_index()
     p.insert(0, "trimestre", p.pop("anomes").map(tri))
-    p["diferença (p.p.)"] = p.sem_deducao - p.proxy_pdd
-    tabela(p.rename(columns={"proxy_pdd": "PDD como proxy (%)", "sem_deducao": "sem dedução (%)"}))
+    p["diferença (pb)"] = 100 * (p.sem_deducao - p.proxy_pdd)
+    tabela(p.rename(columns={"proxy_pdd": "PDD como proxy (%)", "sem_deducao": "sem dedução (%)"}),
+           aliquota=["PDD como proxy (%)", "sem dedução (%)"], pb=["diferença (pb)"])
 
     st.markdown("**Distribuição da variação de carga entre as instituições (% da carga atual, acumulado)**")
     cen = st.radio("Cenário", list(CENARIOS), format_func=CENARIOS.get, horizontal=True, key="sens_cenario")
@@ -212,15 +237,15 @@ def aba_sensibilidade(d: dict[str, pd.DataFrame]) -> None:
     b = go.Figure()
     for t, cor in (("proxy_pdd", CINZA["medio"]), ("sem_deducao", CINZA["claro"])):
         s = dist[dist.tratamento_perdas == t].iloc[0]
-        b.add_trace(go.Box(name=TRATAMENTOS[t], q1=[s.q1], median=[s.mediana], q3=[s.q3], lowerfence=[s.minimo],
-                           upperfence=[s.maximo], x=[TRATAMENTOS[t]], fillcolor=cor, line=dict(color=CINZA["escuro"]),
+        b.add_trace(go.Box(name=TRATAMENTOS[t], q1=[s.q1 / 100], median=[s.mediana / 100], q3=[s.q3 / 100],
+                           lowerfence=[s.minimo / 100], upperfence=[s.maximo / 100], x=[TRATAMENTOS[t]], fillcolor=cor, line=dict(color=CINZA["escuro"]),
                            hoverinfo="y"))
     b.add_hline(y=0, line=dict(color=CINZA["medio"], dash="dot"))
     b.update_layout(showlegend=False)
-    st.plotly_chart(layout(b, "% da carga atual"), width="stretch")
+    st.plotly_chart(layout(b, "variação (% da carga atual)", "pct_sinal"), width="stretch")
     out = dist.assign(tratamento=dist.tratamento_perdas.map(TRATAMENTOS))
     tabela(out[["tratamento", "minimo", "q1", "mediana", "q3", "maximo"]].rename(
-        columns={"minimo": "mínimo", "maximo": "máximo"}))
+        columns={"minimo": "mínimo", "maximo": "máximo"}), pct_sinal=["mínimo", "q1", "mediana", "q3", "máximo"])
 
 
 def aba_prazo(d: dict[str, pd.DataFrame]) -> None:
@@ -236,15 +261,19 @@ def aba_prazo(d: dict[str, pd.DataFrame]) -> None:
     p = d["efeito_prazo_grupo"].sort_values("anomes")
     ok = p.dropna(subset=["descasamento"])
     m1, m2 = st.columns(2)
-    m1.metric("Tributo antecipado no período (R$ mil)", n3(ok.descasamento.sum()))
-    m2.metric("% da carga atual (trimestres com dado)", n3(100 * ok.descasamento.sum() / ok.carga_atual.sum()))
-    f = go.Figure(go.Bar(x=p.anomes.map(tri), y=p.descasamento, marker_color=CINZA["escuro"]))
-    st.plotly_chart(layout(f, "R$ mil"), width="stretch")
+    m1.metric("Tributo antecipado no período", fmt_reais(ok.descasamento.sum()))
+    m2.metric("% da carga atual (trimestres com dado)", fmt_pct(100 * ok.descasamento.sum() / ok.carga_atual.sum()))
+    esc, un = escalar_reais(p.descasamento.tolist())
+    f = go.Figure(go.Bar(x=p.anomes.map(tri), y=esc, marker_color=CINZA["escuro"],
+                         hovertext=[fmt_reais(x) for x in p.descasamento], hoverinfo="text"))
+    st.plotly_chart(layout(f, rotulo_unidade(un)), width="stretch")
     t = p.assign(trimestre=p.anomes.map(tri))[["trimestre", "pdd_liquida", "aumento_estoque", "proxy_baixa",
                                                "descasamento", "descasamento_pct_carga"]]
     tabela(t.rename(columns={"pdd_liquida": "PDD líquida", "aumento_estoque": "aumento do estoque",
-                             "proxy_baixa": "proxy de baixa", "descasamento": "tributo antecipado (R$ mil)",
-                             "descasamento_pct_carga": "% da carga atual"}))
+                             "proxy_baixa": "proxy de baixa", "descasamento": "tributo antecipado",
+                             "descasamento_pct_carga": "% da carga atual"}),
+           reais=["PDD líquida", "aumento do estoque", "proxy de baixa", "tributo antecipado"],
+           pct=["% da carga atual"])
 
 
 def aba_naofin() -> None:
@@ -255,10 +284,12 @@ def aba_naofin() -> None:
     g = itens.groupby("cenario")[["vBC", "vCBS", "vIBS"]].sum()
     g["carga efetiva"] = (g.vCBS + g.vIBS) / g.vBC.where(g.vBC > 0)
     g = g.dropna().reset_index()
-    f = go.Figure(go.Bar(x=g.cenario, y=100 * g["carga efetiva"], marker_color=CINZA["medio"]))
-    st.plotly_chart(layout(f, "carga efetiva (%)"), width="stretch")
+    f = go.Figure(go.Bar(x=g.cenario, y=g["carga efetiva"], marker_color=CINZA["medio"],
+                         hovertext=[fmt_aliquota(100 * x) for x in g["carga efetiva"]], hoverinfo="text"))
+    st.plotly_chart(layout(f, "carga efetiva (%)", "aliquota"), width="stretch")
     tabela(g.assign(**{"carga efetiva (%)": 100 * g["carga efetiva"]}).drop(columns="carga efetiva")
-           .rename(columns={"cenario": "cenário", "vBC": "base (R$)", "vCBS": "CBS (R$)", "vIBS": "IBS (R$)"}))
+           .rename(columns={"cenario": "cenário", "vBC": "base", "vCBS": "CBS", "vIBS": "IBS"}),
+           reais=["base", "CBS", "IBS"], aliquota=["carga efetiva (%)"], reais_unidade="R$")
     st.subheader("Lacunas da calculadora frente ao roadmap")
     cats = st.multiselect("Categoria", ["lacuna real", "lacuna de leiaute", "coberto"],
                           default=["lacuna real", "lacuna de leiaute", "coberto"], key="naofin_cat")
@@ -284,11 +315,16 @@ def aba_nominal() -> None:
     trat = c1.selectbox("Tratamento das perdas", list(TRATAMENTOS), format_func=TRATAMENTOS.get, key="nom_trat")
     cen = c2.selectbox("Cenário", list(CENARIOS), format_func=CENARIOS.get, key="nom_cen")
     s = rk[(rk.tratamento_perdas == trat) & (rk.cenario == cen)].sort_values("variacao_carga_pct", ascending=False)
-    f = go.Figure(go.Bar(x=s.instituicao, y=s.variacao_carga_pct,
-                         marker_color=[CINZA["escuro"] if x else CINZA["claro"] for x in s.is_safra]))
-    st.plotly_chart(layout(f, "variação de carga (% da carga atual)"), width="stretch")
-    tabela(s[["posicao", "instituicao", "base_nova", "debito", "carga_atual", "variacao_rs", "variacao_carga_pct",
-              "dif_vs_mediana_pares_pp"]])
+    f = go.Figure(go.Bar(x=s.instituicao, y=frac(s.variacao_carga_pct), hovertext=s.variacao_carga_pct.map(
+        lambda x: fmt_pct(x, sinal=True)), hoverinfo="text",
+        marker_color=[CINZA["escuro"] if x else CINZA["claro"] for x in s.is_safra]))
+    st.plotly_chart(layout(f, "variação de carga (% da carga atual)", "pct_sinal"), width="stretch")
+    t = s[["posicao", "instituicao", "base_nova", "debito", "carga_atual", "variacao_rs", "variacao_carga_pct",
+           "dif_vs_mediana_pares_pp"]].rename(columns={"variacao_rs": "variação", "variacao_carga_pct": "variação (%)",
+                                                        "dif_vs_mediana_pares_pp": "dif. vs. mediana dos pares (p.p.)"})
+    t["dif. vs. mediana dos pares (p.p.)"] = t["dif. vs. mediana dos pares (p.p.)"].map(
+        lambda x: fmt_pct(x, sinal=True, sufixo=False))
+    tabela(t, reais=["base_nova", "debito", "carga_atual", "variação"], pct_sinal=["variação (%)"])
 
 
 def main() -> None:

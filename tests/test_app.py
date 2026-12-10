@@ -45,6 +45,11 @@ def _app(monkeypatch, nominal=False) -> AppTest:
     return at
 
 
+def _num(texto: str) -> float:
+    """Valor numérico de um texto no padrão brasileiro ("−R$ 1,2 bi", "6,3%", "+19%")."""
+    return float(re.sub(r"[^\d,\-]", "", texto.replace("−", "-").replace(".", "")).replace(",", "."))
+
+
 def _valores(tabela_df) -> list:
     return tabela_df.value.to_numpy().tolist()
 
@@ -123,16 +128,16 @@ def test_aba_simulador(monkeypatch):
     at.slider(key="sim_aliquota").set_value(9.0).run()
     assert not at.exception and at.tabs[1].metric[0].value != antes
     # a alíquota neutra separa a queda do aumento de carga
-    neutra = float(at.tabs[1].metric[2].value)
+    neutra = _num(at.tabs[1].metric[2].value)
     at.slider(key="sim_aliquota").set_value(neutra - 0.5).run()
-    assert float(at.tabs[1].metric[0].value) < 0
+    assert _num(at.tabs[1].metric[0].value) < 0
     at.slider(key="sim_aliquota").set_value(neutra + 0.5).run()
-    assert float(at.tabs[1].metric[0].value) > 0
+    assert _num(at.tabs[1].metric[0].value) > 0
     at.selectbox(key="sim_tratamento").select("sem_deducao").run()
-    assert not at.exception and float(at.tabs[1].metric[2].value) < neutra
+    assert not at.exception and _num(at.tabs[1].metric[2].value) < neutra
     n_neutra = at.tabs[1].metric[2].value
     at.slider(key="sim_parcela").set_value(100).run()
-    assert not at.exception and float(at.tabs[1].metric[2].value) > float(n_neutra)   # base menor, alíquota neutra maior
+    assert not at.exception and _num(at.tabs[1].metric[2].value) > _num(n_neutra)   # base menor, alíquota neutra maior
 
 
 def test_aba_sensibilidade(monkeypatch):
@@ -147,7 +152,7 @@ def test_aba_efeito_prazo(monkeypatch):
     at = _app(monkeypatch)
     texto = " ".join(m.value for m in at.tabs[3].markdown)
     assert "411210002" in texto and "4.966" in texto and "art. 192, V" in texto
-    assert at.tabs[3].metric[0].value == "3177959.830"
+    assert at.tabs[3].metric[0].value == "R$ 3,2 bi"
 
 
 def test_aba_nao_financeiras(monkeypatch):
