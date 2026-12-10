@@ -6,22 +6,22 @@ Simulação do regime específico de serviços financeiros (LC 214/2025, arts. 1
 
 | trimestre | alíquota neutra (%) |
 |---|---:|
-| 202409 | 6.244 |
-| 202412 | 6.122 |
-| 202503 | 6.283 |
-| 202506 | 6.421 |
-| 202509 | 6.375 |
-| 202512 | 6.371 |
-| 202603 | 6.338 |
-| 202606 | 6.224 |
+| 202409 | 6.410 |
+| 202412 | 6.268 |
+| 202503 | 6.362 |
+| 202506 | 6.498 |
+| 202509 | 6.442 |
+| 202512 | 6.454 |
+| 202603 | 6.430 |
+| 202606 | 6.305 |
 
 ## Agregado do grupo (acumulado dos trimestres)
 
 | cenário | base nova | carga atual | débito | variação | variação (% da carga) | custo do crédito (pb a.a.) |
 |---|---:|---:|---:|---:|---:|---:|
-| Neutralidade | 954871473.625 | 60046966.051 | 60046966.052 | -0.004 | 0.000 | 0.000 |
-| Neutralidade +10% | 954871473.625 | 60046966.051 | 66051662.655 | 6004696.606 | 10.000 | 5.597 |
-| Neutralidade −10% | 954871473.625 | 60046966.051 | 54042269.445 | -6004696.604 | -10.000 | -5.597 |
+| Neutralidade | 957957826.766 | 61236522.643 | 61236522.641 | 0.000 | 0.000 | 0.000 |
+| Neutralidade +10% | 957957826.766 | 61236522.643 | 67360174.907 | 6123652.268 | 10.000 | 5.708 |
+| Neutralidade −10% | 957957826.766 | 61236522.643 | 55112870.382 | -6123652.267 | -10.000 | -5.708 |
 
 No cenário de neutralidade a variação agregada é zero por construção (o resíduo vem do arredondamento a três casas no CSV); a redistribuição entre os bancos é o que importa.
 
@@ -29,9 +29,9 @@ No cenário de neutralidade a variação agregada é zero por construção (o re
 
 | cenário | mínimo | p25 | mediana | p75 | máximo |
 |---|---:|---:|---:|---:|---:|
-| Neutralidade | -6.181 | 0.639 | 5.018 | 10.310 | 16.863 |
-| Neutralidade +10% | 3.201 | 10.704 | 15.520 | 21.341 | 28.549 |
-| Neutralidade −10% | -15.563 | -9.425 | -5.484 | -0.721 | 5.176 |
+| Neutralidade | -5.539 | -0.615 | 3.764 | 11.204 | 18.685 |
+| Neutralidade +10% | 3.907 | 9.325 | 14.140 | 22.324 | 30.553 |
+| Neutralidade −10% | -14.985 | -10.553 | -6.613 | 0.083 | 6.816 |
 
 ![Distribuição da variação de carga nos três cenários](img/carga_cenarios.png)
 
@@ -43,25 +43,43 @@ A DeRE não admite a dedução de provisão (código 411210002, art. 186), só d
 
 | trimestre | PDD como proxy (padrão) (%) | sem dedução de perdas (%) | diferença (p.p.) |
 |---|---:|---:|---:|
-| 202409 | 6.244 | 5.031 | -1.213 |
-| 202412 | 6.122 | 4.804 | -1.318 |
-| 202503 | 6.283 | 4.382 | -1.901 |
-| 202506 | 6.421 | 4.390 | -2.031 |
-| 202509 | 6.375 | 4.309 | -2.066 |
-| 202512 | 6.371 | 4.575 | -1.796 |
-| 202603 | 6.338 | 4.299 | -2.039 |
-| 202606 | 6.224 | 4.278 | -1.946 |
+| 202409 | 6.410 | 5.062 | -1.348 |
+| 202412 | 6.268 | 4.815 | -1.453 |
+| 202503 | 6.362 | 4.708 | -1.654 |
+| 202506 | 6.498 | 4.499 | -1.999 |
+| 202509 | 6.442 | 4.432 | -2.010 |
+| 202512 | 6.454 | 4.685 | -1.769 |
+| 202603 | 6.430 | 4.420 | -2.010 |
+| 202606 | 6.305 | 4.404 | -1.901 |
 
 ### Distribuição da variação de carga (% da carga atual, acumulado)
 
 | tratamento | cenário | mínimo | p25 | mediana | p75 | máximo |
 |---|---|---:|---:|---:|---:|---:|
-| PDD como proxy (padrão) | Neutralidade | -6.181 | 0.639 | 5.018 | 10.310 | 16.863 |
-| PDD como proxy (padrão) | Neutralidade +10% | 3.201 | 10.704 | 15.520 | 21.341 | 28.549 |
-| PDD como proxy (padrão) | Neutralidade −10% | -15.563 | -9.425 | -5.484 | -0.721 | 5.176 |
-| sem dedução de perdas | Neutralidade | -12.932 | -9.366 | -4.157 | 9.062 | 25.095 |
-| sem dedução de perdas | Neutralidade +10% | -4.225 | -0.303 | 5.427 | 19.967 | 37.605 |
-| sem dedução de perdas | Neutralidade −10% | -21.639 | -18.429 | -13.741 | -1.845 | 12.586 |
+| PDD como proxy (padrão) | Neutralidade | -5.539 | -0.615 | 3.764 | 11.204 | 18.685 |
+| PDD como proxy (padrão) | Neutralidade +10% | 3.907 | 9.325 | 14.140 | 22.324 | 30.553 |
+| PDD como proxy (padrão) | Neutralidade −10% | -14.985 | -10.553 | -6.613 | 0.083 | 6.816 |
+| sem dedução de perdas | Neutralidade | -12.197 | -10.314 | -3.784 | 11.045 | 28.202 |
+| sem dedução de perdas | Neutralidade +10% | -3.417 | -1.346 | 5.838 | 22.149 | 41.023 |
+| sem dedução de perdas | Neutralidade −10% | -20.978 | -19.283 | -13.405 | -0.059 | 15.382 |
+
+## Efeito de prazo
+
+Pela DeRE, a provisão para perdas constituída pelo modelo de perda esperada da Resolução CMN 4.966 não deduz da base (código 411210002, art. 186); só a perda efetiva deduz (art. 192, V). A instituição que provisiona antes de baixar paga o tributo sobre a parcela provisionada no trimestre em que constitui a provisão e só o recupera quando a perda se realiza na baixa. Quanto maior e mais crescente a perda esperada, maior o tributo antecipado, com custo de caixa e de funding até a recuperação. A estimativa abaixo é ordem de grandeza: descasamento = (PDD líquida − proxy de baixa) × alíquota neutra, com proxy de baixa = PDD líquida − aumento do estoque de perda esperada (relatório 2 do IF.data). Não separa recuperações, cessões nem baixas contra provisão já existente. Trimestres sem base comparável (primeiro da série ou troca de leiaute em 202503, quando o ajuste de adoção da 4.966 foi ao patrimônio líquido) ficam sem estimativa.
+
+### Grupo, por trimestre (R$ mil, ordem de grandeza)
+
+| trimestre | PDD líquida | aumento do estoque | proxy de baixa | descasamento | descasamento (% da carga atual) |
+|---|---:|---:|---:|---:|---:|
+| 202409 | 31505533.794 | 130910.105 | 31374623.689 | 8390.773 | 0.111 |
+| 202412 | 39735158.128 | 128336.162 | 39606821.968 | 8044.745 | 0.097 |
+| 202503 | 47604916.132 | - | - | - | - |
+| 202506 | 48640008.953 | 8970174.941 | 39669834.014 | 582860.210 | 8.163 |
+| 202509 | 53641053.104 | 13961935.758 | 39679117.347 | 899395.251 | 12.007 |
+| 202512 | 44926795.399 | 5766310.508 | 39160484.894 | 372160.930 | 4.827 |
+| 202603 | 53949855.997 | 9604572.813 | 44345283.185 | 617548.083 | 8.094 |
+| 202606 | 56581705.565 | 10937127.628 | 45644577.937 | 689559.838 | 8.420 |
+| total (7 trimestres) | 328980110.940 | 49499367.915 | 279480743.034 | 3177959.830 | 5.885 |
 
 ## Premissas e pendências
 
@@ -70,7 +88,7 @@ A alíquota do regime específico ainda não foi publicada e a carga atual é es
 **Base legal usada (confirmada)**
 
 - Base de cálculo: LC 214/2025, art. 185; reversões e recuperações: art. 186; vedação de outras despesas: art. 187; câmbio e demais resultados de intermediação pelo valor líquido: arts. 182 e 192; derivativos e variação cambial na base: Decreto 12.955/2026, art. 286, §§ 5º e 7º; perdas no recebimento de créditos: art. 192, V, e Decreto 12.955/2026, art. 286, V.
-- Deduções: despesas_captacao: art. 192, I; despesas_cambio: art. 192, II; custos_tvm_derivativos: art. 192, III; perdas_credito: art. 192 (Decreto 12.955/2026, art. 286, V).
+- Deduções: despesas_captacao: art. 192, I; despesas_cambio: art. 192, II; custos_tvm_derivativos: art. 192, III; perda_esperada_tvm: art. 192, III; despesas_arrendamento: art. 201, II, b; perdas_credito: art. 192 (Decreto 12.955/2026, art. 286, V).
 - Rateio da despesa de captação (art. 202): deduz-se a parcela proporcional às receitas das atividades com dedução de captação prevista (crédito, câmbio, TVM e derivativos, arrendamento, demais resultados de intermediação); tarifas e comissões ficam fora do numerador.
 
 **Premissa assumida**
@@ -80,7 +98,9 @@ A alíquota do regime específico ainda não foi publicada e a carga atual é es
 - Os cenários +10% e −10% multiplicam a alíquota neutra por 1,10 e 0,90.
 - "Outras Receitas" operacionais ficam fora da base: não são serviço financeiro.
 - O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido negativas não entram na proporção).
-- Perdas de crédito (tratamento padrão `proxy_pdd`): a despesa líquida de PDD do IF.data substitui as baixas menos recuperações, que não são publicadas; arts. 186 e 192, V. O tratamento `sem_deducao` (teto da base) vai na seção de sensibilidade.
+- Perdas de crédito e de TVM (tratamento padrão `proxy_pdd`): a despesa líquida de PDD e a perda esperada de TVM do IF.data substituem a perda efetiva, que não é publicada; arts. 186 e 192, III e V. O tratamento `sem_deducao` (teto da base, sem as duas) vai na seção de sensibilidade.
+- Outros Resultados de Intermediação (2025+) incluem as rendas de aplicações voluntárias no Banco Central (~1,3% da base nova); se não forem tributáveis, a base 2025+ fica levemente superestimada. A remuneração de compulsórios fica fora da base nos dois leiautes.
+- Outras Rendas de Prestação de Serviços entram inteiras como tarifa do regime específico; parte pode ser serviço não financeiro do regime geral (art. 183), não separável com dado público.
 - Despesas Tributárias ficam fora da base: a dedução do art. 12, §2º, só vale na transição (2027-2032, coexistência com ISS), e a simulação compara o regime pleno com o atual (divergência com a DeRE marcada como justificada).
 - Efeito no custo do crédito: variação de carga dividida pela carteira de crédito, em pontos-base anualizados; supõe repasse integral ao tomador.
 - DRE do IF.data acumulada no semestre; os trimestres de junho e dezembro saem por diferença.
@@ -89,5 +109,5 @@ A alíquota do regime específico ainda não foi publicada e a carga atual é es
 
 - Alíquota de IBS+CBS do regime específico, anos 2027, 2028, 2029, 2030, 2031, 2032, 2033 (art. 233).
 - Deduções sem base legal conferida, não usadas nesta simulação: sinistros_resseguro.
-- Contas `a_classificar`, fora da base até revisão: Outros Resultados com Transações de Pagamento (l3); Resultado Não Operacional (f); Resultado com Perda Esperada de Outros Ativos Geradores de Renda (f6); Resultado com Perdas Esperadas de Outras Operações (q).
-- 9 contas do IF.data com tratamento divergente do código da DeRE (Anexo I, Tabela 11) ainda em aberto, e 2 justificadas; a principal em aberto é a perda esperada/provisão, tratada pela premissa `proxy_pdd` e pela sensibilidade `sem_deducao`. Lista em `saidas/divergencias_dere.csv`; mapeamentos de baixa confiança em `saidas/depara_baixa_confianca.csv`.
+- Contas `a_classificar`, fora da base até revisão: Resultado com Perda Esperada de Outros Ativos Geradores de Renda (f6); Resultado com Perdas Esperadas de Outras Operações (q).
+- 7 contas do IF.data com tratamento divergente do código da DeRE (Anexo I, Tabela 11) ainda em aberto, e 2 justificadas; a principal em aberto é a perda esperada/provisão, tratada pela premissa `proxy_pdd` e pela sensibilidade `sem_deducao`. Lista em `saidas/divergencias_dere.csv`; mapeamentos de baixa confiança em `saidas/depara_baixa_confianca.csv`.

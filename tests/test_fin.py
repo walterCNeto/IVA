@@ -75,7 +75,7 @@ def test_tratamento_perdas():
     proxy = apurar(df, 2027, 0.1)                                   # padrão
     assert proxy.tratamento_perdas == "proxy_pdd"
     assert proxy.base == 500.000
-    assert any("premissa assumida" in a and "192, V" in a and "186" in a for a in proxy.avisos)
+    assert any("premissa assumida" in a and "192, III e V" in a and "186" in a for a in proxy.avisos)
     sem = apurar(df, 2027, 0.1, tratamento_perdas="sem_deducao")
     assert sem.base == 700.000 and sem.deducoes == 300.000      # teto: perdas não deduzem
     assert any("sem_deducao" in a for a in sem.avisos)
@@ -89,3 +89,18 @@ def test_parametros_tratamento_perdas_e_decreto():
     assert tp["padrao"] == "proxy_pdd" and set(tp["opcoes"]) == {"proxy_pdd", "sem_deducao"}
     assert tp["opcoes"]["proxy_pdd"]["status"] == "premissa_assumida"
     assert PARAM["fonte_legal"]["decreto_12955_art286"]["status"] == "confirmado"
+
+
+def test_sem_deducao_exclui_perda_esperada_tvm():
+    df = _df([("receita", "tvm_derivativos", 1000.0), ("deducao", "perda_esperada_tvm", 150.0),
+              ("deducao", "custos_tvm_derivativos", 50.0)])
+    assert apurar(df, 2027, 0.1).base == 800.000                                   # proxy: deduz as duas
+    sem = apurar(df, 2027, 0.1, tratamento_perdas="sem_deducao")
+    assert sem.base == 950.000            # a provisão de TVM sai; a perda efetiva (custos_tvm) continua
+
+
+def test_despesa_arrendamento_como_deducao_tem_mesmo_efeito():
+    liquido = _df([("receita", "arrendamento_financeiro", 500.0),
+                   ("receita", "outros_resultados_intermediacao", -120.0)])
+    deducao = _df([("receita", "arrendamento_financeiro", 500.0), ("deducao", "despesas_arrendamento", 120.0)])
+    assert apurar(liquido, 2027, 0.1).base == apurar(deducao, 2027, 0.1).base == 380.000

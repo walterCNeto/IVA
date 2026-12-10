@@ -5,6 +5,7 @@
 #   vedada        despesa que não deduz (art. 187: pessoal, administrativas, outras despesas; o motor remove e avisa)
 #   a_classificar conta ambígua, fora da base até decisão; `justificativa` em uma linha
 #   fora_base     não é receita de fornecimento nem dedução (tributos sobre a renda, equivalência, informativo)
+#   regime_regular receita tributada no regime regular (nota fiscal), fora da simulação do regime específico
 #   subtotal      soma de outras contas; ignorada para não contar em dobro
 # Sinal: o valor entra como publicado no IF.data (receita positiva, despesa negativa). Linhas de resultado
 # líquido (derivativos, câmbio, ajustes a valor justo, perda esperada) podem trocar de sinal.
@@ -26,6 +27,11 @@ auxiliares:
   carteira_credito: {"78183": "rel1 Carteira de Crédito Classificada", "141873": "rel1 Carteira de Crédito"}
   resultado_intermediacao: {"78215": "Resultado de Intermediação Financeira (c)", "141851": "Resultado de Intermediação Financeira (k)"}
   despesas_tributarias: {"78220": "Despesas Tributárias (d5)", "141862": "Despesas Tributárias (r)"}
+  # rel2 (Ativo): estoque de provisão/perda esperada das mesmas carteiras cujas despesas vão a perdas_credito
+  estoque_provisao: {"78192": "Provisão sobre Operações de Crédito (d2)", "78197": "Provisão sobre Arrendamento Mercantil (e4)",
+                     "140202": "Perda Esperada, Operações de Crédito (e2)", "140208": "Perda Esperada, Arrendamento Financeiro (f2)",
+                     "140213": "Perda Esperada, Outras Operações com Características de Concessão de Crédito (g2)",
+                     "145832": "Perda Esperada, Transações de Pagamento Pós-pago (h2)"}
 
 contas:
   # ------------------------------------------------------------ leiaute cosif_ate_2024
@@ -35,13 +41,13 @@ contas:
   "78206": {leiaute: cosif_ate_2024, nome: "Rendas de Operações com Instrumentos Financeiros Derivativos (a4)", dere: "311101112", dere_confianca: alta, destino: tvm_derivativos, artigo: a_confirmar}
   "78207": {leiaute: cosif_ate_2024, nome: "Resultado de Operações de Câmbio (a5)", dere: "311101102", dere_confianca: alta, destino: outros_resultados_intermediacao, artigo: "182 e 192", status: confirmado,
            justificativa: "arts. 182 e 192 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes"}
-  "78231": {leiaute: cosif_ate_2024, nome: "Rendas de Aplicações Compulsórias (a6)", dere: "311211001", dere_confianca: baixa, destino: outros_resultados_intermediacao, artigo: "182 e 192", status: confirmado,
-           justificativa: "arts. 182 e 192 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes"}
+  "78231": {leiaute: cosif_ate_2024, nome: "Rendas de Aplicações Compulsórias (a6)", dere: "311211001", dere_confianca: media, destino: fora_base,
+           justificativa: "DeRE 311211001 (art. 6º): remuneração de recolhimento compulsório não é receita tributável; no leiaute 2025+ a mesma receita (Cosif 7196000003) está em Outras Receitas (141864), também fora_base"}
   "78208": {leiaute: cosif_ate_2024, nome: "Receitas de Intermediação Financeira (a)", dere: null, destino: subtotal}
   "78209": {leiaute: cosif_ate_2024, nome: "Despesas de Captação (b1)", dere: "411101101", dere_confianca: alta, destino: despesas_captacao, artigo: a_confirmar}
   "78210": {leiaute: cosif_ate_2024, nome: "Despesas de Obrigações por Empréstimos e Repasses (b2)", dere: "411101101", dere_confianca: media, destino: despesas_captacao, artigo: a_confirmar}
-  "78211": {leiaute: cosif_ate_2024, nome: "Despesas de Operações de Arrendamento Mercantil (b3)", dere: "111111222", dere_confianca: baixa, destino: outros_resultados_intermediacao, artigo: "182 e 192", status: confirmado,
-           justificativa: "arts. 182 e 192 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes"}
+  "78211": {leiaute: cosif_ate_2024, nome: "Despesas de Operações de Arrendamento Mercantil (b3)", dere: "111111222", dere_confianca: media, destino: despesas_arrendamento,
+           justificativa: "DeRE 111111222 (art. 201, II, b): despesa de arrendamento dedutível; rótulo de dedução com o mesmo efeito na base que o valor líquido negativo anterior"}
   "78212": {leiaute: cosif_ate_2024, nome: "Resultado de Operações de Câmbio (b4)", dere: "311101102", dere_confianca: alta, destino: outros_resultados_intermediacao, artigo: "182 e 192", status: confirmado,
            justificativa: "arts. 182 e 192 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes"}
   "78213": {leiaute: cosif_ate_2024, nome: "Resultado de Provisão para Créditos de Difícil Liquidação (b5)", dere: "411210002", dere_confianca: media, destino: perdas_credito, artigo: a_confirmar}
@@ -60,8 +66,8 @@ contas:
             justificativa: "art. 187: despesa fora das deduções do art. 192 não deduz"}
   "78224": {leiaute: cosif_ate_2024, nome: "Outras Receitas/Despesas Operacionais (d)", dere: null, destino: subtotal}
   "78225": {leiaute: cosif_ate_2024, nome: "Resultado Operacional (e)", dere: null, destino: subtotal}
-  "78227": {leiaute: cosif_ate_2024, nome: "Resultado Não Operacional (f)", dere: "313200001", dere_confianca: baixa, destino: a_classificar, artigo: a_confirmar,
-            justificativa: "alienação de bens e outros resultados não operacionais; podem ser fornecimento do regime regular"}
+  "78227": {leiaute: cosif_ate_2024, nome: "Resultado Não Operacional (f)", dere: "313200001", dere_confianca: media, destino: regime_regular,
+           justificativa: "DeRE 313200001: receita acobertada por nota fiscal, tributada no regime regular; fora da simulação do regime específico"}
   "78226": {leiaute: cosif_ate_2024, nome: "Resultado antes da Tributação, Lucro e Participação (g)", dere: null, destino: subtotal}
   "78228": {leiaute: cosif_ate_2024, nome: "Imposto de Renda e Contribuição Social (h)", dere: null, destino: fora_base}
   "78229": {leiaute: cosif_ate_2024, nome: "Participação nos Lucros (i)", dere: "411210007", dere_confianca: media, destino: vedada}
@@ -87,7 +93,7 @@ contas:
   "141836": {leiaute: res4966_desde_2025, nome: "Rendas de Arrendamento Financeiro (d)", dere: "111211111", dere_confianca: media, destino: arrendamento_financeiro, artigo: a_confirmar}
   "141837": {leiaute: res4966_desde_2025, nome: "Rendas de Outras Operações com Características de Concessão de Crédito (e)", dere: "311101101", dere_confianca: alta, destino: intermediacao_credito, artigo: a_confirmar}
   "141838": {leiaute: res4966_desde_2025, nome: "Resultado com Perda Esperada de Aplicações Interfinanceiras de Liquidez (f1)", dere: "411210002", dere_confianca: alta, destino: perdas_credito, artigo: a_confirmar}
-  "141839": {leiaute: res4966_desde_2025, nome: "Resultado com Perda Esperada de TVM (f2)", dere: "411210002", dere_confianca: alta, destino: custos_tvm_derivativos, artigo: a_confirmar}
+  "141839": {leiaute: res4966_desde_2025, nome: "Resultado com Perda Esperada de TVM (f2)", dere: "411210002", dere_confianca: alta, destino: perda_esperada_tvm, artigo: a_confirmar}
   "141840": {leiaute: res4966_desde_2025, nome: "Resultado com Perda Esperada de Operações de Crédito (f3)", dere: "411210002", dere_confianca: alta, destino: perdas_credito, artigo: a_confirmar}
   "142851": {leiaute: res4966_desde_2025, nome: "Resultado com Perda Esperada de Arrendamento (f4)", dere: "411210002", dere_confianca: alta, destino: perdas_credito, artigo: a_confirmar}
   "142852": {leiaute: res4966_desde_2025, nome: "Resultado com Perda Esperada de Outras Operações com Características de Concessão de Crédito (f5)", dere: "411210002", dere_confianca: alta, destino: perdas_credito, artigo: a_confirmar}
@@ -102,15 +108,17 @@ contas:
   "141848": {leiaute: res4966_desde_2025, nome: "Despesas de Instrumentos de Dívida Elegíveis a Capital (h)", dere: "411101101", dere_confianca: media, destino: despesas_captacao, artigo: a_confirmar}
   "141849": {leiaute: res4966_desde_2025, nome: "Resultado com Derivativos (i)", dere: "311101112", dere_confianca: alta, destino: tvm_derivativos, artigo: a_confirmar}
   "141850": {leiaute: res4966_desde_2025, nome: "Outros Resultados de Intermediação Financeira (j)", dere: "311101102", dere_confianca: baixa, destino: outros_resultados_intermediacao, artigo: "182 e 192", status: confirmado,
-            justificativa: "arts. 182 e 192 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes"}
+            justificativa: "arts. 182 e 192 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes",
+            premissa: "não contém a remuneração de compulsórios (Cosif 7196000003, em 141864), mas contém as rendas de aplicações voluntárias no Banco Central (Cosif 7144000000), cerca de R$ 1,6 bi por trimestre nos 10 conglomerados (balancete 4060, 1º sem. 2026), ~1,3% da base nova: base 2025+ levemente superestimada se essa renda não for tributável"}
   "141851": {leiaute: res4966_desde_2025, nome: "Resultado de Intermediação Financeira (k)", dere: null, destino: subtotal}
   "141852": {leiaute: res4966_desde_2025, nome: "Resultado com Serviços por Transações de Pagamento (l1)", dere: "313100002", dere_confianca: media, destino: tarifas_comissoes, artigo: a_confirmar}
   "141853": {leiaute: res4966_desde_2025, nome: "Resultados de Perda Esperada com Transações de Pagamento (l2)", dere: "411210002", dere_confianca: alta, destino: perdas_credito, artigo: a_confirmar}
-  "141854": {leiaute: res4966_desde_2025, nome: "Outros Resultados com Transações de Pagamento (l3)", dere: "313100002", dere_confianca: baixa, destino: a_classificar, artigo: a_confirmar,
-             justificativa: "resultado líquido de arranjos de pagamento (intercâmbio, custos de rede) sem separar receita e custo"}
+  "141854": {leiaute: res4966_desde_2025, nome: "Outros Resultados com Transações de Pagamento (l3)", dere: "313100002", dere_confianca: media, destino: tarifas_comissoes,
+            justificativa: "DeRE 313100002 (art. 214, §2º): tarifas cobradas pelos emissores de cartões, tributáveis; entra pelo valor líquido publicado"}
   "141855": {leiaute: res4966_desde_2025, nome: "Resultado com Transações de Pagamento (l)", dere: null, destino: subtotal}
   "141856": {leiaute: res4966_desde_2025, nome: "Rendas de Tarifas Bancárias (m)", dere: "313100001", dere_confianca: alta, destino: tarifas_comissoes, artigo: a_confirmar}
-  "141857": {leiaute: res4966_desde_2025, nome: "Outras Rendas de Prestação de Serviços (n)", dere: "311110002", dere_confianca: baixa, destino: tarifas_comissoes, artigo: a_confirmar}
+  "141857": {leiaute: res4966_desde_2025, nome: "Outras Rendas de Prestação de Serviços (n)", dere: "311110002", dere_confianca: baixa, destino: tarifas_comissoes, artigo: a_confirmar,
+            premissa: "parte da receita pode ser serviço não financeiro do regime geral (art. 183), não separável com dado público; tudo entra como tarifa do regime específico"}
   "141858": {leiaute: res4966_desde_2025, nome: "Despesas de Pessoal (o)", dere: "411210004", dere_confianca: media, destino: vedada}
   "141859": {leiaute: res4966_desde_2025, nome: "Despesas Administrativas (p)", dere: "411210004", dere_confianca: alta, destino: vedada}
   "141860": {leiaute: res4966_desde_2025, nome: "Resultado com Perdas Esperadas de Outras Operações (q)", dere: "411210002", dere_confianca: alta, destino: a_classificar, artigo: a_confirmar,

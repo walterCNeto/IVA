@@ -74,9 +74,14 @@ def premissas() -> list[str]:
         "- \"Outras Receitas\" operacionais ficam fora da base: não são serviço financeiro.",
         "- O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido "
         "negativas não entram na proporção).",
-        "- Perdas de crédito (tratamento padrão `proxy_pdd`): a despesa líquida de PDD do IF.data substitui as "
-        "baixas menos recuperações, que não são publicadas; arts. 186 e 192, V. O tratamento `sem_deducao` "
-        "(teto da base) vai na seção de sensibilidade.",
+        "- Perdas de crédito e de TVM (tratamento padrão `proxy_pdd`): a despesa líquida de PDD e a perda esperada "
+        "de TVM do IF.data substituem a perda efetiva, que não é publicada; arts. 186 e 192, III e V. O tratamento "
+        "`sem_deducao` (teto da base, sem as duas) vai na seção de sensibilidade.",
+        "- Outros Resultados de Intermediação (2025+) incluem as rendas de aplicações voluntárias no Banco Central "
+        "(~1,3% da base nova); se não forem tributáveis, a base 2025+ fica levemente superestimada. A remuneração "
+        "de compulsórios fica fora da base nos dois leiautes.",
+        "- Outras Rendas de Prestação de Serviços entram inteiras como tarifa do regime específico; parte pode ser "
+        "serviço não financeiro do regime geral (art. 183), não separável com dado público.",
         "- Despesas Tributárias ficam fora da base: a dedução do art. 12, §2º, só vale na transição (2027-2032, "
         "coexistência com ISS), e a simulação compara o regime pleno com o atual (divergência com a DeRE "
         "marcada como justificada).",
@@ -144,8 +149,48 @@ def sensibilidade(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | N
     return out
 
 
+def efeito_prazo(prazo: pd.DataFrame | None, sim: pd.DataFrame, nomes: dict[str, str] | None) -> list[str]:
+    """Seção "Efeito de prazo": descasamento entre provisão (não dedutível) e perda efetiva (dedutível)."""
+    out = ["## Efeito de prazo", "",
+           "Pela DeRE, a provisão para perdas constituída pelo modelo de perda esperada da Resolução CMN 4.966 não "
+           "deduz da base (código 411210002, art. 186); só a perda efetiva deduz (art. 192, V). A instituição que "
+           "provisiona antes de baixar paga o tributo sobre a parcela provisionada no trimestre em que constitui a "
+           "provisão e só o recupera quando a perda se realiza na baixa. Quanto maior e mais crescente a perda "
+           "esperada, maior o tributo antecipado, com custo de caixa e de funding até a recuperação. A estimativa "
+           "abaixo é ordem de grandeza: descasamento = (PDD líquida − proxy de baixa) × alíquota neutra, com proxy "
+           "de baixa = PDD líquida − aumento do estoque de perda esperada (relatório 2 do IF.data). Não separa "
+           "recuperações, cessões nem baixas contra provisão já existente. Trimestres sem base comparável (primeiro "
+           "da série ou troca de leiaute em 202503, quando o ajuste de adoção da 4.966 foi ao patrimônio líquido) "
+           "ficam sem estimativa.", ""]
+    if prazo is None or prazo.empty:
+        return out + ["Estimativa indisponível: rode a simulação para gerar `saidas/fin_efeito_prazo.csv`.", ""]
+    n = sim[(sim.cenario == "neutralidade") & (_com_tratamento(sim).tratamento_perdas == PADRAO)]
+    carga = n.groupby(n.anomes.astype(str)).carga_atual.sum()
+    g = prazo.groupby(prazo.anomes.astype(str))[["pdd_liquida", "aumento_estoque", "proxy_baixa", "descasamento"]] \
+        .sum(min_count=1)
+    g["descasamento (% da carga atual)"] = 100 * g.descasamento / carga
+    g.columns = ["PDD líquida", "aumento do estoque", "proxy de baixa", "descasamento",
+                 "descasamento (% da carga atual)"]
+    validos = g.descasamento.notna()
+    tot = g[validos].sum()
+    tot["descasamento (% da carga atual)"] = 100 * tot["descasamento"] / carga[validos].sum()
+    tab = pd.concat([g, tot.to_frame(f"total ({validos.sum()} trimestres)").T])
+    out += ["### Grupo, por trimestre (R$ mil, ordem de grandeza)", "",
+            *_tabela(tab.rename_axis("trimestre").reset_index()), ""]
+    if nomes:
+        v = prazo[prazo.descasamento.notna()]
+        b = v.groupby("chave")[["descasamento"]].sum()
+        nv = n[n.anomes.astype(str).isin(set(v.anomes.astype(str)))].groupby("chave").carga_atual.sum()
+        b["% da carga atual"] = 100 * b.descasamento / nv
+        b.index = b.index.map(nomes)
+        b = b.sort_values("descasamento", ascending=False)
+        out += ["### Por banco, acumulado dos trimestres com estimativa (R$ mil, ordem de grandeza)", "",
+                *_tabela(b.rename_axis("banco").reset_index()), ""]
+    return out
+
+
 def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, titulo: str,
-          img: str | None = None) -> str:
+          img: str | None = None, prazo: pd.DataFrame | None = None) -> str:
     """Com `nomes` (chave -> nome), inclui a tabela por instituição; sem, só agregados e distribuição."""
     n_inst = rk.chave.nunique()
     tri = sorted(sim.anomes.astype(str).unique())
@@ -194,6 +239,7 @@ def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, tit
     if img:
         out += [f"![Distribuição da variação de carga nos três cenários]({img})", ""]
     out += sensibilidade(sim_all, rk_all, nomes)
+    out += efeito_prazo(prazo, sim_all, nomes)
     out += premissas()
     return "\n".join(out) + "\n"
 
@@ -230,16 +276,19 @@ def main() -> None:
     a = ap.parse_args()
     sim = pd.read_csv(a.saidas / "fin_simulacao.csv", dtype={"anomes": str})
     rk = pd.read_csv(a.saidas / "fin_ranking.csv")
+    arq_prazo = a.saidas / "fin_efeito_prazo.csv"
+    prazo = pd.read_csv(arq_prazo, dtype={"anomes": str}) if arq_prazo.is_file() else None
 
     nominal = dict(rk[["chave", "instituicao"]].drop_duplicates().itertuples(index=False))
     (a.saidas / "relatorio_financeiras_nominal.md").write_text(
-        gerar(sim, rk, nominal, "Regime específico financeiro: simulação nominal (uso interno, fora do git)"),
+        gerar(sim, rk, nominal, "Regime específico financeiro: simulação nominal (uso interno, fora do git)",
+              prazo=prazo),
         encoding="utf-8")
 
     figura(rk, a.docs / "img" / "carga_cenarios.png")
     (a.docs / "relatorio_financeiras.md").write_text(
         gerar(sim, rk, None, "Regime específico financeiro: simulação com dados públicos (agregada)",
-              img="img/carga_cenarios.png"), encoding="utf-8")
+              img="img/carga_cenarios.png", prazo=prazo), encoding="utf-8")
     print(f"gravado: {a.saidas / 'relatorio_financeiras_nominal.md'}, {a.docs / 'relatorio_financeiras.md'}, "
           f"{a.docs / 'img' / 'carga_cenarios.png'}")
 

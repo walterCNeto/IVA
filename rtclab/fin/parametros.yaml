@@ -30,6 +30,8 @@ deducoes:
   despesas_captacao:        {artigo: "192, I", status: confirmado, rateio: art_202}
   despesas_cambio:          {artigo: "192, II", status: confirmado}
   custos_tvm_derivativos:   {artigo: "192, III", status: confirmado}    # perdas em operações com TVM
+  perda_esperada_tvm:       {artigo: "192, III", status: confirmado}    # provisão de TVM como proxy da perda efetiva (ver tratamento_perdas)
+  despesas_arrendamento:    {artigo: "201, II, b", status: confirmado}  # despesas de arrendamento comprovadas (DeRE 111111222)
   perdas_credito:           {artigo: "192 (Decreto 12.955/2026, art. 286, V)", status: confirmado}  # perdas no recebimento de créditos
   sinistros_resseguro:      {artigo: a_confirmar, status: a_confirmar}
 
@@ -37,16 +39,16 @@ deducoes:
 # efetiva deduz, art. 192, V). O IF.data não separa baixas e recuperações da despesa de PDD.
 tratamento_perdas:
   padrao: proxy_pdd
-  linhas: [perdas_credito]
+  linhas: [perdas_credito, perda_esperada_tvm]   # provisões de crédito e de TVM (art. 192, III e V: só a perda efetiva)
   opcoes:
     proxy_pdd:
       deduz: true
       status: premissa_assumida
-      artigo: "LC 214/2025, arts. 186 e 192, V"
-      descricao: "deduz a despesa líquida de PDD do IF.data como substituto de baixas menos recuperações"
+      artigo: "LC 214/2025, arts. 186 e 192, III e V"
+      descricao: "deduz a despesa líquida de PDD (e a perda esperada de TVM) do IF.data como substituto da perda efetiva"
     sem_deducao:
       deduz: false
-      descricao: "não deduz perda de crédito (teto da base)"
+      descricao: "não deduz perda de crédito nem perda esperada de TVM (teto da base)"
 
 # Alíquota somada IBS+CBS por ano. Fixada por ato do Comitê Gestor/RFB; preencher quando publicada.
 aliquota_total:

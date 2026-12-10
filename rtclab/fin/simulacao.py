@@ -24,7 +24,7 @@ from rtclab.fin import dere, ifdata
 from rtclab.fin.regime_especifico import PARAM, TRATAMENTOS_PERDAS, apurar
 
 DEPARA = yaml.safe_load(Path(__file__).with_name("depara_ifdata.yaml").read_text(encoding="utf-8"))
-ESPECIAIS = {"vedada", "a_classificar", "fora_base", "subtotal"}
+ESPECIAIS = {"vedada", "a_classificar", "fora_base", "regime_regular", "subtotal"}
 PIS_COFINS = 0.0465
 ISS = 0.05
 FONTE_CARGA = "premissa assumida"
@@ -83,6 +83,7 @@ def bases(dre: pd.DataFrame, tratamento_perdas: str = "proxy_pdd") -> pd.DataFra
             "cod_conglomerado": g.cod_conglomerado.iat[0], "is_safra": chave == "safra",
             "receitas": ap.receitas, "deducoes": ap.deducoes, "base_nova": ap.base, "tarifas_comissoes": tarifas,
             "perdas_credito": float(-g.loc[g.linha == "perdas_credito", "v"].sum()),
+            "perda_esperada_tvm": float(-g.loc[g.linha == "perda_esperada_tvm", "v"].sum()),
             "vedadas": float(-g.loc[g.tipo == "vedada", "v"].sum()),
             "a_classificar": float(g.loc[g.tipo == "a_classificar", "v"].sum()),
             "pis_cofins_atual": pc, "iss_atual": iss, "carga_atual": pc + iss, "fonte_carga": FONTE_CARGA,
@@ -137,6 +138,25 @@ def ranking(sim: pd.DataFrame) -> pd.DataFrame:
     return r.reset_index(drop=True)
 
 
+def efeito_prazo(sim: pd.DataFrame, estoque: pd.DataFrame) -> pd.DataFrame:
+    """Descasamento de prazo das perdas de crédito, ordem de grandeza.
+
+    Pela DeRE a provisão não deduz (411210002, art. 186) e só a perda efetiva deduz (art. 192, V). Proxy de baixa
+    líquida do trimestre = PDD líquida − aumento do estoque de perda esperada (relatório 2 do IF.data). O
+    descasamento = (PDD líquida − proxy de baixa) × alíquota neutra (tratamento proxy_pdd) é o tributo antecipado
+    no trimestre e recuperado na baixa. Sem trimestre anterior comparável (primeiro da série ou troca de leiaute),
+    fica vazio."""
+    n = sim[(sim.cenario == "neutralidade") & (sim.tratamento_perdas == "proxy_pdd")]
+    e = estoque.assign(aumento_estoque=lambda x: -x.variacao / 1000.0)[["anomes", "chave", "aumento_estoque"]]
+    out = n[["anomes", "chave", "instituicao", "is_safra", "perdas_credito", "carga_atual", "aliquota_pct"]].merge(
+        e, on=["anomes", "chave"], how="left").rename(columns={"perdas_credito": "pdd_liquida"})
+    out["proxy_baixa"] = out.pdd_liquida - out.aumento_estoque
+    out["descasamento"] = (out.pdd_liquida - out.proxy_baixa) * out.aliquota_pct / 100
+    out["descasamento_pct_carga"] = 100 * out.descasamento / out.carga_atual
+    out["natureza"] = "ordem de grandeza"
+    return out.drop(columns="carga_atual").sort_values(["anomes", "chave"]).reset_index(drop=True)
+
+
 def diag_a_classificar(dre: pd.DataFrame) -> pd.DataFrame:
     """Contas que continuam a_classificar, por instituição e trimestre (R$ mil), da maior para a menor em módulo."""
     d = dre[(dre.relatorio == "rel4") & (dre.conta.map(lambda c: classificar(c)[0]) == "a_classificar")]
@@ -150,8 +170,11 @@ def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.Da
     dre = ifdata.dre_trimestral(trimestres, **kw)
     sim = simular(pd.concat([bases(dre, t) for t in TRATAMENTOS_PERDAS], ignore_index=True))
     rk = ranking(sim)
+    estoque = ifdata.saldos(trimestres, "rel2", set(DEPARA["auxiliares"]["estoque_provisao"]), **kw)
+    prazo = efeito_prazo(sim, estoque)
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
+        prazo.round(3).to_csv(saida / "fin_efeito_prazo.csv", index=False, float_format="%.3f")
         diag_a_classificar(dre).round(3).to_csv(saida / "diag_a_classificar.csv", index=False, float_format="%.3f")
         dere.divergencias(DEPARA, dre).round(3).to_csv(saida / "divergencias_dere.csv", index=False,
                                                        float_format="%.3f")
@@ -182,7 +205,7 @@ def main() -> None:
         sel = rk[(rk.cenario == "neutralidade") & (rk.tratamento_perdas == t)]
         print(sel[cols].round(3).to_string(index=False))
     print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv, divergencias_dere.csv, "
-          "depara_baixa_confianca.csv")
+          "depara_baixa_confianca.csv, fin_efeito_prazo.csv")
 
 
 if __name__ == "__main__":

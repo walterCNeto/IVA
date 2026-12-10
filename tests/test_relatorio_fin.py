@@ -30,11 +30,13 @@ def _codigos_fixture() -> set[str]:
 
 
 def _identificadores(texto: str) -> list[str]:
-    achados = [n for n in NOMES if re.search(rf"\b{re.escape(n)}\b", texto, re.IGNORECASE)]
+    # nomes que também são palavras comuns ("custo de caixa") só contam com a grafia da instituição
+    comuns = {"Caixa", "ABC"}
+    achados = [n for n in NOMES if re.search(rf"\b{re.escape(n)}\b", texto, 0 if n in comuns else re.IGNORECASE)]
     achados += [c for c in CNPJS if re.search(rf"(?<!\d){c}(?!\d)", texto)]
     achados += [c for c in _codigos_fixture() if c in texto]
     achados += re.findall(r"\bC\d{7}\b", texto)  # padrão de código de conglomerado do IF.data
-    achados += [k for k in CHAVES if re.search(rf"\b{k}\b", texto)]
+    achados += [k for k in CHAVES - {"caixa"} if re.search(rf"\b{k}\b", texto)]  # "caixa": palavra comum
     return achados
 
 
@@ -96,3 +98,22 @@ def test_docs_tem_sensibilidade():
     texto = DOC.read_text(encoding="utf-8")
     assert "Sensibilidade: tratamento das perdas de crédito" in texto
     assert "proxy_pdd" in texto and "sem_deducao" in texto
+
+
+def test_efeito_prazo_no_relatorio(tmp_path):
+    texto = DOC.read_text(encoding="utf-8")
+    assert "## Efeito de prazo" in texto and "ordem de grandeza" in texto
+    assert "(PDD líquida − proxy de baixa) × alíquota neutra" in texto
+    assert "Por banco" not in texto
+    dre = ifdata.dre_trimestral(["202603", "202606"], cache=FIX, rede=False, chaves=["safra", "daycoval"])
+    sim = simulacao.simular(pd.concat([simulacao.bases(dre, t) for t in ("proxy_pdd", "sem_deducao")],
+                                      ignore_index=True))
+    est = ifdata.saldos(["202603", "202606"], "rel2", set(simulacao.DEPARA["auxiliares"]["estoque_provisao"]),
+                        cache=FIX, rede=False, chaves=["safra", "daycoval"])
+    prazo = simulacao.efeito_prazo(sim, est)
+    rk = simulacao.ranking(sim)
+    nominal = dict(rk[["chave", "instituicao"]].drop_duplicates().itertuples(index=False))
+    tn = relatorio_fin.gerar(sim, rk, nominal, "t", prazo=prazo)
+    assert "Por banco, acumulado" in tn and "Safra" in tn
+    ta = relatorio_fin.gerar(sim, rk, None, "t", prazo=prazo)
+    assert "Por banco" not in ta and _identificadores(ta) == []

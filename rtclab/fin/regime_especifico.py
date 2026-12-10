@@ -77,10 +77,10 @@ def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None,
     perdas = ded.linha.isin(tp["linhas"])
     if perdas.any():
         if tp["opcoes"][tratamento_perdas]["deduz"]:
-            avisos.append("perdas de crédito: PDD líquida como proxy de baixas menos recuperações "
-                          "(premissa assumida; arts. 186 e 192, V)")
+            avisos.append("perdas de crédito e de TVM: provisão líquida como proxy da perda efetiva "
+                          "(premissa assumida; arts. 186 e 192, III e V)")
         else:
-            avisos.append("perdas de crédito não deduzidas (sem_deducao: teto da base)")
+            avisos.append("perdas de crédito e perda esperada de TVM não deduzidas (sem_deducao: teto da base)")
             ded = ded[~perdas]
 
     fator = fator_rateio_captacao(rec)

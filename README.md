@@ -86,12 +86,25 @@ python scripts/relatorio_fin.py                   # docs/relatorio_financeiras.m
 python scripts/extrair_dere.py                    # regrava rtclab/fin/dere_codigos.csv a partir do PDF do CGIBS
 ```
 
+**Resultados v0.1** (10 conglomerados, 202409 a 202606, R$ mil, `--bronze`; agregados, sem identificar bancos):
+
+| | PDD como proxy (`proxy_pdd`, padrão) | sem dedução de perdas (`sem_deducao`) |
+|---|---:|---:|
+| alíquota neutra por trimestre (%) | 6.268 a 6.498 | 4.404 a 5.062 |
+| base nova acumulada | 957957826.766 | 1325792976.005 |
+| carga atual acumulada (premissa) | 61236522.643 | 61236522.643 |
+| variação de carga por banco, neutralidade (% da carga): mínimo / mediana / máximo | -5.539 / 3.764 / 18.685 | -12.197 / -3.784 / 28.202 |
+| variação agregada nos cenários +10% / −10% | ±6123652.268 | ±6123652.261 |
+
+Efeito de prazo (ordem de grandeza): a provisão não dedutível antecipa cerca de R$ 3177959.830 mil de tributo
+em 7 trimestres (5.885% da carga atual), recuperados na baixa.
+
 O relatório em `docs/relatorio_financeiras.md` traz só agregados (grupo, distribuição da variação de carga e
 alíquota neutra por trimestre), sem valores por banco; a versão com nomes fica em `saidas/`, fora do git. A base
 legal das linhas está em `parametros.yaml` (LC 214/2025, arts. 182, 185–187, 192 e 202; Decreto 12.955/2026,
-art. 286) e o motor rateia a despesa de captação pelo art. 202. Perdas de crédito têm dois tratamentos (`tratamento_perdas`): `proxy_pdd`, o padrão, deduz a PDD líquida do IF.data no lugar da perda efetiva (premissa assumida, arts. 186 e 192, V); `sem_deducao` não deduz e dá o teto da base. A simulação roda os dois, com alíquota neutra própria em cada um, e o relatório traz a sensibilidade. Cada conta do de-para traz o código de tributação
+art. 286) e o motor rateia a despesa de captação pelo art. 202. Perdas de crédito têm dois tratamentos (`tratamento_perdas`): `proxy_pdd`, o padrão, deduz a PDD líquida do IF.data no lugar da perda efetiva (premissa assumida, arts. 186 e 192, V); `sem_deducao` não deduz perda de crédito nem perda esperada de TVM e dá o teto da base. A simulação roda os dois, com alíquota neutra própria em cada um, e o relatório traz a sensibilidade. Cada conta do de-para traz o código de tributação
 da DeRE (Anexo I, Tabela 11, extraída para `rtclab/fin/dere_codigos.csv` por `scripts/extrair_dere.py`); onde o
-tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv` (situação aberta ou justificada), sem mudar o de-para; os mapeamentos de baixa confiança vão para `saidas/depara_baixa_confianca.csv`.
+tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv` (situação aberta ou justificada), sem mudar o de-para; os mapeamentos de baixa confiança vão para `saidas/depara_baixa_confianca.csv`. O descasamento de prazo entre provisão e perda efetiva vai para `saidas/fin_efeito_prazo.csv`.
 
 ## Avisos
 

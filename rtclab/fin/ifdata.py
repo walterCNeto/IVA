@@ -3,7 +3,8 @@
 Fontes, nesta ordem: cache em `dados/ifdata/<AAAAMM>/` (fora do git) -> bronze do coletor `safra_dados`
 (repo irmão DadosBancoSafra, mesmo payload do Olinda; `--bronze` ou RTCLAB_IFDATA_BRONZE) -> API Olinda.
 O cache guarda só as linhas das instituições de interesse: `cadastro.json`, `rel1.json` (Resumo, carteira
-de crédito) e `rel4.json` (Demonstração de Resultado), no formato bruto do Olinda.
+de crédito), `rel2.json` (Ativo, estoque de perda esperada) e `rel4.json` (Demonstração de Resultado), no formato
+bruto do Olinda.
 
 Os códigos de conglomerado vêm do IfDataCadastro de cada data-base, pelo CNPJ raiz da instituição líder.
 A DRE do IF.data acumula no semestre (jun = jan-jun, dez = jul-dez): o trimestre de jun/dez é a diferença
@@ -26,7 +27,7 @@ from rtclab.fin import _olinda
 RAIZ = Path(__file__).resolve().parents[2]
 CACHE = RAIZ / "dados" / "ifdata"
 TIPO_INST = 1  # conglomerados prudenciais e instituições independentes
-RELATORIOS = {"rel1": 1, "rel4": 4}
+RELATORIOS = {"rel1": 1, "rel2": 2, "rel4": 4}  # Resumo, Ativo (estoque de perda esperada), DRE
 
 # chave -> (nome curto, CNPJ raiz da instituição líder no IfDataCadastro)
 INSTITUICOES: dict[str, tuple[str, str]] = {
@@ -137,7 +138,8 @@ def _longo(anomes: str, dados: dict[str, list[dict]], chaves: list[str]) -> pd.D
             linhas.append({"anomes": anomes, "chave": chave, "cod_conglomerado": r["CodInst"], "relatorio": rel,
                            "conta": str(r["Conta"]), "nome_conta": " ".join(str(r["NomeColuna"]).split()),
                            "valor": float(r["Saldo"] or 0.0)})
-    df = pd.DataFrame(linhas).drop_duplicates()
+    # a mesma conta pode vir em dois grupos do relatório (ex.: 78196 no rel2 até 2024) com o mesmo saldo
+    df = pd.DataFrame(linhas).drop_duplicates(subset=["relatorio", "chave", "conta", "valor"])
     dup = df.duplicated(["relatorio", "chave", "conta"], keep=False)
     if dup.any():
         raise IfDataIndisponivel(f"{anomes}: conta repetida com valores diferentes: "
@@ -173,6 +175,34 @@ def dre_trimestral(trimestres: list[str], cache: Path = CACHE, bronze: Path | No
     df = df[df["anomes"].isin(trimestres)].copy()
     df.insert(2, "instituicao", df["chave"].map(lambda k: INSTITUICOES[k][0]))
     return df.sort_values(["anomes", "chave", "relatorio", "conta"]).reset_index(drop=True)
+
+
+def saldos(trimestres: list[str], relatorio: str, contas: set[str], cache: Path = CACHE, bronze: Path | None = None,
+           rede: bool = True, chaves: list[str] | None = None) -> pd.DataFrame:
+    """Saldo de fim de trimestre (soma de `contas`) por (anomes, chave) e a variação contra o trimestre anterior.
+
+    O trimestre anterior é carregado quando existe; sem ele, ou quando muda o leiaute (as contas do saldo não são
+    as mesmas nos dois trimestres), a variação fica vazia."""
+    chaves = chaves or list(INSTITUICOES)
+    linhas = []
+    for t in sorted(set(trimestres) | {_trimestre_anterior(t) for t in trimestres}):
+        try:
+            dados = carregar_trimestre(t, cache, bronze, rede)
+        except IfDataIndisponivel:
+            if t in trimestres:
+                raise
+            continue
+        lg = _longo(t, dados, chaves)
+        lg = lg[(lg.relatorio == relatorio) & lg.conta.isin(contas)]
+        for chave, g in lg.groupby("chave"):
+            linhas.append({"anomes": t, "chave": chave, "saldo": float(g.valor.sum()),
+                           "contas": ",".join(sorted(g.conta))})
+    df = pd.DataFrame(linhas).sort_values(["chave", "anomes"])
+    ant = df.groupby("chave")[["anomes", "saldo", "contas"]].shift()
+    consecutivo = ant.anomes == df.anomes.map(_trimestre_anterior)
+    mesmo_leiaute = ant.contas == df.contas
+    df["variacao"] = (df.saldo - ant.saldo).where(consecutivo & mesmo_leiaute)
+    return df[df.anomes.isin(trimestres)].drop(columns="contas").reset_index(drop=True)
 
 
 def main() -> None:

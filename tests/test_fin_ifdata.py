@@ -52,7 +52,7 @@ def test_depara_cobre_toda_conta_de_resultado(dre):
 
 def test_outros_resultados_homogeneo_entre_leiautes():
     contas = simulacao.DEPARA["contas"]
-    for conta in ("141850", "78207", "78212", "78231", "78211"):
+    for conta in ("141850", "78207", "78212"):
         assert contas[conta]["destino"] == "outros_resultados_intermediacao", conta
         assert "arts. 182 e 192" in contas[conta]["justificativa"]
         assert (contas[conta]["artigo"], contas[conta]["status"]) == ("182 e 192", "confirmado")
@@ -91,7 +91,7 @@ def test_carga_atual_premissa(sim):
 
 def test_ranking_e_saidas(dre, tmp_path, monkeypatch):
     monkeypatch.setattr(ifdata, "dre_trimestral", lambda t, **kw: dre)
-    sim, rk = simulacao.rodar(TRI, tmp_path)
+    sim, rk = simulacao.rodar(TRI, tmp_path, cache=FIX, rede=False, chaves=CHAVES)
     assert (tmp_path / "fin_simulacao.csv").is_file() and (tmp_path / "fin_ranking.csv").is_file()
     diag = pd.read_csv(tmp_path / "diag_a_classificar.csv", dtype={"conta": str, "trimestre": str})
     assert list(diag.columns) == ["instituicao", "trimestre", "conta", "nome_conta", "valor"]
@@ -169,7 +169,8 @@ def test_tratamentos_mudam_so_a_base_nova(sim2):
     assert (p.carga_atual - s.carga_atual).abs().max() < 1e-9      # carga atual não depende da regra nova
     # sem_deducao devolve à base a PDD líquida deduzida no proxy (quando as duas bases são positivas)
     pos = (p.base_nova > 0) & (s.base_nova > 0)
-    assert ((s.base_nova - p.base_nova)[pos] - p.perdas_credito[pos]).abs().max() < 0.01
+    perdas = p.perdas_credito + p.perda_esperada_tvm
+    assert ((s.base_nova - p.base_nova)[pos] - perdas[pos]).abs().max() < 0.01
     # alíquota neutra própria de cada tratamento: com mais base (PDD como despesa), alíquota menor
     a = n.reset_index().groupby(["tratamento_perdas", "anomes"]).aliquota_pct.first().unstack(0)
     assert (a.sem_deducao < a.proxy_pdd).all()
@@ -191,5 +192,43 @@ def test_depara_baixa_confianca(dre, tmp_path, monkeypatch):
     assert list(bc.columns) == ["conta", "descricao", "codigo_dere", "titulo_dere", "tratamento", "tratamento_dere",
                                 "valor"]
     monkeypatch.setattr(ifdata, "dre_trimestral", lambda t, **kw: dre)
-    simulacao.rodar(TRI, tmp_path)
+    simulacao.rodar(TRI, tmp_path, cache=FIX, rede=False, chaves=CHAVES)
     assert (tmp_path / "depara_baixa_confianca.csv").is_file()
+
+
+def test_depara_revisao_dere():
+    c = simulacao.DEPARA["contas"]
+    esperado = {"78231": ("fora_base", "311211001"), "141854": ("tarifas_comissoes", "313100002"),
+                "78211": ("despesas_arrendamento", "111111222"), "78227": ("regime_regular", "313200001")}
+    for conta, (destino, cod) in esperado.items():
+        assert (c[conta]["destino"], c[conta]["dere"], c[conta]["dere_confianca"]) == (destino, cod, "media")
+    assert simulacao.classificar("78211") == ("deducao", "despesas_arrendamento")
+    assert simulacao.classificar("78227")[0] == "regime_regular"
+    assert "art. 183" in c["141857"]["premissa"]
+    assert "7196000003" in c["141850"]["premissa"] and "7144000000" in c["141850"]["premissa"]
+    assert c["141839"]["destino"] == "perda_esperada_tvm"
+    for conta in ("141857", "141850", "78216"):                  # continuam como estavam
+        assert c[conta]["dere_confianca"] == "baixa"
+    assert not {"78231", "141854", "78211", "78227"} & set(dere.divergencias(simulacao.DEPARA).conta)
+
+
+def test_saldos_estoque_provisao():
+    contas = set(simulacao.DEPARA["auxiliares"]["estoque_provisao"])
+    sd = ifdata.saldos(TRI, "rel2", contas, cache=FIX, rede=False, chaves=CHAVES)
+    assert len(sd) == 4 and (sd.saldo < 0).all()               # perda esperada publicada com sinal negativo
+    sd = sd.set_index(["anomes", "chave"])
+    assert sd.loc[("202603", "safra"), "variacao"] != sd.loc[("202603", "safra"), "variacao"]  # sem 202512: NaN
+    assert sd.loc[("202606", "safra"), "variacao"] == pytest.approx(
+        sd.loc[("202606", "safra"), "saldo"] - sd.loc[("202603", "safra"), "saldo"])
+
+
+def test_efeito_prazo(sim2):
+    contas = set(simulacao.DEPARA["auxiliares"]["estoque_provisao"])
+    est = ifdata.saldos(TRI, "rel2", contas, cache=FIX, rede=False, chaves=CHAVES)
+    ep = simulacao.efeito_prazo(sim2, est).set_index(["anomes", "chave"])
+    assert (ep.natureza == "ordem de grandeza").all()
+    assert ep.loc["202603"].descasamento.isna().all()            # sem 202512 na fixture
+    r = ep.loc[("202606", "safra")]
+    aumento = -est.set_index(["anomes", "chave"]).loc[("202606", "safra"), "variacao"] / 1000.0
+    assert r.proxy_baixa == pytest.approx(r.pdd_liquida - aumento)
+    assert r.descasamento == pytest.approx((r.pdd_liquida - r.proxy_baixa) * r.aliquota_pct / 100)

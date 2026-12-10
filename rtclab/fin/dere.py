@@ -32,6 +32,8 @@ def tratamento_atual(destino: str) -> str | None:
         return "tributavel"
     if destino in PARAM["deducoes"]:
         return "deducao"
+    if destino == "regime_regular":
+        return "fora_base"  # fora do regime específico, como as receitas com nota fiscal da DeRE
     return destino if destino in ("vedada", "fora_base") else None
 
 
