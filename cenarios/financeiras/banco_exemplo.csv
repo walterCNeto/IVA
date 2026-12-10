@@ -1,0 +1,11 @@
+tipo,linha,valor,flag
+receita,tarifas_comissoes,1200.000,
+receita,intermediacao_credito,5400.000,
+receita,tvm_derivativos,800.000,
+receita,cambio,150.000,
+receita,reversao_provisoes,90.000,deduzida_antes
+receita,recuperacao_baixados,60.000,
+deducao,despesas_captacao,3100.000,
+deducao,perdas_credito,700.000,
+deducao,despesas_administrativas,1500.000,
+credito_aquisicoes,insumos_regime_regular,25.000,

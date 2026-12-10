@@ -1,0 +1,40 @@
+# Parâmetros do regime específico de serviços financeiros (LC 214/2025, Livro I, Título V, Cap. II).
+# status: confirmado | a_confirmar. Nada marcado a_confirmar deve ir para relatório externo.
+
+fonte_legal:
+  regime: {artigo: "181-183", status: confirmado}         # sujeição ao regime específico, fornecedores supervisionados pelo SFN
+  base_calculo: {artigo: "185", status: confirmado}       # receitas das operações com as deduções do capítulo
+  reversoes: {artigo: "186", status: confirmado}          # reversão de provisão e recuperação de baixados entram na base se deduzidas antes
+  limites_deducao: {artigo: "187", status: confirmado}    # deduções só para operações autorizadas, nos limites regulatórios
+  transicao: {artigo: "233", status: confirmado}          # alíquota de transição 2027-2033 (redação LC 227/2026)
+
+# Linhas de receita do CSV de entrada -> tratamento
+receitas:
+  tarifas_comissoes:        {tributa: true}
+  intermediacao_credito:    {tributa: true}
+  tvm_derivativos:          {tributa: true}
+  cambio:                   {tributa: true}
+  arrendamento_financeiro:  {tributa: true}
+  seguros_premios:          {tributa: true}
+  gestao_carteiras:         {tributa: true}
+  reversao_provisoes:       {tributa: true, condicao: "provisao_deduzida_antes"}
+  recuperacao_baixados:     {tributa: true, condicao: "baixa_deduzida_antes"}
+
+# Deduções (nome livre -> artigo). Conferir redação consolidada antes de usar.
+deducoes:
+  despesas_captacao:        {artigo: a_confirmar, status: a_confirmar}
+  perdas_credito:           {artigo: a_confirmar, status: a_confirmar}
+  custos_tvm_derivativos:   {artigo: a_confirmar, status: a_confirmar}
+  sinistros_resseguro:      {artigo: a_confirmar, status: a_confirmar}
+
+# Alíquota somada IBS+CBS por ano. Fixada por ato do Comitê Gestor/RFB; preencher quando publicada.
+aliquota_total:
+  2027: {valor: null, status: a_confirmar}
+  2028: {valor: null, status: a_confirmar}
+  2029: {valor: null, status: a_confirmar}
+  2030: {valor: null, status: a_confirmar}
+  2031: {valor: null, status: a_confirmar}
+  2032: {valor: null, status: a_confirmar}
+  2033: {valor: null, status: a_confirmar}
+
+# Despesas administrativas não deduzem (vedação expressa). Crédito de aquisições via calculadora oficial.
