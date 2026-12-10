@@ -1,0 +1,131 @@
+{
+  "id": "varejo-alimentar-001",
+  "versao": "1.0.0",
+  "dhFatoGerador": "2027-03-10T10:00:00-03:00",
+  "municipio": 4314902,
+  "uf": "RS",
+  "itens": [
+    {
+      "numero": 1,
+      "ncm": "10063021",
+      "cst": "200",
+      "cClassTrib": "200003",
+      "baseCalculo": 100.0,
+      "quantidade": 20,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 2,
+      "ncm": "04072100",
+      "cst": "200",
+      "cClassTrib": "200014",
+      "baseCalculo": 45.0,
+      "quantidade": 10,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 3,
+      "ncm": "02013000",
+      "cst": "200",
+      "cClassTrib": "200003",
+      "baseCalculo": 320.0,
+      "quantidade": 8,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 4,
+      "ncm": "34011190",
+      "cst": "200",
+      "cClassTrib": "200035",
+      "baseCalculo": 60.0,
+      "quantidade": 12,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 5,
+      "ncm": "20089900",
+      "cst": "200",
+      "cClassTrib": "200034",
+      "baseCalculo": 75.0,
+      "quantidade": 15,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 6,
+      "ncm": "19053100",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 90.0,
+      "quantidade": 30,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 7,
+      "ncm": "22030000",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05,
+        "impostoSeletivo": {
+          "adValorem": 10.0
+        }
+      },
+      "quantidade": 24,
+      "unidade": "LT",
+      "impostoSeletivo": {
+        "cst": "000",
+        "cClassTrib": "000001",
+        "baseCalculo": 300.0,
+        "quantidade": 24,
+        "unidade": "LT",
+        "impostoInformado": 30.0
+      }
+    },
+    {
+      "numero": 8,
+      "ncm": "49019900",
+      "cst": "410",
+      "cClassTrib": "410008",
+      "baseCalculo": 120.0,
+      "quantidade": 6,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    }
+  ]
+}

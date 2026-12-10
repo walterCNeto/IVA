@@ -1,0 +1,121 @@
+{
+  "id": "industria-001",
+  "versao": "1.0.0",
+  "dhFatoGerador": "2027-05-18T09:30:00-03:00",
+  "municipio": 3550308,
+  "uf": "SP",
+  "itens": [
+    {
+      "numero": 1,
+      "ncm": "72142000",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 50000.0,
+      "quantidade": 5000,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 2,
+      "ncm": "25232910",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 12000.0,
+      "quantidade": 40000,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 3,
+      "ncm": "73181500",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 8000.0,
+      "quantidade": 10000,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 4,
+      "ncm": "84713012",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 36000.0,
+      "quantidade": 20,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 5,
+      "ncm": "72142000",
+      "cst": "410",
+      "cClassTrib": "410004",
+      "baseCalculo": 70000.0,
+      "quantidade": 7000,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 6,
+      "ncm": "72142000",
+      "cst": "410",
+      "cClassTrib": "410002",
+      "baseCalculo": 15000.0,
+      "quantidade": 1500,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 7,
+      "ncm": "73181500",
+      "cst": "410",
+      "cClassTrib": "410003",
+      "baseCalculo": 500.0,
+      "quantidade": 200,
+      "unidade": "UN",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 8,
+      "ncm": "72044900",
+      "cst": "410",
+      "cClassTrib": "410016",
+      "baseCalculo": 3000.0,
+      "quantidade": 6000,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    }
+  ]
+}

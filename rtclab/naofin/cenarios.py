@@ -1,6 +1,9 @@
 """Roda cenários (leiaute oficial) e consolida resultado por item.
 
-Uso: python -m rtclab.naofin.cenarios cenarios/nao_financeiras/*.json [--csv saida.csv]
+Uso: python -m rtclab.naofin.cenarios cenarios/nao_financeiras/*.json [--csv saida.csv] [--saidas saidas]
+
+Além da tabela por item, grava <saidas>/lacunas.csv: contagem de itens e vBC somado
+por (cClassTrib, estadoItem, código de erro).
 """
 from __future__ import annotations
 
@@ -37,6 +40,7 @@ def consolidar(cenario: str, operacao: dict, resposta: dict) -> list[dict]:
             "cClassTrib": itens.get(n, {}).get("cClassTrib"),
             "estado": obj.get("estadoItem"),
             "erro": ";".join(e.get("code", "") for e in obj.get("erros", []) or []),
+            "baseCalculo": round(_f(itens.get(n, {}).get("baseCalculo")), 3),
             "vBC": round(vbc, 3),
             "vCBS": round(vcbs, 3),
             "vIBS": round(vibs, 3),
@@ -45,10 +49,34 @@ def consolidar(cenario: str, operacao: dict, resposta: dict) -> list[dict]:
     return linhas
 
 
+def lacunas(df: pd.DataFrame) -> pd.DataFrame:
+    """Agrupa por cClassTrib, estadoItem e código de erro (contagem e vBC somado)."""
+    cols = ["cClassTrib", "estadoItem", "erro", "itens", "vBC", "baseCalculo"]
+    if df.empty:
+        return pd.DataFrame(columns=cols)
+    g = (
+        df.rename(columns={"estado": "estadoItem"})
+        .fillna({"cClassTrib": "", "estadoItem": "", "erro": ""})
+        .groupby(["cClassTrib", "estadoItem", "erro"], as_index=False)
+        .agg(itens=("item", "count"), vBC=("vBC", "sum"), baseCalculo=("baseCalculo", "sum"))
+    )
+    g[["vBC", "baseCalculo"]] = g[["vBC", "baseCalculo"]].round(3)
+    return g[cols].sort_values(["cClassTrib", "estadoItem", "erro"]).reset_index(drop=True)
+
+
+def gravar_lacunas(df: pd.DataFrame, saidas: str | Path = "saidas") -> Path:
+    destino = Path(saidas)
+    destino.mkdir(parents=True, exist_ok=True)
+    arq = destino / "lacunas.csv"
+    lacunas(df).to_csv(arq, index=False, float_format="%.3f")
+    return arq
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("arquivos", nargs="+")
     ap.add_argument("--csv")
+    ap.add_argument("--saidas", default="saidas", help="diretório de saída de lacunas.csv")
     a = ap.parse_args()
     calc = Calculadora()
     linhas = []
@@ -61,6 +89,7 @@ def main() -> None:
     print("\nEstados:", df["estado"].value_counts().to_dict())
     if a.csv:
         df.to_csv(a.csv, index=False, float_format="%.3f")
+    print("Lacunas gravadas em", gravar_lacunas(df, a.saidas))
 
 
 if __name__ == "__main__":

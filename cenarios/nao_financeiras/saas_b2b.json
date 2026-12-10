@@ -1,0 +1,105 @@
+{
+  "id": "saas-b2b-001",
+  "versao": "1.0.0",
+  "dhFatoGerador": "2027-06-15T11:00:00-03:00",
+  "municipio": 3550308,
+  "uf": "SP",
+  "itens": [
+    {
+      "numero": 1,
+      "nbs": "115021000",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 24000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 2,
+      "nbs": "115022000",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 90000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 3,
+      "nbs": "115090000",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 15000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 4,
+      "nbs": "111032100",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 36000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 5,
+      "nbs": "115012000",
+      "cst": "200",
+      "cClassTrib": "200044",
+      "baseCalculo": 18000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 6,
+      "nbs": "115029000",
+      "cst": "200",
+      "cClassTrib": "200044",
+      "baseCalculo": 30000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 7,
+      "nbs": "115021000",
+      "cst": "410",
+      "cClassTrib": "410027",
+      "baseCalculo": 48000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 8,
+      "nbs": "114031000",
+      "cst": "200",
+      "cClassTrib": "200052",
+      "baseCalculo": 12000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "objetos": [
+    {
+      "nObj": 1,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "000",
+          "cClassTrib": "000001",
+          "gIBSCBS": {
+            "vBC": "850000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "vIBSUF": "425.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "vIBSMun": "425.00"
+            },
+            "vIBS": "850.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "vCBS": "74800.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 850.000,00, com alíquota de 8,80%.",
+            "ibsUF": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 850.000,00, com alíquota de 0,05%.",
+            "ibsMun": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 850.000,00, com alíquota de 0,05%."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 2,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "000",
+          "cClassTrib": "000001",
+          "gIBSCBS": {
+            "vBC": "1200000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "vIBSUF": "600.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "vIBSMun": "600.00"
+            },
+            "vIBS": "1200.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "vCBS": "105600.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 1.200.000,00, com alíquota de 8,80%.",
+            "ibsUF": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 1.200.000,00, com alíquota de 0,05%.",
+            "ibsMun": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 1.200.000,00, com alíquota de 0,05%."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 3,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "200",
+          "cClassTrib": "200046",
+          "gIBSCBS": {
+            "vBC": "640000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "gRed": {
+                "pRedAliq": "50.00",
+                "pAliqEfet": "0.025"
+              },
+              "vIBSUF": "160.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "gRed": {
+                "pRedAliq": "50.00",
+                "pAliqEfet": "0.025"
+              },
+              "vIBSMun": "160.00"
+            },
+            "vIBS": "320.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "gRed": {
+                "pRedAliq": "50.00",
+                "pAliqEfet": "4.40"
+              },
+              "vCBS": "28160.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em Art. 261, tributada conforme Alíquota reduzida em 50%. A base de cálculo utilizada é de R$ 640.000,00, com alíquota de 8,80%, sendo que esse regime define uma redução de 50,00% na alíquota.",
+            "ibsUF": "Operação de consumo com enquadramento legal em Art. 261, tributada conforme Alíquota reduzida em 50%. A base de cálculo utilizada é de R$ 640.000,00, com alíquota de 0,05%, sendo que esse regime define uma redução de 50,00% na alíquota.",
+            "ibsMun": "Operação de consumo com enquadramento legal em Art. 261, tributada conforme Alíquota reduzida em 50%. A base de cálculo utilizada é de R$ 640.000,00, com alíquota de 0,05%, sendo que esse regime define uma redução de 50,00% na alíquota."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 4,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "200",
+          "cClassTrib": "200045",
+          "gIBSCBS": {
+            "vBC": "420000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "gRed": {
+                "pRedAliq": "60.00",
+                "pAliqEfet": "0.02"
+              },
+              "vIBSUF": "84.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "gRed": {
+                "pRedAliq": "60.00",
+                "pAliqEfet": "0.02"
+              },
+              "vIBSMun": "84.00"
+            },
+            "vIBS": "168.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "gRed": {
+                "pRedAliq": "60.00",
+                "pAliqEfet": "3.52"
+              },
+              "vCBS": "14784.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em Art. 158, tributada conforme Alíquota reduzida em 60%. A base de cálculo utilizada é de R$ 420.000,00, com alíquota de 8,80%, sendo que esse regime define uma redução de 60,00% na alíquota.",
+            "ibsUF": "Operação de consumo com enquadramento legal em Art. 158, tributada conforme Alíquota reduzida em 60%. A base de cálculo utilizada é de R$ 420.000,00, com alíquota de 0,05%, sendo que esse regime define uma redução de 60,00% na alíquota.",
+            "ibsMun": "Operação de consumo com enquadramento legal em Art. 158, tributada conforme Alíquota reduzida em 60%. A base de cálculo utilizada é de R$ 420.000,00, com alíquota de 0,05%, sendo que esse regime define uma redução de 60,00% na alíquota."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 5,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "200",
+          "cClassTrib": "200046",
+          "gIBSCBS": {
+            "vBC": "980000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "gRed": {
+                "pRedAliq": "50.00",
+                "pAliqEfet": "0.025"
+              },
+              "vIBSUF": "245.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "gRed": {
+                "pRedAliq": "50.00",
+                "pAliqEfet": "0.025"
+              },
+              "vIBSMun": "245.00"
+            },
+            "vIBS": "490.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "gRed": {
+                "pRedAliq": "50.00",
+                "pAliqEfet": "4.40"
+              },
+              "vCBS": "43120.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em Art. 261, tributada conforme Alíquota reduzida em 50%. A base de cálculo utilizada é de R$ 980.000,00, com alíquota de 8,80%, sendo que esse regime define uma redução de 50,00% na alíquota.",
+            "ibsUF": "Operação de consumo com enquadramento legal em Art. 261, tributada conforme Alíquota reduzida em 50%. A base de cálculo utilizada é de R$ 980.000,00, com alíquota de 0,05%, sendo que esse regime define uma redução de 50,00% na alíquota.",
+            "ibsMun": "Operação de consumo com enquadramento legal em Art. 261, tributada conforme Alíquota reduzida em 50%. A base de cálculo utilizada é de R$ 980.000,00, com alíquota de 0,05%, sendo que esse regime define uma redução de 50,00% na alíquota."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 6,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "000",
+          "cClassTrib": "000001",
+          "gIBSCBS": {
+            "vBC": "45000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "vIBSUF": "22.50"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "vIBSMun": "22.50"
+            },
+            "vIBS": "45.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "vCBS": "3960.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 45.000,00, com alíquota de 8,80%.",
+            "ibsUF": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 45.000,00, com alíquota de 0,05%.",
+            "ibsMun": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 45.000,00, com alíquota de 0,05%."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 7,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "000",
+          "cClassTrib": "000001",
+          "gIBSCBS": {
+            "vBC": "28000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "vIBSUF": "14.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "vIBSMun": "14.00"
+            },
+            "vIBS": "28.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "vCBS": "2464.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 28.000,00, com alíquota de 8,80%.",
+            "ibsUF": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 28.000,00, com alíquota de 0,05%.",
+            "ibsMun": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 28.000,00, com alíquota de 0,05%."
+          }
+        }
+      }
+    },
+    {
+      "nObj": 8,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "000",
+          "cClassTrib": "000001",
+          "gIBSCBS": {
+            "vBC": "61000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.05",
+              "vIBSUF": "30.50"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.05",
+              "vIBSMun": "30.50"
+            },
+            "vIBS": "61.00",
+            "gCBS": {
+              "pCBS": "8.80",
+              "vCBS": "5368.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 61.000,00, com alíquota de 8,80%.",
+            "ibsUF": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 61.000,00, com alíquota de 0,05%.",
+            "ibsMun": "Operação de consumo com enquadramento legal em LC 214/2025, tributada conforme Tributação integral. A base de cálculo utilizada é de R$ 61.000,00, com alíquota de 0,05%."
+          }
+        }
+      }
+    }
+  ],
+  "total": {
+    "tribCalc": {
+      "IBSCBSTot": {
+        "vBCIBSCBS": "4224000.00",
+        "gIBS": {
+          "gIBSUF": {
+            "vDif": "0.00",
+            "vDevTrib": "0.00",
+            "vIBSUF": "1581.00"
+          },
+          "gIBSMun": {
+            "vDif": "0.00",
+            "vDevTrib": "0.00",
+            "vIBSMun": "1581.00"
+          },
+          "vIBS": "3162.00",
+          "vCredPres": "0.00",
+          "vCredPresCondSus": "0.00"
+        },
+        "gCBS": {
+          "vDif": "0.00",
+          "vDevTrib": "0.00",
+          "vCBS": "278256.00",
+          "vCredPres": "0.00",
+          "vCredPresCondSus": "0.00"
+        },
+        "gMono": {
+          "vIBSMono": "0.00",
+          "vCBSMono": "0.00",
+          "vIBSMonoReten": "0.00",
+          "vCBSMonoReten": "0.00",
+          "vIBSMonoRet": "0.00",
+          "vCBSMonoRet": "0.00"
+        }
+      }
+    }
+  }
+}

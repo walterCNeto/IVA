@@ -1,0 +1,111 @@
+{
+  "id": "construcao-001",
+  "versao": "1.0.0",
+  "dhFatoGerador": "2027-08-02T14:00:00-03:00",
+  "municipio": 3304557,
+  "uf": "RJ",
+  "itens": [
+    {
+      "numero": 1,
+      "nbs": "101011100",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 850000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 2,
+      "nbs": "101011200",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 1200000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 3,
+      "nbs": "101012100",
+      "cst": "200",
+      "cClassTrib": "200046",
+      "baseCalculo": 640000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 4,
+      "nbs": "101012200",
+      "cst": "200",
+      "cClassTrib": "200045",
+      "baseCalculo": 420000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 5,
+      "nbs": "101013000",
+      "cst": "200",
+      "cClassTrib": "200046",
+      "baseCalculo": 980000.0,
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 6,
+      "ncm": "25232910",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 45000.0,
+      "quantidade": 150000,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 7,
+      "ncm": "69072100",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 28000.0,
+      "quantidade": 2500,
+      "unidade": "M2",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    },
+    {
+      "numero": 8,
+      "ncm": "72142000",
+      "cst": "000",
+      "cClassTrib": "000001",
+      "baseCalculo": 61000.0,
+      "quantidade": 9000,
+      "unidade": "KG",
+      "aliquotasNominais": {
+        "cbs": 8.8,
+        "ibsEstadual": 0.05,
+        "ibsMunicipal": 0.05
+      }
+    }
+  ]
+}
