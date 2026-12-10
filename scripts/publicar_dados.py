@@ -1,11 +1,13 @@
 """Publica os agregados do grupo em dados_publicados/ (versionados), sem nenhuma coluna por instituição.
 
-Entradas: saidas/fin_simulacao.csv, saidas/fin_efeito_prazo.csv e, só para a parcela da conta 141857 (Outras Rendas
+Entradas: saidas/fin_simulacao.csv, saidas/fin_efeito_prazo.csv, saidas/fin_reconciliacao.csv e, só para a parcela da conta 141857 (Outras Rendas
 de Prestação de Serviços, art. 183), a DRE do IF.data em cache (dados/ifdata/ ou --bronze).
 Saídas (R$ mil, soma das 10 instituições):
 - agregado_fin.csv        por trimestre, linha da base, tratamento_perdas e cenário
 - distribuicao_variacao.csv  mín, quartis e máx da variação de carga acumulada (% da carga atual) entre as instituições
 - efeito_prazo_grupo.csv  tributo antecipado pelo descasamento provisão × perda efetiva, por trimestre
+- reconciliacao_aliquota.csv  alíquota neutra × legal (art. 233) por hipótese, já agregada no grupo
+Cenários: neutralidade, ±10% e legal_2027/legal_2033 (art. 233 com o § 10; ISS remanescente somado na variação).
 
 Uso: python scripts/publicar_dados.py [--saidas saidas] [--destino dados_publicados] [--bronze PASTA]
 """
@@ -19,9 +21,13 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 CONTA_141857 = "141857"
 CHAVE = ["cenario", "tratamento_perdas", "anomes"]
-LINHAS_BASE = ["receitas", "deducoes", "base_nova", "tarifas_comissoes", "perdas_credito", "perda_esperada_tvm",
-               "vedadas", "a_classificar", "pis_cofins_atual", "iss_atual", "carga_atual", "debito", "variacao_rs"]
-COLUNAS_AGREGADO = [*CHAVE, "n_instituicoes", *LINHAS_BASE, "receita_141857", "aliquota_neutra_pct", "aliquota_pct"]
+LINHAS_BASE = ["receitas", "deducoes", "base_nova", "tarifas_comissoes", "base_iss", "perdas_credito",
+               "perda_esperada_tvm", "vedadas", "a_classificar", "pis_cofins_atual", "iss_atual", "carga_atual", "debito",
+               "iss_remanescente", "variacao_rs"]
+COLUNAS_AGREGADO = [*CHAVE, "n_instituicoes", *LINHAS_BASE, "receita_141857", "aliquota_neutra_pct", "aliquota_pct",
+                    "reducao_iss_pp"]
+COLUNAS_RECONCILIACAO = ["tratamento_perdas", "hipotese", "grupo", "descricao", "carga", "base", "aliquota_neutra_pct",
+                         "aliquota_min_pct", "aliquota_max_pct", "efeito_pp"]
 COLUNAS_DISTRIBUICAO = ["tratamento_perdas", "cenario", "n_instituicoes", "minimo", "q1", "mediana", "q3", "maximo"]
 COLUNAS_PRAZO = ["anomes", "n_instituicoes", "pdd_liquida", "aumento_estoque", "proxy_baixa", "descasamento",
                  "carga_atual", "descasamento_pct_carga", "natureza"]
@@ -34,6 +40,7 @@ def agregar(sim: pd.DataFrame, receita_141857: pd.Series | None = None) -> pd.Da
     out["n_instituicoes"] = g.size()
     out["aliquota_neutra_pct"] = g["aliquota_neutra_pct"].first()   # igual para todas as instituições do trimestre
     out["aliquota_pct"] = g["aliquota_pct"].first()
+    out["reducao_iss_pp"] = g["reducao_iss_pp"].first()
     out = out.reset_index()
     v = pd.Series(dtype=float) if receita_141857 is None else receita_141857
     out["receita_141857"] = out.anomes.astype(str).map(v.rename(index=str)).fillna(0.0)  # anomes: int no CSV, str no IF.data
@@ -74,10 +81,13 @@ def receita_141857(trimestres: list[str], bronze: Path | None = None) -> pd.Seri
     return d.groupby("anomes")["valor_trim"].sum() / 1000.0
 
 
-def publicar(sim: pd.DataFrame, prazo: pd.DataFrame, v141857: pd.Series, destino: Path) -> list[Path]:
+def publicar(sim: pd.DataFrame, prazo: pd.DataFrame, v141857: pd.Series, destino: Path,
+             reconciliacao: pd.DataFrame | None = None) -> list[Path]:
     destino.mkdir(parents=True, exist_ok=True)
     saidas = {"agregado_fin.csv": agregar(sim, v141857), "distribuicao_variacao.csv": distribuicao(sim),
               "efeito_prazo_grupo.csv": prazo_grupo(prazo, sim)}
+    if reconciliacao is not None:   # já agregada no grupo (rtclab.fin.reconciliacao)
+        saidas["reconciliacao_aliquota.csv"] = reconciliacao[COLUNAS_RECONCILIACAO]
     for nome, df in saidas.items():
         df.round(3).to_csv(destino / nome, index=False, float_format="%.3f")
     return [destino / n for n in saidas]
@@ -91,8 +101,9 @@ def main() -> None:
     a = ap.parse_args()
     sim = pd.read_csv(a.saidas / "fin_simulacao.csv")
     prazo = pd.read_csv(a.saidas / "fin_efeito_prazo.csv")
+    rec = pd.read_csv(a.saidas / "fin_reconciliacao.csv")
     v = receita_141857([str(t) for t in sorted(sim.anomes.unique())], a.bronze)
-    for p in publicar(sim, prazo, v, a.destino):
+    for p in publicar(sim, prazo, v, a.destino, rec):
         print("gravado", p)
 
 

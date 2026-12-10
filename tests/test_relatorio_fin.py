@@ -117,3 +117,15 @@ def test_efeito_prazo_no_relatorio(tmp_path):
     assert "Por banco, acumulado" in tn and "Safra" in tn
     ta = relatorio_fin.gerar(sim, rk, None, "t", prazo=prazo)
     assert "Por banco" not in ta and _identificadores(ta) == []
+
+
+def test_relatorio_alíquota_legal():
+    texto = DOC.read_text(encoding="utf-8")
+    assert "## Alíquota legal (art. 233, redação da LC 227/2026)" in texto
+    assert "não foi publicada" not in texto and "10,850%" in texto and "12,500%" in texto
+    a_confirmar = texto[texto.index("**A confirmar**"):]
+    assert "art. 233" not in a_confirmar                 # alíquotas confirmadas, fora das pendências
+    rec = (RAIZ / "docs" / "reconciliacao_aliquota.md").read_text(encoding="utf-8")
+    for termo in ("§ 9º", "§ 10", "(a)", "(b)", "(c)", "O que sobra", "3,643", "3,961"):
+        assert termo in rec, termo
+    assert _identificadores(rec) == []

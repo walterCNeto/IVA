@@ -21,6 +21,7 @@ CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidad
 F = "{:.3f}"
 PADRAO = "proxy_pdd"
 TRATAMENTOS = {"proxy_pdd": "PDD como proxy (padrão)", "sem_deducao": "sem dedução de perdas"}
+LEGAIS = {"legal_2027": "Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas)", "legal_2033": "Legal 2033 (12,500%)"}
 
 
 def _fmt(x) -> str:
@@ -49,8 +50,12 @@ def premissas() -> list[str]:
     return [
         "## Premissas e pendências",
         "",
-        "A alíquota do regime específico ainda não foi publicada e a carga atual é estimada por premissa; os "
-        "números são cenários, não projeção.",
+        "A soma IBS+CBS do regime específico está fixada no art. 233 da LC 214/2025, na redação da LC 227/2026: "
+        "10,850% em 2027 e 2028, 11,000% em 2029, 11,150% em 2030, 11,300% em 2031, 11,500% em 2032 e 12,500% em "
+        "2033 (e, pelo art. 189, II, de 2034 em diante), com redução de 2,000, 1,800, 1,600, 1,400 e 1,200 p.p. de 2027 "
+        "a 2032 "
+        "para os serviços sujeitos ao ISS (§ 10) e base sem o próprio IBS/CBS e sem o ISS (§ 9º). A carga atual é "
+        "estimada por premissa; os números são cenários, não projeção.",
         "",
         "**Base legal usada (confirmada)**",
         "",
@@ -71,6 +76,9 @@ def premissas() -> list[str]:
         "financeiro: a alíquota neutra é a soma da carga atual dividida pela soma da base nova dessas 10 "
         "instituições. Com outra amostra, a alíquota e as variações mudam.",
         "- Os cenários +10% e −10% multiplicam a alíquota neutra por 1,10 e 0,90.",
+        "- Cenários legais (art. 233): a redução do § 10 vale para toda a linha de tarifas e comissões (parcela sujeita "
+        "ao ISS); o ISS ainda devido no ano (todo em 2027, nada em 2033) soma-se ao débito novo; a base não aplica o "
+        "§ 9º (opção do motor, efeito em `docs/reconciliacao_aliquota.md`).",
         "- \"Outras Receitas\" operacionais ficam fora da base: não são serviço financeiro.",
         "- O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido "
         "negativas não entram na proporção).",
@@ -91,7 +99,7 @@ def premissas() -> list[str]:
         "",
         "**A confirmar**",
         "",
-        f"- Alíquota de IBS+CBS do regime específico, anos {', '.join(anos)} (art. 233).",
+        *([f"- Alíquota de IBS+CBS do regime específico, anos {', '.join(anos)} (art. 233)."] if anos else []),
         *([f"- Deduções sem base legal conferida, não usadas nesta simulação: {', '.join(ded)}."] if ded else []),
         f"- Contas `a_classificar`, fora da base até revisão: {'; '.join(acls)}.",
         f"- {(div.situacao == 'aberta').sum()} contas do IF.data com tratamento divergente do código da DeRE "
@@ -123,7 +131,8 @@ def sensibilidade(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | N
     al.index = al.index.astype(str)
     out += ["### Alíquota neutra por trimestre", "", *_tabela(al.rename_axis("trimestre").reset_index()), ""]
 
-    d = rk.groupby(["tratamento_perdas", "cenario"])["variacao_carga_pct"].describe()[["min", "25%", "50%", "75%", "max"]]
+    d = rk[rk.cenario.isin(list(CENARIOS))]
+    d = d.groupby(["tratamento_perdas", "cenario"])["variacao_carga_pct"].describe()[["min", "25%", "50%", "75%", "max"]]
     d = d.reset_index()
     d = d.assign(_t=d.tratamento_perdas.map({t: i for i, t in enumerate(trats)}),
                  _c=d.cenario.map({c: i for i, c in enumerate(CENARIOS)})).sort_values(["_t", "_c"])
@@ -146,6 +155,35 @@ def sensibilidade(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | N
         out += ["### Posição de cada banco por tratamento (cenário neutralidade)", "",
                 "Posição 1 = maior aumento de carga. Mudança positiva = o banco sobe no ranking de aumento de carga "
                 "ao passar para o tratamento sem dedução.", "", *_tabela(t.rename_axis("banco").reset_index()), ""]
+    return out
+
+
+def legal(sim: pd.DataFrame, rk: pd.DataFrame) -> list[str]:
+    """Seção dos cenários com a alíquota legal do art. 233 (agregado e distribuição, nos dois tratamentos)."""
+    if not set(LEGAIS) & set(sim.cenario):
+        return []
+    out = ["## Alíquota legal (art. 233, redação da LC 227/2026)", "",
+           "Débito com a soma legal sobre a base nova; na parcela de tarifas e comissões (sujeita ao ISS) a soma cai "
+           "2,000 p.p. em 2027 (§ 10), e em 2033 não há redução. Em 2027 o ISS continua devido e entra na variação; em "
+           "2033 está extinto. Base sem o § 9º, como nos cenários de neutralidade. Valores acumulados dos trimestres.", ""]
+    g = sim[sim.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"])
+    t = g[["base_nova", "debito", "iss_remanescente", "carga_atual", "variacao_rs"]].sum()
+    t["variação (% da carga)"] = 100 * t.variacao_rs / t.carga_atual
+    t["alíquota neutra do período (%)"] = 100 * t.carga_atual / t.base_nova
+    t = t.reset_index()
+    t["tratamento_perdas"] = t.tratamento_perdas.map(TRATAMENTOS)
+    t["cenario"] = t.cenario.map(LEGAIS)
+    t.columns = ["tratamento", "cenário", "base nova", "débito IBS+CBS", "ISS remanescente", "carga atual",
+                 "variação", "variação (% da carga)", "alíquota neutra do período (%)"]
+    out += [*_tabela(t), ""]
+    d = rk[rk.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"])[
+        "variacao_carga_pct"].describe()[["min", "25%", "50%", "75%", "max"]].reset_index()
+    d["tratamento_perdas"] = d.tratamento_perdas.map(TRATAMENTOS)
+    d["cenario"] = d.cenario.map(LEGAIS)
+    d.columns = ["tratamento", "cenário", "mínimo", "p25", "mediana", "p75", "máximo"]
+    out += ["### Distribuição da variação de carga (% da carga atual, acumulado)", "", *_tabela(d), "",
+            "A distância entre a alíquota legal e a neutra estimada é decomposta em `docs/reconciliacao_aliquota.md`.",
+            ""]
     return out
 
 
@@ -238,6 +276,7 @@ def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, tit
         out += ["## Variação de carga por banco", "", *_tabela(pv.sort_index().reset_index()), ""]
     if img:
         out += [f"![Distribuição da variação de carga nos três cenários]({img})", ""]
+    out += legal(sim_all, rk_all)
     out += sensibilidade(sim_all, rk_all, nomes)
     out += efeito_prazo(prazo, sim_all, nomes)
     out += premissas()

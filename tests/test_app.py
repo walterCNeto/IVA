@@ -68,7 +68,7 @@ def test_publicar_sem_coluna_por_instituicao(tmp_path):
     arqs = publicar_dados.publicar(sim, prazo, pd.Series({"202603": 10.0, "202606": 20.0}), tmp_path)
     assert {a.name for a in arqs} == {"agregado_fin.csv", "distribuicao_variacao.csv", "efeito_prazo_grupo.csv"}
     agg = pd.read_csv(tmp_path / "agregado_fin.csv")
-    assert (agg.n_instituicoes == 2).all() and len(agg) == 2 * 3 * 2   # trimestre × cenário × tratamento
+    assert (agg.n_instituicoes == 2).all() and len(agg) == 2 * 5 * 2   # trimestre × cenário × tratamento
     soma = sim[(sim.cenario == "neutralidade") & (sim.tratamento_perdas == "proxy_pdd") & (sim.anomes == "202606")]
     linha = agg[(agg.cenario == "neutralidade") & (agg.tratamento_perdas == "proxy_pdd") & (agg.anomes == 202606)]
     assert linha.base_nova.iat[0] == pytest.approx(soma.base_nova.sum(), abs=1e-3)
@@ -77,7 +77,8 @@ def test_publicar_sem_coluna_por_instituicao(tmp_path):
         assert _identificadores(a.read_text(encoding="utf-8")) == [], a.name
 
 
-@pytest.mark.parametrize("arq", ["agregado_fin", "distribuicao_variacao", "efeito_prazo_grupo"])
+@pytest.mark.parametrize("arq", ["agregado_fin", "distribuicao_variacao", "efeito_prazo_grupo",
+                                 "reconciliacao_aliquota"])
 def test_dados_publicados_sem_identificacao(arq):
     f = PUB / f"{arq}.csv"
     assert f.is_file()
@@ -85,12 +86,30 @@ def test_dados_publicados_sem_identificacao(arq):
     proibidas = {"chave", "instituicao", "cod_conglomerado", "is_safra", "cnpj", "banco"}
     assert not proibidas & set(df.columns)
     assert _identificadores(f.read_text(encoding="utf-8")) == []
-    textuais = df.select_dtypes(object)
-    vocabulario = {"neutralidade", "neutralidade_mais_10", "neutralidade_menos_10", "proxy_pdd", "sem_deducao",
-                   "ordem de grandeza"}
+    textuais = df.select_dtypes(object).drop(columns=["descricao"], errors="ignore")
+    vocabulario = {"neutralidade", "neutralidade_mais_10", "neutralidade_menos_10", "legal_2027", "legal_2033",
+                   "proxy_pdd", "sem_deducao", "ordem de grandeza"}
+    if arq == "reconciliacao_aliquota":
+        vocabulario |= set(df.hipotese) | {"referência", "a", "b", "c", "combinada", "ano", "resíduo"}
     assert set(textuais.to_numpy().ravel()) <= vocabulario
     if "n_instituicoes" in df:
         assert df.n_instituicoes.max() <= 10
+
+
+def test_dados_publicados_cenarios_legais():
+    agg = pd.read_csv(PUB / "agregado_fin.csv")
+    leg = agg[agg.cenario.str.startswith("legal_")].set_index(["cenario", "tratamento_perdas", "anomes"])
+    assert set(leg.aliquota_pct.round(3)) == {10.85, 12.5}
+    assert set(leg.xs("legal_2027").reducao_iss_pp.round(3)) == {2.0}
+    assert set(leg.xs("legal_2033").reducao_iss_pp.round(3)) == {0.0}
+    assert (leg.xs("legal_2033").iss_remanescente == 0).all()
+    # débito = base × soma − parcela sujeita ao ISS × redução; variação inclui o ISS remanescente
+    r = leg.xs("legal_2027")
+    assert ((r.base_nova * 0.1085 - r.base_iss * 0.02 - r.debito).abs() < 0.01 * 20).all()   # soma de 10 arredondadas
+    assert ((r.debito + r.iss_remanescente - r.carga_atual - r.variacao_rs).abs() < 0.01).all()
+    rec = pd.read_csv(PUB / "reconciliacao_aliquota.csv").set_index(["tratamento_perdas", "hipotese"])
+    assert rec.loc[("proxy_pdd", "referencia"), "aliquota_min_pct"] == pytest.approx(6.268, abs=1e-3)
+    assert rec.loc[("proxy_pdd", "referencia"), "aliquota_max_pct"] == pytest.approx(6.498, abs=1e-3)
 
 
 # ---------- abas ----------
@@ -116,6 +135,8 @@ def test_aba_visao_geral(monkeypatch):
     at = _app(monkeypatch)
     texto = " ".join(m.value for m in at.tabs[0].markdown)
     assert "arts. 181" in texto and "IF.data" in texto and "R$ mil" in texto
+    assert "10,850%" in texto and "12,500%" in texto and "§ 10" in texto and "LC 227/2026" in texto
+    assert "não foi publicada" not in texto
 
 
 def test_aba_simulador(monkeypatch):
@@ -126,6 +147,9 @@ def test_aba_simulador(monkeypatch):
     assert {s.key for s in at.selectbox} >= {"sim_tratamento"}
     antes = at.tabs[1].metric[0].value
     assert at.tabs[1].metric[1].value == "+0,1%"
+    assert any("alíquota legal de 2027" in m.label for m in at.tabs[1].metric)
+    assert any("alíquota legal de 2033" in m.label for m in at.tabs[1].metric)
+    assert any("art. 233" in c.value and "§ 10" in c.value for c in at.tabs[1].caption)
     at.slider(key="sim_aliquota").set_value(9.0).run()
     assert not at.exception and at.tabs[1].metric[0].value != antes
     # a alíquota neutra separa a queda do aumento de carga
@@ -167,5 +191,9 @@ def test_aba_nao_financeiras(monkeypatch):
 def test_aba_premissas(monkeypatch):
     at = _app(monkeypatch)
     assert len(at.tabs[5].multiselect) == 1
+    leg = at.tabs[5].dataframe[0].value
+    assert list(leg["soma IBS+CBS"]) == ["10,850%", "10,850%", "11,000%", "11,150%", "11,300%", "11,500%", "12,500%"]
+    assert list(leg["soma nos sujeitos ao ISS"])[:2] == ["8,850%", "8,850%"]
+    assert set(leg.status) == {"confirmado"}
     at.multiselect(key="prem_status").set_value(["a_confirmar"]).run()
     assert not at.exception

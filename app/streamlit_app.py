@@ -34,6 +34,7 @@ TRATAMENTOS = {"proxy_pdd": "PDD como proxy (padrão)", "sem_deducao": "Sem dedu
 CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidade +10%",
             "neutralidade_menos_10": "Neutralidade −10%"}
 CINZA = {"escuro": "#222222", "medio": "#7a7a7a", "claro": "#c4c4c4"}
+ANOS_LEGAIS = (2027, 2033)   # anos marcados no gráfico do simulador (art. 233, I e VI)
 
 
 # ---------- utilidades ----------
@@ -107,8 +108,20 @@ def carregar_naofin() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 @st.cache_data
+def carregar_parametros() -> dict:
+    return yaml.safe_load(PARAMETROS.read_text(encoding="utf-8"))
+
+
+def aliquotas_legais() -> pd.DataFrame:
+    """Soma IBS+CBS (%) e redução do § 10 (p.p.) por ano, de parametros.yaml (art. 233, redação da LC 227/2026)."""
+    tab = carregar_parametros()["aliquota_total"]
+    return pd.DataFrame([{"ano": int(a), "aliquota_pct": 100 * v["valor"], "reducao_iss_pp": 100 * v["reducao_iss"],
+                          "artigo": v["artigo"], "status": v["status"]} for a, v in tab.items()])
+
+
+@st.cache_data
 def carregar_premissas() -> pd.DataFrame:
-    par = yaml.safe_load(PARAMETROS.read_text(encoding="utf-8"))
+    par = carregar_parametros()
     linhas = []
 
     def add(secao, nome, v):
@@ -123,7 +136,12 @@ def carregar_premissas() -> pd.DataFrame:
     for k, v in par["tratamento_perdas"]["opcoes"].items():
         add("tratamento de perdas", k, v)
     for ano, v in par["aliquota_total"].items():
-        add("alíquota IBS+CBS", str(ano), {"artigo": "233", "status": v.get("status")})
+        nome = f"{ano}: {fmt_aliquota(100 * v['valor'], casas=3)}"
+        if v.get("reducao_iss"):
+            nome += f" (sujeitos ao ISS: −{fmt_aliquota(100 * v['reducao_iss'], sufixo=False, casas=3)} p.p.)"
+        add("alíquota IBS+CBS", nome, v)
+    e = par["exclusoes_par9"]
+    add("exclusão da base", "IBS/CBS e ISS (opção exclusoes_par9)", e)
     return pd.DataFrame(linhas)
 
 
@@ -136,9 +154,16 @@ def aba_visao_geral() -> None:
         "receitas menos as deduções do capítulo** (art. 185), e não por operação e crédito de insumo, como no regime "
         "regular. Entram na base reversões de provisão e recuperações de créditos baixados quando antes deduzidas "
         "(art. 186); despesas fora do art. 192, como pessoal e administrativas, não deduzem (art. 187). A despesa de "
-        "captação deduz-se na proporção das receitas de atividades com essa dedução (art. 202). A alíquota de "
-        "transição de 2027 a 2033 está no art. 233 e **ainda não foi publicada**: por isso o app trabalha com "
-        "cenários de alíquota e com a **alíquota neutra**, a que iguala o débito novo à carga atual.")
+        "captação deduz-se na proporção das receitas de atividades com essa dedução (art. 202).")
+    st.markdown(
+        "**Alíquotas legais.** A LC 227/2026 deu nova redação ao art. 233 e fixou a soma de IBS e CBS dos serviços "
+        "financeiros em **10,850% em 2027 e 2028**, 11,000% em 2029, 11,150% em 2030, 11,300% em 2031, 11,500% em "
+        "2032 e **12,500% em 2033** (e daí em diante, art. 189, II). Para os serviços sujeitos ao ISS, a soma cai "
+        "2,000 p.p. em 2027 e 2028 e 1,800 a 1,200 p.p. de 2029 a 2032 (§ 10). A base exclui o próprio IBS/CBS e o "
+        "ISS (§ 9º). O app compara essas alíquotas com a **alíquota neutra**, a que iguala o débito novo à carga "
+        "atual: no tratamento padrão ela fica entre 6,268% e 6,498% por trimestre, bem abaixo da legal. A diferença "
+        "é decomposta em `docs/reconciliacao_aliquota.md`; mesmo na leitura mais favorável sobram de 3,643 a 3,961 "
+        "p.p. sem explicação com dado público.")
     st.subheader("Fonte dos dados")
     st.markdown(
         "- DRE trimestral do **IF.data** (Banco Central, relatório 4, conglomerados prudenciais), 8 trimestres, "
@@ -202,7 +227,25 @@ def aba_simulador(d: dict[str, pd.DataFrame]) -> None:
                   hoverinfo="text+name")
     g.add_hline(y=aliq / 100, line=dict(color=CINZA["medio"], dash="dash"),
                 annotation_text=f"alíquota escolhida: {fmt_aliquota(aliq)}")
+    leg = aliquotas_legais().set_index("ano")
+    for ano, pos in zip(ANOS_LEGAIS, ("top left", "bottom left")):
+        v = leg.loc[ano, "aliquota_pct"]
+        g.add_hline(y=v / 100, line=dict(color=CINZA["escuro"], dash="dot", width=1.5),
+                    annotation_text=f"alíquota legal {ano} (art. 233): {fmt_aliquota(v, casas=3)}",
+                    annotation_position=pos)
     st.plotly_chart(layout(g, "alíquota (%)", "aliquota"), width="stretch")
+    st.caption("Linhas pontilhadas: soma legal de IBS+CBS (LC 214/2025, art. 233, redação da LC 227/2026). Em 2027 os "
+               "serviços sujeitos ao ISS (tarifas) têm 2,000 p.p. a menos (§ 10) e o ISS continua devido; em 2033 não "
+               "há redução. O controle de alíquota aplica uma alíquota única a toda a base, sem o § 10.")
+    legal = d["agregado_fin"]
+    legal = legal[legal.cenario.isin([f"legal_{a}" for a in ANOS_LEGAIS]) & (legal.tratamento_perdas == trat)]
+    if not legal.empty:
+        lg = legal.groupby("cenario")[["debito", "iss_remanescente", "carga_atual", "variacao_rs"]].sum()
+        c = st.columns(len(lg))
+        for col, (cen, row) in zip(c, lg.iterrows()):
+            ano = int(cen.split("_")[1])
+            col.metric(f"Variação com a alíquota legal de {ano} (§ 10 e ISS remanescente)", fmt_reais(row.variacao_rs),
+                       fmt_pct(100 * row.variacao_rs / row.carga_atual, sinal=True), delta_color="off")
     tabela(pd.concat([r, tot], ignore_index=True), reais=["base de cálculo", "débito", "carga atual", "variação"],
            pct_sinal=["variação (% da carga)"], aliquota=["alíquota neutra (%)"])
     st.caption("Valores monetários na unidade indicada em cada coluna. Variação = débito − carga atual. A conta 141857 só existe no leiaute da Res. CMN "
@@ -300,6 +343,17 @@ def aba_naofin() -> None:
 
 
 def aba_premissas() -> None:
+    st.subheader("Alíquotas legais do regime específico (LC 214/2025, art. 233, redação da LC 227/2026)")
+    leg = aliquotas_legais()
+    tabela(pd.DataFrame({
+        "ano": leg.ano.astype(str),
+        "soma IBS+CBS": leg.aliquota_pct.map(lambda x: fmt_aliquota(x, casas=3)),
+        "redução § 10, sujeitos ao ISS (p.p.)": leg.reducao_iss_pp.map(lambda x: fmt_aliquota(x, sufixo=False, casas=3)),
+        "soma nos sujeitos ao ISS": (leg.aliquota_pct - leg.reducao_iss_pp).map(lambda x: fmt_aliquota(x, casas=3)),
+        "artigo": leg.artigo, "status": leg.status}))
+    st.caption("De 2034 em diante vale a alíquota de 2033 (art. 189, II). A base exclui o próprio IBS/CBS e o ISS "
+               "(art. 233, § 9º); no motor, opção `exclusoes_par9`. Os cenários publicados usam a base sem o § 9º; "
+               "o efeito está em `docs/reconciliacao_aliquota.md`.")
     st.subheader("Premissas e base legal (`parametros.yaml`)")
     p = carregar_premissas()
     status = st.multiselect("Status", sorted(p.status.unique()), default=sorted(p.status.unique()), key="prem_status")

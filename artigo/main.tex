@@ -53,7 +53,11 @@ Específicos do Comitê Gestor do IBS. Com a carga atual de PIS/Cofins e ISS tom
 IBS e CBS que preserva a arrecadação do grupo fica entre \nAliqProxyMin\% e \nAliqProxyMax\% quando a despesa de
 provisão substitui a perda efetiva, e entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda é deduzida. Mesmo
 na neutralidade agregada, a carga se redistribui entre as instituições, com variação mediana de \nDistProxyNeutraMed\% e
-amplitude de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual. A vedação à dedução de provisões antecipa
+amplitude de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual. A soma fixada pela LC
+n.\textordmasculine\ 227/2026 para 2027, de 10,850\%, fica bem acima da neutra; as exclusões da base do art. 233,
+§~9\textordmasculine, e a carga atual no teto das despesas tributárias publicadas explicam parte da distância, e
+restam de \nRecResVinteSete\ a \nRecResTrintaTres\ pontos percentuais sem explicação com dado público. A vedação à
+dedução de provisões antecipa
 tributo que só retorna na baixa, estimado em \nPrazoTotal\ R\$ mil em \nPrazoN\ trimestres (\nPrazoPct\% da carga
 atual). O trabalho registra ainda as lacunas da calculadora oficial da Receita Federal para operações não
 financeiras. Todos os resultados são agregados e reproduzíveis em aplicativo interativo de acesso aberto.
@@ -72,7 +76,9 @@ regime with public income statements from the Central Bank's IF.data for ten pru
 2026Q2, mapping both reporting layouts to the tax codes of the regime's official return. Under an assumed current
 burden, the revenue-neutral combined rate lies between 6.268\% and 6.498\% when loan-loss provisions
 proxy for actual losses, and between 4.404\% and 5.062\% when no loss is deducted. Aggregate neutrality
-still redistributes the burden across institutions. The non-deductibility of provisions brings tax payments forward by
+still redistributes the burden across institutions. The statutory combined rate set in 2026 for 2027, 10.850\%, is
+well above the neutral rate; base exclusions and an upper bound on the current burden explain part of the gap, and
+3.643 to 3.961 percentage points remain unexplained with public data. The non-deductibility of provisions brings tax payments forward by
 an estimated 5.885\% of the current burden. All results are aggregate and reproducible in an open interactive
 application.
 \end{abstract}
@@ -93,7 +99,7 @@ ela está embutida na diferença entre taxas ativas e passivas.
 O regime específico levanta três questões quantitativas que a literatura brasileira ainda não respondeu com dados
 abertos. A primeira é o tamanho da base de cálculo que resulta da lei quando aplicada às demonstrações contábeis dos
 bancos. A segunda é a alíquota que, sobre essa base, reproduziria a arrecadação atual de PIS/Cofins e ISS do setor,
-referência natural para a calibragem da alíquota de transição. A terceira é o efeito da regra sobre perdas de crédito, que admite a
+referência natural para avaliar as alíquotas de transição que a LC 227/2026 fixou no art. 233. A terceira é o efeito da regra sobre perdas de crédito, que admite a
 dedução apenas da perda efetiva e não da provisão, sobre o momento do recolhimento.
 
 Este artigo responde às três questões com a demonstração de resultado publicada no IF.data, do Banco Central do
@@ -111,6 +117,9 @@ efetiva, e entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda é deduzid
 redistribuição relevante, pois a variação de carga acumulada vai de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da
 carga atual entre as instituições. A vedação à dedução de provisões antecipa, na ordem de grandeza estimada,
 \nPrazoTotal\ R\$ mil de tributo em \nPrazoN\ trimestres, o equivalente a \nPrazoPct\% da carga atual do período.
+A soma legal de 2027, de 10,850\%, supera a alíquota neutra em \nRecGapMin\ a \nRecGapMax\ pontos percentuais. A
+reconciliação da Seção~\ref{sec:resultados} testa três explicações e deixa sem explicação de \nRecResVinteSete\ a
+\nRecResTrintaTres\ pontos percentuais.
 
 Todas as estimativas podem ser reproduzidas no aplicativo interativo que acompanha o artigo, disponível em
 \urlapp, onde o leitor altera a alíquota, o tratamento das perdas e o enquadramento de receitas de serviços e observa o
@@ -182,7 +191,7 @@ definição precisa das receitas e das deduções.
 A EC 132/2023 previu regimes específicos para setores em que a sistemática geral de crédito e débito não se aplica com
 facilidade, entre eles os serviços financeiros \cite{ec132}. A LC 214/2025 disciplina o regime em seu Livro~I,
 Título~V, Capítulo~II \cite{lc214}. A LC 227/2026 alterou a redação de dispositivos do capítulo, inclusive a regra de
-transição \cite{lc227}, e o Decreto n.\textordmasculine\ 12.955/2026 regulamentou a apuração \cite{dec12955}. Os
+transição, e fixou na própria lei as alíquotas de 2027 a 2033 \cite{lc227}, e o Decreto n.\textordmasculine\ 12.955/2026 regulamentou a apuração \cite{dec12955}. Os
 dispositivos usados neste trabalho, todos com redação conferida, são os seguintes.
 
 \begin{itemize}
@@ -201,7 +210,14 @@ dispositivos usados neste trabalho, todos com redação conferida, são os segui
   alínea~b).
   \item \textbf{Art. 202.} Rateio da despesa de captação entre as naturezas de receita, com dedução apenas da parcela
   atribuída às atividades para as quais a dedução é prevista.
-  \item \textbf{Art. 233.} Alíquotas do regime de 2027 a 2033, na redação da LC 227/2026.
+  \item \textbf{Art. 233.} Na redação da LC 227/2026, fixa a soma das alíquotas de IBS e CBS dos serviços financeiros
+  em 10,850\% em 2027 e 2028, 11,000\% em 2029, 11,150\% em 2030, 11,300\% em 2031, 11,500\% em 2032 e 12,500\% em
+  2033 (incisos~I a VI). A proporção entre CBS e IBS segue o art. 189, §~2\textordmasculine\ (§~3\textordmasculine). As
+  alíquotas incidem sobre o valor dos serviços excluídos o próprio IBS e a CBS e o ISS (§~9\textordmasculine). Para os
+  serviços sujeitos ao ISS, a soma é reduzida em 2,000 pontos percentuais em 2027 e 2028 e em 1,800, 1,600, 1,400 e
+  1,200 pontos de 2029 a 2032 (§~10); em 2033, já sem ISS, não há redução.
+  \item \textbf{Art. 189.} Alíquotas uniformes em todo o país, iguais às do art. 233 de 2027 a 2033 e às de 2033 a
+  partir de 2034.
   \item \textbf{Decreto 12.955/2026, art. 286.} Regulamenta a dedução de perdas (inciso~V) e a inclusão na base do
   resultado de derivativos e da variação cambial (§§~5\textordmasculine\ e 7\textordmasculine).
 \end{itemize}
@@ -212,6 +228,11 @@ tributável, receita não tributável, dedução, despesa não dedutível ou rec
 legal correspondente. A tabela torna operacional a lei, e é contra ela que o de-para deste trabalho foi conferido. Dois
 códigos são decisivos para os resultados. O código 411210002 classifica a provisão para perdas como não dedutível, com
 remissão ao art. 186, e o código 411101101 classifica a despesa de captação como dedução, com remissão ao art. 192,~I.
+
+As alíquotas legais não decorrem de cálculo publicado de neutralidade. Em 2027 e 2028 a soma de 10,850\% substitui o
+PIS/Cofins, enquanto o ISS continua devido nas tarifas, o que explica a redução do §~10 nos serviços sujeitos a ele.
+Em 2033, extinto o ISS, os 12,500\% substituem os dois tributos. A comparação com a alíquota de neutralidade estimada
+neste trabalho precisa, por isso, respeitar o ano.
 
 % =====================================================================================================================
 \section{Dados e métodos}\label{sec:metodos}
@@ -422,6 +443,82 @@ crédito e o nível de provisionamento passam a pesar diretamente na base.
   do IF.data.}\label{fig:distribuicao}
 \end{figure}
 
+\subsection{Alíquota legal}
+
+A Tabela~\ref{tab:legal} aplica à mesma base a soma legal do art. 233. Em 2027 o débito é
+$10{,}850\% \cdot B_{it} - 2{,}000\% \cdot B^{\mathrm{ISS}}_{it}$, com $B^{\mathrm{ISS}}_{it}$ a parcela da base formada por tarifas e
+comissões, sujeitas ao ISS (§~10), que é \nBaseISSPct\% da base nova do grupo. O ISS continua devido em 2027 e, para a
+comparação com a carga atual, soma-se ao débito novo, num total de \nLegalISS\ R\$ mil no período. Em 2033 o débito é
+$12{,}500\% \cdot B_{it}$, sem ISS. A base é a mesma dos cenários de neutralidade, sem as exclusões do §~9\textordmasculine,
+tratadas na reconciliação.
+
+Com a alíquota legal de 2027, a carga do grupo sobe \nLegalVinteSetePct\% no tratamento padrão, ou \nLegalVinteSeteVar\
+R\$ mil no período, e \nLegalVinteSeteSemPct\% sem dedução de perdas. Com a de 2033, sobe \nLegalTrintaTresPct\%. O
+aumento alcança todas as instituições: no tratamento padrão e em 2027 vai de \nLegalVinteSeteMin\% a
+\nLegalVinteSeteMax\% da carga atual, com mediana de \nLegalVinteSeteMed\%. A distância entre a alíquota legal e a neutra
+é, portanto, de nível e não de distribuição.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenários com a alíquota legal do art. 233, acumulado dos oito trimestres (R\$ mil)}\label{tab:legal}
+  \footnotesize\setlength{\tabcolsep}{2pt}
+  \resizebox{\linewidth}{!}{\input{tabelas/tab_legal}}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: soma das dez instituições. Débito de IBS e CBS com a redução do
+  §~10 nas tarifas e comissões em 2027. ISS remanescente é o ISS ainda devido no ano, somado ao débito na variação.
+  Variação em porcentagem da carga atual; mínimo, mediana e máximo da variação acumulada entre as instituições.
+  Fonte: elaboração própria com dados do IF.data.}
+\end{table}
+
+\subsection{Reconciliação entre a alíquota neutra e a legal}\label{sec:reconciliacao}
+
+A soma legal de 2027 supera a alíquota neutra do período, de \nRecRef\%, em \nRecGap\ pontos percentuais, entre
+\nRecGapMin\ e \nRecGapMax\ conforme o trimestre. Três hipóteses foram testadas, cada uma mudando uma só peça do
+cálculo, com o efeito medido em pontos percentuais da alíquota neutra (Tabela~\ref{tab:reconciliacao}). Nenhum
+parâmetro foi ajustado para fechar a diferença.
+
+\textit{(a) Exclusões do §~9\textordmasculine.} A simulação tratava a margem publicada como base. Retirar dela o ISS
+das tarifas eleva a neutra em \nRecAiss\ ponto percentual. Retirar o próprio IBS e a CBS, supondo que a margem
+observada inclui o tributo como hoje inclui o PIS/Cofins, converte a alíquota de ``por dentro'' para ``por fora''
+($\tau = C/(B - C)$) e a eleva em \nRecAibs\ ponto. Juntas, as exclusões somam \nRecA\ ponto, \nRecAPct\% da
+diferença. Elas foram implementadas no motor como opção.
+
+\textit{(b) Neutralidade restrita à intermediação de crédito.} Com a receita de operações de crédito, a captação
+rateada pela proporção dessa receita e as perdas de crédito, a neutra é de \nRecBAliq\%, igual à alíquota do
+PIS/Cofins, porque base nova e base atual coincidem e o crédito não paga ISS. A hipótese afasta a neutra da lei (efeito de
+\nRecB\ pontos). Só combinada com a suposição de que a provisão não deduz hoje do PIS/Cofins ela chega a \nRecBPdd\%,
+perto da legal, mas essa suposição falha no teste de consistência do item~(c).
+
+\textit{(c) Carga atual subestimada.} As despesas tributárias publicadas no IF.data equivalem a \nRecDTPct\% da carga da
+premissa e incluem também outros tributos, de modo que servem de teto observável. Usá-las como carga eleva a neutra em
+\nRecCcinco\ ponto. As variantes que elevam a carga por suposição, PIS/Cofins sem dedução da provisão (\nRecCum) ou
+também sobre as outras receitas operacionais (\nRecCdois), passam desse teto no agregado e não podem valer por
+inteiro. Deduzir a captação por inteiro ou usar ISS de 2\% reduz a neutra (\nRecCtres\ e \nRecCquatro\ pontos), pois
+a premissa de 5\% já é a alíquota máxima do ISS.
+
+Na leitura mais favorável à lei, as exclusões do §~9\textordmasculine\ com a carga no teto levam a neutra do regime
+pleno a \nRecComb\%. A comparação de 2027 precisa considerar que o ISS continua devido. A neutra do mesmo ano, que só
+precisa repor o PIS/Cofins com o §~10 nas tarifas, é de \nRecMesmoAno\% e chega a \nRecCombVinteSete\% com as
+exclusões e a carga no teto. Restam \nRecResVinteSete\ pontos percentuais sem explicação em 2027 e \nRecResTrintaTres\
+em 2033 (\nRecResVinteSeteSem\ e \nRecResTrintaTresSem\ sem dedução de perdas). Os dois resíduos são próximos, o que
+indica que a trajetória de 10,850\% a 12,500\% acompanha a saída do ISS e que a diferença de nível vem de outra fonte.
+O candidato mais forte é o crédito das aquisições, que o regime novo concede e a simulação não mede. O resíduo
+equivale a \nRecResVinteSeteAdm\% a \nRecResTrintaTresAdm\% das despesas administrativas do grupo, ordem de grandeza
+compatível com o tributo recuperável sobre a parte dessas despesas que vier a ser tributada no regime geral. Outros
+candidatos são a calibragem sobre todo o setor financeiro e não sobre dez bancos, as diferenças entre o resultado
+contábil e a base legal e a escolha deliberada de uma carga maior. O detalhamento está no repositório, em
+\texttt{docs/reconciliacao\_aliquota.md}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Reconciliação entre a alíquota neutra e a alíquota legal: efeito de cada hipótese}\label{tab:reconciliacao}
+  \footnotesize\setlength{\tabcolsep}{3pt}
+  \resizebox{\linewidth}{!}{\input{tabelas/tab_reconciliacao}}
+  \par\smallskip\parbox{\linewidth}{\scriptsize Nota: alíquota neutra do período (soma da carga sobre soma da base das
+  dez instituições em oito trimestres); faixa trimestral é o mínimo e o máximo da neutra recalculada por trimestre;
+  efeito em pontos percentuais sobre a referência. Nas linhas de resíduo, a segunda coluna traz a alíquota legal e o
+  efeito é a distância até a combinada do mesmo ano. Fonte: elaboração própria com dados do IF.data.}
+\end{table}
+
 \subsection{Efeito de prazo}
 
 A Tabela~\ref{tab:prazo} e a Figura~\ref{fig:prazo} mostram o tributo antecipado pela vedação à dedução de provisões.
@@ -511,9 +608,13 @@ regime geral, com alíquota e créditos próprios, não é modelado.
 amostra, trimestre a trimestre, e não no sistema financeiro. Com outra amostra, que inclua cooperativas, instituições
 de pagamento ou bancos de menor porte, a alíquota e a distribuição das variações seriam outras.
 
-\paragraph{Alíquotas não publicadas.} As alíquotas do regime de 2027 a 2033, previstas no art. 233, ainda não foram
-publicadas. Os resultados são cenários de alíquota e não projeções de arrecadação, e a carga atual que os ancora é
-também uma premissa, pois as despesas tributárias do IF.data não são abertas por tributo.
+\paragraph{Alíquota legal e carga atual.} A soma das alíquotas de 2027 a 2033 está fixada no art. 233, na redação da
+LC 227/2026, e os cenários legais a aplicam diretamente. Os resultados continuam sendo cenários e não projeções de
+arrecadação: a carga atual que ancora a neutralidade é uma premissa, pois as despesas tributárias do IF.data não são
+abertas por tributo; os cenários legais não aplicam as exclusões do §~9\textordmasculine, cujo efeito é medido à
+parte; e a simulação não mede o crédito das aquisições, que reduz o tributo devido no regime novo. A diferença entre a
+alíquota legal e a neutra não fecha com dado público, e o resíduo da Seção~\ref{sec:reconciliacao} deve ser lido
+como limite do que este trabalho explica.
 
 \paragraph{Aplicações voluntárias no Banco Central.} Os outros resultados de intermediação do leiaute de 2025 incluem as
 rendas de aplicações voluntárias no Banco Central, em montante pouco superior a um por cento da base nova segundo o
@@ -532,11 +633,14 @@ das receitas do período. Aplicado à demonstração de resultado pública de de
 alíquota de neutralidade entre \nAliqProxyMin\% e \nAliqProxyMax\% quando a provisão substitui a perda efetiva, e
 entre \nAliqSemMin\% e \nAliqSemMax\% quando nenhuma perda é deduzida. A neutralidade do grupo redistribui a carga
 entre as instituições, com variações acumuladas de \nDistProxyNeutraMin\% a \nDistProxyNeutraMax\% da carga atual, e a
-vedação à dedução de provisões antecipa tributo da ordem de \nPrazoPct\% da carga atual. O de-para entre o IF.data e
+vedação à dedução de provisões antecipa tributo da ordem de \nPrazoPct\% da carga atual. A soma legal de 2027, de
+10,850\%, eleva a carga do grupo em \nLegalVinteSetePct\% no tratamento padrão; as exclusões do art. 233,
+§~9\textordmasculine, e a carga atual no teto observável explicam parte da distância, e restam de \nRecResVinteSete\ a
+\nRecResTrintaTres\ pontos percentuais sem explicação. O de-para entre o IF.data e
 a DeRE, o código e o aplicativo ficam disponíveis para que outros pesquisadores e as próprias instituições refaçam as
 contas com suas premissas.
 
-Três extensões parecem prioritárias.
+Quatro extensões parecem prioritárias.
 \begin{enumerate}
   \item \textbf{Baixas efetivas.} As notas explicativas das demonstrações financeiras enviadas à Comissão de Valores
   Mobiliários pelas instituições de capital aberto divulgam baixas e recuperações. Com elas, a perda efetiva pode
@@ -544,6 +648,9 @@ Três extensões parecem prioritárias.
   \item \textbf{Preço do crédito.} A variação de carga e o custo de financiar o tributo antecipado podem ser
   repassados ao spread. Medir esse repasse exige dados de taxas por modalidade e um modelo de formação de preço que
   vá além da hipótese de repasse integral.
+  \item \textbf{Crédito das aquisições.} O resíduo da reconciliação é da ordem do tributo recuperável sobre as
+  despesas administrativas. Abrir essas despesas por natureza e por regime do fornecedor permitiria testar se o
+  crédito explica a distância entre a alíquota legal e a neutra.
   \item \textbf{Choque setorial na probabilidade de inadimplência.} A probabilidade de inadimplência (PD) da carteira
   de pessoas jurídicas não foi medida neste trabalho. O mecanismo hipotético é que a variação setorial da carga
   tributária das empresas não financeiras e a perda do diferimento de caixa com o \textit{split payment} afetam margem

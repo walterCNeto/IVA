@@ -25,6 +25,23 @@ CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidad
 CENARIOS_TXT = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidade +10%",
                 "neutralidade_menos_10": "Neutralidade −10%"}
 TRATAMENTOS = {"proxy_pdd": "PDD como \\textit{proxy}", "sem_deducao": "Sem dedução"}
+LEGAIS = {"legal_2027": "Legal 2027 (10,850\\%)", "legal_2033": "Legal 2033 (12,500\\%)"}
+HIPOTESES = {  # linhas da tabela de reconciliação (rtclab/fin/reconciliacao.py)
+    "referencia": "Referência: motor, regime pleno, sem § 9º",
+    "a1_par9_iss": "(a) § 9º, II: ISS fora da base",
+    "a2_par9_ibs_cbs": "(a) § 9º, I: IBS/CBS fora da base",
+    "a_par9_total": "(a) § 9º, I e II",
+    "b_credito": "(b) Só intermediação de crédito",
+    "b_credito_pc_sem_pdd": "(b) Crédito, PIS/Cofins atual sem dedução da PDD",
+    "c1_pc_sem_pdd": "(c) PIS/Cofins atual sem dedução da PDD",
+    "c2_pc_outras_receitas": "(c) PIS/Cofins também sobre outras receitas",
+    "c3_pc_captacao_integral": "(c) Captação deduzida por inteiro",
+    "c4_iss_2pct": "(c) ISS de 2\\%",
+    "c5_despesas_tributarias": "(c) Teto: Despesas Tributárias do IF.data",
+    "combinada_a_c5": "Combinada: (a) com carga no teto",
+    "neutra_2027_mesmo_ano": "2027 no mesmo ano: ISS mantido e § 10",
+    "combinada_2027_mesmo_ano": "Combinada de 2027: ISS mantido, § 10, (a) e teto",
+}
 TRATAMENTOS_TXT = {"proxy_pdd": "PDD como proxy", "sem_deducao": "Sem dedução de perdas"}
 DESTINOS = {"intermediacao_credito": "receita: crédito", "arrendamento_financeiro": "receita: arrendamento",
             "tvm_derivativos": "receita: TVM e derivativos", "outros_resultados_intermediacao":
@@ -74,6 +91,9 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
     ag = pd.read_csv(dados / "agregado_fin.csv")
     dist = pd.read_csv(dados / "distribuicao_variacao.csv")
     prazo = pd.read_csv(dados / "efeito_prazo_grupo.csv")
+    rec = pd.read_csv(dados / "reconciliacao_aliquota.csv").set_index(["tratamento_perdas", "hipotese"])
+    dist_leg = dist[dist.cenario.isin(list(LEGAIS))]
+    dist = dist[dist.cenario.isin(list(CENARIOS))]
     neutro = ag[ag.cenario == "neutralidade"]
     p = neutro[neutro.tratamento_perdas == "proxy_pdd"].set_index("anomes")
     s = neutro[neutro.tratamento_perdas == "sem_deducao"].set_index("anomes")
@@ -118,6 +138,37 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
     tabela(tab / "tab_distribuicao.tex", ["Tratamento", "Cenário", "$n$", "Mínimo", "1º quartil", "Mediana",
                                            "3º quartil", "Máximo"], linhas, "llrrrrrr")
     gerados.append(tab / "tab_distribuicao.tex")
+
+    # Tabela 4b: cenários com a alíquota legal (art. 233), acumulado do grupo e distribuição entre instituições
+    acc_leg = ag[ag.cenario.isin(list(LEGAIS))].groupby(["tratamento_perdas", "cenario"])[
+        ["base_nova", "debito", "iss_remanescente", "carga_atual", "variacao_rs"]].sum()
+    dl = dist_leg.set_index(["tratamento_perdas", "cenario"])
+    linhas = []
+    for t in TRATAMENTOS:
+        for c in LEGAIS:
+            r = acc_leg.loc[(t, c)]
+            linhas.append([TRATAMENTOS[t], LEGAIS[c], br(r.debito), br(r.iss_remanescente), br(r.variacao_rs),
+                           br(100 * r.variacao_rs / r.carga_atual), br(dl.loc[(t, c), "minimo"]),
+                           br(dl.loc[(t, c), "mediana"]), br(dl.loc[(t, c), "maximo"])])
+    tabela(tab / "tab_legal.tex", ["Tratamento", "Cenário", "Débito", "ISS remanescente", "Variação", "Variação (\\%)",
+                                    "Mín. (\\%)", "Mediana (\\%)", "Máx. (\\%)"], linhas, "llrrrrrrr")
+    gerados.append(tab / "tab_legal.tex")
+
+    # Tabela 4c: reconciliação entre a alíquota neutra e a legal
+    linhas = []
+    for h, rot in HIPOTESES.items():
+        p_, s_ = rec.loc[("proxy_pdd", h)], rec.loc[("sem_deducao", h)]
+        linhas.append([tex_esc(rot).replace("\\\\%", "\\%"), br(p_.aliquota_neutra_pct),
+                       f"{br(p_.aliquota_min_pct)} a {br(p_.aliquota_max_pct)}",
+                       br(p_.efeito_pp), br(s_.aliquota_neutra_pct), br(s_.efeito_pp)])
+    rod = [[f"Resíduo: {lab}", br(100 * rec.loc[("proxy_pdd", h), "aliquota_neutra_pct"] / 100), "",
+            br(rec.loc[("proxy_pdd", h), "efeito_pp"]), "", br(rec.loc[("sem_deducao", h), "efeito_pp"])]
+           for h, lab in (("residuo_legal_2027", "legal de 2027 menos a combinada de 2027"),
+                          ("residuo_legal_2033", "legal de 2033 menos a combinada"))]
+    tabela(tab / "tab_reconciliacao.tex", ["Hipótese", "Neutra (\\%)", "Faixa trimestral (\\%)", "Efeito (p.p.)",
+                                            "Neutra, sem dedução (\\%)", "Efeito (p.p.)"], linhas,
+           "p{5.6cm}rrrrr", rod)
+    gerados.append(tab / "tab_reconciliacao.tex")
 
     # Tabela 5: efeito de prazo
     linhas = [[tri(r.anomes), br(r.pdd_liquida), br(r.aumento_estoque), br(r.proxy_baixa), br(r.descasamento),
@@ -237,6 +288,42 @@ def gerar(dados: Path, artigo: Path) -> list[Path]:
         "ParcelaNumMil": p.loc[pos, "receita_141857"].sum(), "ParcelaPct": parcela,
         "VedadasTotal": p.vedadas.sum(), "PerdasTotal": p.perdas_credito.sum(),
     }
+    rp, rs = rec.loc["proxy_pdd"], rec.loc["sem_deducao"]
+    ref = rp.loc["referencia", "aliquota_neutra_pct"]
+    pdd_leg = ag[(ag.tratamento_perdas == "proxy_pdd") & (ag.cenario == "neutralidade")]
+    m.update({
+        "LegalVinteSetePct": 100 * acc_leg.loc[("proxy_pdd", "legal_2027"), "variacao_rs"] / acc_leg.loc[
+            ("proxy_pdd", "legal_2027"), "carga_atual"],
+        "LegalTrintaTresPct": 100 * acc_leg.loc[("proxy_pdd", "legal_2033"), "variacao_rs"] / acc_leg.loc[
+            ("proxy_pdd", "legal_2033"), "carga_atual"],
+        "LegalVinteSeteSemPct": 100 * acc_leg.loc[("sem_deducao", "legal_2027"), "variacao_rs"] / acc_leg.loc[
+            ("sem_deducao", "legal_2027"), "carga_atual"],
+        "LegalVinteSeteVar": acc_leg.loc[("proxy_pdd", "legal_2027"), "variacao_rs"],
+        "LegalVinteSeteMin": dl.loc[("proxy_pdd", "legal_2027"), "minimo"],
+        "LegalVinteSeteMed": dl.loc[("proxy_pdd", "legal_2027"), "mediana"],
+        "LegalVinteSeteMax": dl.loc[("proxy_pdd", "legal_2027"), "maximo"],
+        "LegalISS": acc_leg.loc[("proxy_pdd", "legal_2027"), "iss_remanescente"],
+        "BaseISSPct": 100 * pdd_leg.base_iss.sum() / pdd_leg.base_nova.sum(),
+        "RecRef": ref, "RecGap": 10.85 - ref, "RecGapMin": 10.85 - rp.loc["referencia", "aliquota_max_pct"],
+        "RecGapMax": 10.85 - rp.loc["referencia", "aliquota_min_pct"],
+        "RecAiss": rp.loc["a1_par9_iss", "efeito_pp"], "RecAibs": rp.loc["a2_par9_ibs_cbs", "efeito_pp"],
+        "RecA": rp.loc["a_par9_total", "efeito_pp"], "RecAPct": 100 * rp.loc["a_par9_total", "efeito_pp"] / (10.85 - ref),
+        "RecB": rp.loc["b_credito", "efeito_pp"], "RecBAliq": rp.loc["b_credito", "aliquota_neutra_pct"],
+        "RecBPdd": rp.loc["b_credito_pc_sem_pdd", "aliquota_neutra_pct"],
+        "RecCum": rp.loc["c1_pc_sem_pdd", "efeito_pp"], "RecCdois": rp.loc["c2_pc_outras_receitas", "efeito_pp"],
+        "RecCtres": rp.loc["c3_pc_captacao_integral", "efeito_pp"], "RecCquatro": rp.loc["c4_iss_2pct", "efeito_pp"],
+        "RecCcinco": rp.loc["c5_despesas_tributarias", "efeito_pp"],
+        "RecDTPct": 100 * rp.loc["c5_despesas_tributarias", "carga"] / rp.loc["referencia", "carga"],
+        "RecComb": rp.loc["combinada_a_c5", "aliquota_neutra_pct"], "RecCombEf": rp.loc["combinada_a_c5", "efeito_pp"],
+        "RecMesmoAno": rp.loc["neutra_2027_mesmo_ano", "aliquota_neutra_pct"],
+        "RecCombVinteSete": rp.loc["combinada_2027_mesmo_ano", "aliquota_neutra_pct"],
+        "RecResVinteSete": rp.loc["residuo_legal_2027", "efeito_pp"],
+        "RecResTrintaTres": rp.loc["residuo_legal_2033", "efeito_pp"],
+        "RecResVinteSeteAdm": 100 * rp.loc["residuo_legal_2027", "carga"] / rp.loc["residuo_legal_2027", "base"],
+        "RecResTrintaTresAdm": 100 * rp.loc["residuo_legal_2033", "carga"] / rp.loc["residuo_legal_2033", "base"],
+        "RecResVinteSeteSem": rs.loc["residuo_legal_2027", "efeito_pp"],
+        "RecResTrintaTresSem": rs.loc["residuo_legal_2033", "efeito_pp"],
+    })
     for t, tt in [("proxy_pdd", "Proxy"), ("sem_deducao", "Sem")]:
         for c, cc in [("neutralidade", "Neutra"), ("neutralidade_mais_10", "Mais"), ("neutralidade_menos_10", "Menos")]:
             for k, kk in [("minimo", "Min"), ("q1", "Qum"), ("mediana", "Med"), ("q3", "Qtres"), ("maximo", "Max")]:

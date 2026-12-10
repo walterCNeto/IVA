@@ -102,11 +102,11 @@ def fmt_pct(x, sinal: bool = False, sufixo: bool = True) -> str:
     return f"{sg}{num}" + ("%" if sufixo else "")
 
 
-def fmt_aliquota(x, sinal: bool = False, sufixo: bool = True) -> str:
-    """Alíquota em %, com 1 casa decimal: "6,3%"."""
+def fmt_aliquota(x, sinal: bool = False, sufixo: bool = True, casas: int = 1) -> str:
+    """Alíquota em %, com 1 casa decimal: "6,3%". `casas=3` para alíquotas legais ("10,850%")."""
     if _ausente(x):
         return "-"
-    sg, num = _com_sinal(x, 1, sinal)
+    sg, num = _com_sinal(x, casas, sinal)
     return f"{sg}{num}" + ("%" if sufixo else "")
 
 

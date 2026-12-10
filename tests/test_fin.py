@@ -63,10 +63,43 @@ def test_parametros_base_legal_confirmada():
     assert PARAM["receitas"]["outros_resultados_intermediacao"]["artigo"] == "182 e 192"
 
 
-def test_sem_aliquota_publicada_avisa():
-    r = apurar(pd.read_csv(CSV), 2027)
-    assert r.debito is None
-    assert any("não publicada" in a for a in r.avisos)
+def test_aliquota_legal_art_233():
+    from rtclab.fin.regime_especifico import PARAM, aliquota_legal, fracao_iss
+    esperado = {2027: (0.1085, 0.020), 2028: (0.1085, 0.020), 2029: (0.1100, 0.018), 2030: (0.1115, 0.016),
+                2031: (0.1130, 0.014), 2032: (0.1150, 0.012), 2033: (0.1250, 0.0)}
+    for ano, (soma, red) in esperado.items():
+        assert aliquota_legal(ano) == (soma, red), ano
+        assert PARAM["aliquota_total"][ano]["status"] == "confirmado"
+    assert aliquota_legal(2040) == (0.1250, 0.0)          # art. 189, II
+    assert (fracao_iss(2027), fracao_iss(2030), fracao_iss(2033)) == (1.0, 0.8, 0.0)
+    assert PARAM["exclusoes_par9"]["artigo"] == "233, § 9º"
+
+
+def test_debito_com_aliquota_legal_e_par10():
+    r = apurar(pd.read_csv(CSV), 2027)                    # alíquota do art. 233, sem --aliquota
+    assert r.aliquota == 0.1085 and r.reducao_iss == 0.02
+    assert r.base_iss == 1200.000                          # tarifas_comissoes do exemplo
+    assert r.debito == round(r.base * 0.1085 - 1200 * 0.02, 3)
+    assert any("§ 10" in a for a in r.avisos)
+    r33 = apurar(pd.read_csv(CSV), 2033)
+    assert r33.debito == round(r33.base * 0.125, 3)
+    assert apurar(pd.read_csv(CSV), 2027, aliquota=0.1).debito == round(r.base * 0.1, 3)  # --aliquota: sem § 10
+
+
+def test_exclusoes_par9():
+    df = _df([("receita", "intermediacao_credito", 1000.0), ("receita", "tarifas_comissoes", 200.0),
+              ("deducao", "despesas_captacao", 400.0)])
+    sem = apurar(df, 2027)
+    com = apurar(df, 2027, exclusoes_par9=True)
+    iss = 0.05 * 200
+    assert com.iss_excluido == iss
+    assert com.base_tributavel == pytest.approx((sem.base - iss) / 1.1085, abs=1e-3)
+    assert com.base_iss == pytest.approx((200 - iss) / 1.1085, abs=1e-3)
+    assert com.debito == pytest.approx(0.1085 * (sem.base - iss) / 1.1085 - 0.02 * (200 - iss) / 1.1085, abs=1e-3)
+    assert com.debito < sem.debito and any("§ 9º" in a for a in com.avisos)
+    c33 = apurar(df, 2033, exclusoes_par9=True)            # ISS extinto: só o IBS/CBS sai da base
+    assert c33.iss_excluido == 0.0
+    assert c33.debito == pytest.approx(0.125 * sem.base / 1.125, abs=1e-3)
 
 
 def test_tratamento_perdas():

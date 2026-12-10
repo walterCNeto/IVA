@@ -35,6 +35,28 @@ No cenário de neutralidade a variação agregada é zero por construção (o re
 
 ![Distribuição da variação de carga nos três cenários](img/carga_cenarios.png)
 
+## Alíquota legal (art. 233, redação da LC 227/2026)
+
+Débito com a soma legal sobre a base nova; na parcela de tarifas e comissões (sujeita ao ISS) a soma cai 2,000 p.p. em 2027 (§ 10), e em 2033 não há redução. Em 2027 o ISS continua devido e entra na variação; em 2033 está extinto. Base sem o § 9º, como nos cenários de neutralidade. Valores acumulados dos trimestres.
+
+| tratamento | cenário | base nova | débito IBS+CBS | ISS remanescente | carga atual | variação | variação (% da carga) | alíquota neutra do período (%) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 957957826.766 | 97260447.385 | 16691483.697 | 61236522.643 | 52715408.441 | 86.085 | 6.392 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%) | 957957826.766 | 119744728.349 | 0.000 | 61236522.643 | 58508205.698 | 95.545 | 6.392 |
+| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 1325792976.005 | 137169421.423 | 16691483.697 | 61236522.643 | 92624382.479 | 151.257 | 4.619 |
+| sem dedução de perdas | Legal 2033 (12,500%) | 1325792976.005 | 165724121.999 | 0.000 | 61236522.643 | 104487599.357 | 170.630 | 4.619 |
+
+### Distribuição da variação de carga (% da carga atual, acumulado)
+
+| tratamento | cenário | mínimo | p25 | mediana | p75 | máximo |
+|---|---|---:|---:|---:|---:|---:|
+| PDD como proxy (padrão) | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 79.080 | 85.284 | 90.832 | 100.567 | 109.912 |
+| PDD como proxy (padrão) | Legal 2033 (12,500%) | 84.677 | 94.299 | 102.906 | 117.480 | 132.493 |
+| sem dedução de perdas | Legal 2027 (10,850%; § 10: −2,000 p.p. nas tarifas) | 121.523 | 123.970 | 141.889 | 171.685 | 218.687 |
+| sem dedução de perdas | Legal 2033 (12,500%) | 139.305 | 143.414 | 160.800 | 199.705 | 245.968 |
+
+A distância entre a alíquota legal e a neutra estimada é decomposta em `docs/reconciliacao_aliquota.md`.
+
 ## Sensibilidade: tratamento das perdas de crédito
 
 A DeRE não admite a dedução de provisão (código 411210002, art. 186), só da perda efetiva (art. 192, V), que o IF.data não publica. `PDD como proxy` deduz a despesa líquida de PDD no lugar de baixas menos recuperações (premissa assumida); `sem dedução de perdas` não deduz perda de crédito e dá o teto da base. A alíquota neutra é recalculada em cada tratamento; a carga atual é a mesma nos dois.
@@ -83,7 +105,7 @@ Pela DeRE, a provisão para perdas constituída pelo modelo de perda esperada da
 
 ## Premissas e pendências
 
-A alíquota do regime específico ainda não foi publicada e a carga atual é estimada por premissa; os números são cenários, não projeção.
+A soma IBS+CBS do regime específico está fixada no art. 233 da LC 214/2025, na redação da LC 227/2026: 10,850% em 2027 e 2028, 11,000% em 2029, 11,150% em 2030, 11,300% em 2031, 11,500% em 2032 e 12,500% em 2033 (e, pelo art. 189, II, de 2034 em diante), com redução de 2,000, 1,800, 1,600, 1,400 e 1,200 p.p. de 2027 a 2032 para os serviços sujeitos ao ISS (§ 10) e base sem o próprio IBS/CBS e sem o ISS (§ 9º). A carga atual é estimada por premissa; os números são cenários, não projeção.
 
 **Base legal usada (confirmada)**
 
@@ -96,6 +118,7 @@ A alíquota do regime específico ainda não foi publicada e a carga atual é es
 - Carga atual: o IF.data publica só o total de Despesas Tributárias, sem abertura. A carga atual é PIS/Cofins de 4,65% sobre receitas menos despesas de intermediação mais ISS de 5% sobre tarifas e comissões.
 - Neutralidade calibrada entre as 10 instituições da amostra, trimestre a trimestre, e não no sistema financeiro: a alíquota neutra é a soma da carga atual dividida pela soma da base nova dessas 10 instituições. Com outra amostra, a alíquota e as variações mudam.
 - Os cenários +10% e −10% multiplicam a alíquota neutra por 1,10 e 0,90.
+- Cenários legais (art. 233): a redução do § 10 vale para toda a linha de tarifas e comissões (parcela sujeita ao ISS); o ISS ainda devido no ano (todo em 2027, nada em 2033) soma-se ao débito novo; a base não aplica o § 9º (opção do motor, efeito em `docs/reconciliacao_aliquota.md`).
 - "Outras Receitas" operacionais ficam fora da base: não são serviço financeiro.
 - O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido negativas não entram na proporção).
 - Perdas de crédito e de TVM (tratamento padrão `proxy_pdd`): a despesa líquida de PDD e a perda esperada de TVM do IF.data substituem a perda efetiva, que não é publicada; arts. 186 e 192, III e V. O tratamento `sem_deducao` (teto da base, sem as duas) vai na seção de sensibilidade.
@@ -107,7 +130,6 @@ A alíquota do regime específico ainda não foi publicada e a carga atual é es
 
 **A confirmar**
 
-- Alíquota de IBS+CBS do regime específico, anos 2027, 2028, 2029, 2030, 2031, 2032, 2033 (art. 233).
 - Deduções sem base legal conferida, não usadas nesta simulação: sinistros_resseguro.
 - Contas `a_classificar`, fora da base até revisão: Resultado com Perda Esperada de Outros Ativos Geradores de Renda (f6); Resultado com Perdas Esperadas de Outras Operações (q).
 - 7 contas do IF.data com tratamento divergente do código da DeRE (Anexo I, Tabela 11) ainda em aberto, e 2 justificadas; a principal em aberto é a perda esperada/provisão, tratada pela premissa `proxy_pdd` e pela sensibilidade `sem_deducao`. Lista em `saidas/divergencias_dere.csv`; mapeamentos de baixa confiança em `saidas/depara_baixa_confianca.csv`.

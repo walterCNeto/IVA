@@ -1,0 +1,33 @@
+tratamento_perdas,hipotese,grupo,descricao,carga,base,aliquota_neutra_pct,aliquota_min_pct,aliquota_max_pct,efeito_pp
+proxy_pdd,referencia,referência,"alíquota neutra do motor (regime pleno, sem § 9º)",61236522.644,957957826.766,6.392,6.268,6.498,0.000
+proxy_pdd,a1_par9_iss,a,"§ 9º, II: ISS das tarifas fora da base",61236522.644,941266343.067,6.506,6.372,6.620,0.113
+proxy_pdd,a2_par9_ibs_cbs,a,"§ 9º, I: IBS/CBS fora da base (base/(1+t))",61236522.644,896721304.122,6.829,6.688,6.949,0.437
+proxy_pdd,a_par9_total,a,"§ 9º, I e II juntos",61236522.644,880029820.423,6.958,6.805,7.089,0.566
+proxy_pdd,b_credito,b,neutralidade só na intermediação de crédito,12580425.323,270546781.146,4.650,4.650,4.650,-1.742
+proxy_pdd,b_credito_pc_sem_pdd,b,"crédito, com PIS/Cofins atual sem dedução da PDD",30091629.082,270546781.146,11.123,8.365,13.701,4.730
+proxy_pdd,c1_pc_sem_pdd,c,PIS/Cofins atual sem dedução da PDD e da perda de TVM,78342957.040,957957826.766,8.178,7.647,8.564,1.786
+proxy_pdd,c2_pc_outras_receitas,c,PIS/Cofins também sobre as outras receitas operacionais,85206137.639,957957826.766,8.895,7.590,10.209,2.502
+proxy_pdd,c3_pc_captacao_integral,c,PIS/Cofins com a captação deduzida por inteiro,52326551.652,957957826.766,5.462,5.250,5.601,-0.930
+proxy_pdd,c4_iss_2pct,c,ISS de 2% (mínimo legal) em vez de 5%,51221632.424,957957826.766,5.347,5.297,5.389,-1.045
+proxy_pdd,c5_despesas_tributarias,c,teto: Despesas Tributárias do IF.data como carga atual,74049486.023,957957826.766,7.730,5.840,8.725,1.338
+proxy_pdd,combinada_a_c5,combinada,§ 9º (I e II) com a carga no teto (c5),74049486.023,867216857.044,8.539,6.311,9.757,2.146
+proxy_pdd,neutra_2027_mesmo_ano,ano,"neutra de 2027: ISS mantido, § 10 nas tarifas",51223015.762,957957826.766,5.347,5.297,5.388,-1.045
+proxy_pdd,combinada_2027_mesmo_ano,combinada,"2027: ISS mantido, § 10, § 9º (I e II) e carga no teto (c5)",63702229.032,883908340.743,7.207,5.137,8.303,0.814
+proxy_pdd,residuo_legal_2027,resíduo,alíquota legal 10.850% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,32201825.938,241209469.668,10.850,,,3.643
+proxy_pdd,residuo_legal_2033,resíduo,alíquota legal 12.500% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,34352621.107,241209469.668,12.500,,,3.961
+sem_deducao,referencia,referência,"alíquota neutra do motor (regime pleno, sem § 9º)",61236522.644,1325792976.005,4.619,4.404,5.062,0.000
+sem_deducao,a1_par9_iss,a,"§ 9º, II: ISS das tarifas fora da base",61236522.644,1309101492.306,4.678,4.456,5.134,0.059
+sem_deducao,a2_par9_ibs_cbs,a,"§ 9º, I: IBS/CBS fora da base (base/(1+t))",61236522.644,1264556453.361,4.843,4.607,5.332,0.224
+sem_deducao,a_par9_total,a,"§ 9º, I e II juntos",61236522.644,1247864969.662,4.907,4.664,5.412,0.288
+sem_deducao,b_credito,b,neutralidade só na intermediação de crédito,12580425.323,647131808.223,1.944,1.578,2.585,-2.675
+sem_deducao,b_credito_pc_sem_pdd,b,"crédito, com PIS/Cofins atual sem dedução da PDD",30091629.082,647131808.223,4.650,4.650,4.650,0.031
+sem_deducao,c1_pc_sem_pdd,c,PIS/Cofins atual sem dedução da PDD e da perda de TVM,78342957.040,1325792976.005,5.909,5.806,6.040,1.290
+sem_deducao,c2_pc_outras_receitas,c,PIS/Cofins também sobre as outras receitas operacionais,85206137.639,1325792976.005,6.427,5.714,7.209,1.808
+sem_deducao,c3_pc_captacao_integral,c,PIS/Cofins com a captação deduzida por inteiro,52326551.652,1325792976.005,3.947,3.774,4.289,-0.672
+sem_deducao,c4_iss_2pct,c,ISS de 2% (mínimo legal) em vez de 5%,51221632.424,1325792976.005,3.863,3.686,4.229,-0.755
+sem_deducao,c5_despesas_tributarias,c,teto: Despesas Tributárias do IF.data como carga atual,74049486.023,1325792976.005,5.585,4.487,6.191,0.966
+sem_deducao,combinada_a_c5,combinada,§ 9º (I e II) com a carga no teto (c5),74049486.023,1235052006.283,5.996,4.759,6.690,1.377
+sem_deducao,neutra_2027_mesmo_ano,ano,"neutra de 2027: ISS mantido, § 10 nas tarifas",51224155.417,1325792976.005,3.864,3.687,4.229,-0.755
+sem_deducao,combinada_2027_mesmo_ano,combinada,"2027: ISS mantido, § 10, § 9º (I e II) e carga no teto (c5)",63703368.687,1251743489.982,5.089,3.890,5.761,0.470
+sem_deducao,residuo_legal_2027,resíduo,alíquota legal 10.850% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,72110799.976,241209469.668,10.850,,,5.761
+sem_deducao,residuo_legal_2033,resíduo,alíquota legal 12.500% menos a combinada do mesmo ano (p.p.); carga = R$ mil sem explicação; base = despesas administrativas,80332014.762,241209469.668,12.500,,,6.504

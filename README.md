@@ -7,7 +7,7 @@ referência os repositórios abertos da Receita Federal/Serpro (licença MIT).
 | Grupo | Regime | Papel da calculadora oficial | O que este projeto constrói |
 |---|---|---|---|
 | **Não financeiras** (indústria, comércio, serviços) | Regime regular e Simples Nacional | Motor principal, cálculo por item de documento fiscal | Cenários setoriais, comparação de carga atual × nova, mapa de lacunas (`TRATAMENTO_NAO_IMPLEMENTADO`), checklist de ERP |
-| **Financeiras** (bancos, fintechs/IPs, assets, seguradoras, arrendadoras) | Regime específico de serviços financeiros (LC 214, arts. 181 e seguintes; transição no art. 233) | Só cobre **aquisições** (crédito de insumos) e o documento informativo `cClassTrib 820007` | Motor próprio de base de cálculo por receitas menos deduções legais, alíquota de transição 2027–2033, crédito de aquisições |
+| **Financeiras** (bancos, fintechs/IPs, assets, seguradoras, arrendadoras) | Regime específico de serviços financeiros (LC 214, arts. 181 e seguintes; transição no art. 233) | Só cobre **aquisições** (crédito de insumos) e o documento informativo `cClassTrib 820007` | Motor próprio de base de cálculo por receitas menos deduções legais, alíquota legal 2027–2033 (art. 233, §§ 9º e 10), crédito de aquisições |
 
 ## Achado que orienta o desenho
 
@@ -37,10 +37,11 @@ rtc-lab/
 │   ├── cliente.py               # cliente HTTP da calculadora local
 │   ├── naofin/cenarios.py       # roda cenários e consolida por item/estado
 │   └── fin/regime_especifico.py # motor do regime específico financeiro
-│   └── fin/parametros.yaml      # deduções e alíquotas (preencher com base legal)
+│   └── fin/parametros.yaml      # deduções, alíquotas legais do art. 233 e exclusões do § 9º
 │   └── fin/ifdata.py            # DRE trimestral do IF.data (BCB) por conglomerado, com cache
 │   └── fin/depara_ifdata.yaml   # contas da DRE do IF.data -> linhas de parametros.yaml
-│   └── fin/simulacao.py         # cenários de alíquota (neutralidade ±10%) por instituição
+│   └── fin/simulacao.py         # cenários de alíquota (neutralidade ±10% e legal 2027/2033) por instituição
+│   └── fin/reconciliacao.py     # alíquota neutra × legal: hipóteses (a) § 9º, (b) só crédito, (c) carga atual
 ├── cenarios/
 │   ├── nao_financeiras/         # JSON no leiaute da API oficial
 │   └── financeiras/             # DRE gerencial por linha de receita (CSV)
@@ -57,7 +58,8 @@ rtc-lab/
 bash scripts/bootstrap.sh          # clona submódulos e sobe a calculadora (requer Java 25)
 pip install -e .
 python -m rtclab.naofin.cenarios cenarios/nao_financeiras/exemplo_oficial_4_itens.json
-python -m rtclab.fin.regime_especifico cenarios/financeiras/banco_exemplo.csv --ano 2027
+python -m rtclab.fin.regime_especifico cenarios/financeiras/banco_exemplo.csv --ano 2027   # 10,85%, § 10
+python -m rtclab.fin.regime_especifico cenarios/financeiras/banco_exemplo.csv --ano 2027 --exclusoes-par9
 pytest -q
 ```
 
@@ -75,7 +77,7 @@ Câmbio e os demais resultados de intermediação entram como receita pelo valor
 (linha `outros_resultados_intermediacao`, art. 182, a confirmar). Como o IF.data não abre as Despesas Tributárias,
 a carga atual é **premissa assumida**: PIS/Cofins 4,65% sobre receitas menos despesas de intermediação e ISS 5%
 sobre tarifas e comissões. A alíquota de neutralidade iguala, trimestre a trimestre, o débito novo à carga atual
-somada das dez instituições; os outros cenários são ±10% sobre ela. Saídas em `saidas/fin_simulacao.csv`
+somada das dez instituições; os outros cenários são ±10% sobre ela e a alíquota legal (`legal_2027` e `legal_2033`). Saídas em `saidas/fin_simulacao.csv`
 (instituição × trimestre × cenário: base nova, débito, carga atual, variação em R$ mil e em % do resultado de
 intermediação, efeito em pontos-base sobre a carteira de crédito) e `saidas/fin_ranking.csv` (Safra vs. pares,
 acumulado, ordenado pela variação de carga). Os dados ficam em cache em `dados/ifdata/` (fora do git); a fonte é,
@@ -98,6 +100,25 @@ python scripts/extrair_dere.py                    # regrava rtclab/fin/dere_codi
 | variação de carga por banco, neutralidade (% da carga): mínimo / mediana / máximo | -5.539 / 3.764 / 18.685 | -12.197 / -3.784 / 28.202 |
 | variação agregada nos cenários +10% / −10% | ±6123652.268 | ±6123652.261 |
 
+**Alíquota legal.** A LC 227/2026 deu nova redação ao art. 233 da LC 214/2025 e fixou a soma IBS+CBS dos serviços
+financeiros em 10,850% (2027 e 2028), 11,000% (2029), 11,150% (2030), 11,300% (2031), 11,500% (2032) e 12,500% (2033,
+e daí em diante pelo art. 189, II). Nos serviços sujeitos ao ISS a soma cai 2,000, 1,800, 1,600, 1,400 e 1,200 p.p. de
+2027 a 2032
+(§ 10), e a base exclui o próprio IBS/CBS e o ISS (§ 9º). Os valores estão em `parametros.yaml` com status
+`confirmado`; o motor aplica o § 10 sobre tarifas e comissões e tem o § 9º como opção (`--exclusoes-par9`). Os
+cenários `legal_2027` (com o ISS ainda devido somado ao débito) e `legal_2033` entram nos mesmos CSVs:
+
+| | PDD como proxy | sem dedução de perdas |
+|---|---:|---:|
+| variação agregada, legal 2027 (% da carga atual) | 86.085 | 151.257 |
+| variação agregada, legal 2033 (% da carga atual) | 95.545 | 170.630 |
+| variação por banco, legal 2027: mínimo / mediana / máximo | 79.080 / 90.832 / 109.912 | 121.523 / 141.889 / 218.687 |
+
+A legal fica bem acima da neutra estimada. `docs/reconciliacao_aliquota.md` decompõe a diferença: as exclusões do
+§ 9º somam +0.566 p.p.; restringir a neutralidade ao crédito dá −1.742 p.p. (crédito não paga ISS); a carga atual no
+teto observável (Despesas Tributárias do IF.data) soma +1.338 p.p. Mesmo na leitura mais favorável sobram 3.643 p.p.
+em 2027 e 3.961 p.p. em 2033 sem explicação com dado público (candidato principal: crédito das aquisições).
+
 Efeito de prazo (ordem de grandeza): a provisão não dedutível antecipa cerca de R$ 3177959.830 mil de tributo
 em 7 trimestres (5.885% da carga atual), recuperados na baixa.
 
@@ -112,14 +133,14 @@ tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv` (
 
 `app/streamlit_app.py` mostra a simulação financeira só com **agregados do grupo** (soma das 10 instituições), em
 seis abas: visão geral, simulador (alíquota IBS+CBS de 0 a 15%, tratamento das perdas e parcela da conta 141857
-tratada como regime geral), sensibilidade, efeito de prazo, não financeiras (fixtures de `tests/fixtures`) e
+tratada como regime geral, com as alíquotas legais de 2027 e 2033 marcadas no gráfico), sensibilidade, efeito de prazo, não financeiras (fixtures de `tests/fixtures`) e
 premissas (`parametros.yaml`). Valores em R$ mil, três casas decimais.
 
 Os dados vêm de `dados_publicados/`, versionado e sem coluna por instituição. Para regerar depois de rodar a
 simulação (precisa do cache do IF.data em `dados/ifdata/` para a conta 141857):
 
 ```bash
-python scripts/publicar_dados.py   # saidas/fin_simulacao.csv -> dados_publicados/{agregado_fin,distribuicao_variacao,efeito_prazo_grupo}.csv
+python scripts/publicar_dados.py   # saidas/ -> dados_publicados/{agregado_fin,distribuicao_variacao,efeito_prazo_grupo,reconciliacao_aliquota}.csv
 ```
 
 **Rodar localmente**
@@ -150,8 +171,9 @@ IVA_MODO_NOMINAL=1 streamlit run app/streamlit_app.py          # PowerShell: $en
 
 ## Avisos
 
-Projeto independente, sem vínculo com a Receita Federal. Parâmetros do regime financeiro em
-`parametros.yaml` estão marcados `a_confirmar` até conferência com a LC 214/2025 consolidada
-(redação da LC 227/2026) e com as alíquotas fixadas pelo Comitê Gestor/RFB.
+Projeto independente, sem vínculo com a Receita Federal. Os parâmetros do regime financeiro em `parametros.yaml`
+foram conferidos com a LC 214/2025 consolidada (redação da LC 227/2026), inclusive as alíquotas do art. 233; o que
+ainda não tem base legal conferida continua marcado `a_confirmar`. As alíquotas de cada ente são publicadas por ato
+do Comitê Gestor (IBS) e do Poder Executivo da União (CBS), mantida a soma do art. 233 (§§ 3º e 6º).
 
 Licença MIT.

@@ -3,7 +3,10 @@
 Por instituição e trimestre: base nova (motor `regime_especifico.apurar` sobre o de-para), carga atual de
 PIS/Cofins + ISS e três alíquotas de IBS+CBS:
 - neutralidade: Σ carga atual / Σ base nova das instituições no trimestre (espírito do art. 233);
-- neutralidade_mais_10 e neutralidade_menos_10: a mesma alíquota × 1,10 e × 0,90.
+- neutralidade_mais_10 e neutralidade_menos_10: a mesma alíquota × 1,10 e × 0,90;
+- legal_2027 e legal_2033: a soma legal do art. 233 (LC 227/2026), 10,85% e 12,50%, com a redução do § 10 (2 p.p. em
+  2027, nenhuma em 2033) na parcela da base sujeita ao ISS (tarifas e comissões). Nos cenários legais o ISS ainda devido
+  no ano (todo em 2027, nada em 2033; ADCT, art. 128) soma-se ao débito novo antes da comparação com a carga atual.
 
 Carga atual, premissa assumida (o IF.data só publica "Despesas Tributárias" sem abertura):
 PIS/Cofins 4,65% × (receitas − despesas de intermediação, as mesmas linhas da base nova) e
@@ -21,7 +24,7 @@ import pandas as pd
 import yaml
 
 from rtclab.fin import dere, ifdata
-from rtclab.fin.regime_especifico import PARAM, TRATAMENTOS_PERDAS, apurar
+from rtclab.fin.regime_especifico import PARAM, TRATAMENTOS_PERDAS, aliquota_legal, apurar, fracao_iss
 
 DEPARA = yaml.safe_load(Path(__file__).with_name("depara_ifdata.yaml").read_text(encoding="utf-8"))
 ESPECIAIS = {"vedada", "a_classificar", "fora_base", "regime_regular", "subtotal"}
@@ -29,6 +32,7 @@ PIS_COFINS = 0.0465
 ISS = 0.05
 FONTE_CARGA = "premissa assumida"
 CENARIOS = {"neutralidade": 1.0, "neutralidade_mais_10": 1.10, "neutralidade_menos_10": 0.90}
+CENARIOS_LEGAIS = {"legal_2027": 2027, "legal_2033": 2033}   # art. 233, I e VI, e § 10
 ANO_MOTOR = 2027
 
 
@@ -82,6 +86,7 @@ def bases(dre: pd.DataFrame, tratamento_perdas: str = "proxy_pdd") -> pd.DataFra
             "instituicao": g.instituicao.iat[0],
             "cod_conglomerado": g.cod_conglomerado.iat[0], "is_safra": chave == "safra",
             "receitas": ap.receitas, "deducoes": ap.deducoes, "base_nova": ap.base, "tarifas_comissoes": tarifas,
+            "base_iss": ap.base_iss,
             "perdas_credito": float(-g.loc[g.linha == "perdas_credito", "v"].sum()),
             "perda_esperada_tvm": float(-g.loc[g.linha == "perda_esperada_tvm", "v"].sum()),
             "vedadas": float(-g.loc[g.tipo == "vedada", "v"].sum()),
@@ -97,20 +102,33 @@ def bases(dre: pd.DataFrame, tratamento_perdas: str = "proxy_pdd") -> pd.DataFra
 
 
 def simular(base: pd.DataFrame) -> pd.DataFrame:
-    """Três cenários por instituição e trimestre. Neutralidade calculada trimestre a trimestre e separadamente em
-    cada tratamento de perdas."""
+    """Cinco cenários por instituição e trimestre: três de neutralidade (calculada trimestre a trimestre e
+    separadamente em cada tratamento de perdas) e dois com a alíquota legal (art. 233). Colunas dos legais:
+    `reducao_iss_pp` (§ 10) e `iss_remanescente` (ISS ainda devido no ano, somado ao débito na variação)."""
     if "tratamento_perdas" not in base:
         base = base.assign(tratamento_perdas="proxy_pdd")
+    if "base_iss" not in base:
+        base = base.assign(base_iss=base.tarifas_comissoes.clip(lower=0).clip(upper=base.base_nova))
     soma = base.groupby(["tratamento_perdas", "anomes"])[["carga_atual", "base_nova"]].transform("sum")
     neutra = soma.carga_atual / soma.base_nova
     saidas = []
-    for cen, fator in CENARIOS.items():
+    cenarios = [(c, f, None) for c, f in CENARIOS.items()] + [(c, None, a) for c, a in CENARIOS_LEGAIS.items()]
+    for cen, fator, ano in cenarios:
         s = base.copy()
         s.insert(0, "cenario", cen)
         s["aliquota_neutra_pct"] = 100 * neutra
-        s["aliquota_pct"] = 100 * neutra * fator
-        s["debito"] = s.base_nova * neutra * fator
-        s["variacao_rs"] = s.debito - s.carga_atual
+        if ano is None:
+            s["aliquota_pct"] = 100 * neutra * fator
+            s["reducao_iss_pp"] = 0.0
+            s["debito"] = s.base_nova * neutra * fator
+            s["iss_remanescente"] = 0.0
+        else:
+            aliq, red = aliquota_legal(ano)
+            s["aliquota_pct"] = 100 * aliq
+            s["reducao_iss_pp"] = 100 * red
+            s["debito"] = s.base_nova * aliq - s.base_iss * red
+            s["iss_remanescente"] = ISS * fracao_iss(ano) * s.tarifas_comissoes.clip(lower=0)
+        s["variacao_rs"] = s.debito + s.iss_remanescente - s.carga_atual
         s["variacao_pct_resultado_intermediacao"] = 100 * s.variacao_rs / s.resultado_intermediacao.where(
             s.resultado_intermediacao != 0)
         s["efeito_custo_credito_bps"] = 1e4 * s.variacao_rs / s.carteira_credito.where(s.carteira_credito > 0)
@@ -131,7 +149,7 @@ def ranking(sim: pd.DataFrame) -> pd.DataFrame:
     pares = r[~r.is_safra].groupby(["tratamento_perdas", "cenario"])["variacao_carga_pct"].median()
     r = r.merge(pares.rename("_med").reset_index(), on=["tratamento_perdas", "cenario"], how="left")
     r["dif_vs_mediana_pares_pp"] = r.variacao_carga_pct - r.pop("_med")
-    ordem = {c: i for i, c in enumerate([*TRATAMENTOS_PERDAS, *CENARIOS])}
+    ordem = {c: i for i, c in enumerate([*TRATAMENTOS_PERDAS, *CENARIOS, *CENARIOS_LEGAIS])}
     r = r.sort_values(["tratamento_perdas", "cenario", "variacao_carga_pct"], ascending=[True, True, False],
                       key=lambda s: s.map(ordem) if s.name in ("cenario", "tratamento_perdas") else s)
     r.insert(2, "posicao", r.groupby(["tratamento_perdas", "cenario"]).cumcount() + 1)
@@ -172,8 +190,11 @@ def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.Da
     rk = ranking(sim)
     estoque = ifdata.saldos(trimestres, "rel2", set(DEPARA["auxiliares"]["estoque_provisao"]), **kw)
     prazo = efeito_prazo(sim, estoque)
+    from rtclab.fin import reconciliacao
+    rec = reconciliacao.reconciliar(sim, reconciliacao.componentes(dre))
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
+        rec.round(3).to_csv(saida / "fin_reconciliacao.csv", index=False, float_format="%.3f")
         prazo.round(3).to_csv(saida / "fin_efeito_prazo.csv", index=False, float_format="%.3f")
         diag_a_classificar(dre).round(3).to_csv(saida / "diag_a_classificar.csv", index=False, float_format="%.3f")
         dere.divergencias(DEPARA, dre).round(3).to_csv(saida / "divergencias_dere.csv", index=False,
@@ -205,7 +226,7 @@ def main() -> None:
         sel = rk[(rk.cenario == "neutralidade") & (rk.tratamento_perdas == t)]
         print(sel[cols].round(3).to_string(index=False))
     print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv, divergencias_dere.csv, "
-          "depara_baixa_confianca.csv, fin_efeito_prazo.csv")
+          "depara_baixa_confianca.csv, fin_efeito_prazo.csv, fin_reconciliacao.csv")
 
 
 if __name__ == "__main__":
