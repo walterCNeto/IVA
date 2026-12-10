@@ -117,3 +117,11 @@ def test_lacunas_dos_fixtures_sem_inconsistencias(tmp_path):
     assert g["itens"].sum() == sum(len(_op(s)["itens"]) for s in SETORES)
     assert set(g["estadoItem"]) == {"CALCULO_SIMULADO"}
     assert set(g["erro"]) == {""}
+
+
+def test_lacunas_roadmap_tem_estado_diferente_de_calculo_simulado(tmp_path):
+    linhas = consolidar("lacunas_roadmap", _op("lacunas_roadmap"), _resp("lacunas_roadmap"))
+    assert len(linhas) == len(_op("lacunas_roadmap")["itens"]) >= 8
+    arq = gravar_lacunas(pd.DataFrame(linhas), tmp_path / "saidas")
+    estados = set(pd.read_csv(arq, keep_default_na=False)["estadoItem"])
+    assert estados - {"CALCULO_SIMULADO"}
