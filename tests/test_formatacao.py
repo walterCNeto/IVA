@@ -66,8 +66,11 @@ def test_escalar_reais():
 
 
 @pytest.mark.parametrize("x, sinal, esperado", [
-    (18.7, False, "19%"), (18.7, True, "+19%"), (-5.5, True, "−6%"), (-5.5, False, "−6%"),
-    (0, True, "0%"), (0.0, False, "0%"), (0.4, True, "0%"), (-0.4, True, "0%"),   # sem "+0%" nem "−0%"
+    (18.7, False, "19%"), (18.7, True, "+19%"), (-15.5, True, "−16%"), (-15.5, False, "−16%"),   # >= 10: sem casas
+    (10, True, "+10%"), (-10, True, "−10%"), (9.96, True, "+10%"), (-9.96, False, "−10%"),     # fronteira, já arredondado
+    (9.94, False, "9,9%"), (3.25, True, "+3,3%"), (-5.55, True, "−5,6%"), (-5.5, False, "−5,5%"),   # < 10: 1 casa
+    (0.4, True, "+0,4%"), (-0.4, True, "−0,4%"), (0.04, True, "0,0%"), (-0.04, True, "0,0%"),   # zero sem sinal
+    (0, True, "0,0%"), (0.0, False, "0,0%"),
     (100, False, "100%"), (1234.5, False, "1.235%"), (NAN, True, "-"),
 ])
 def test_fmt_pct(x, sinal, esperado):
@@ -75,7 +78,7 @@ def test_fmt_pct(x, sinal, esperado):
 
 
 def test_fmt_pct_sem_sufixo():
-    assert fmt_pct(-5.5, sinal=True, sufixo=False) == "−6"
+    assert fmt_pct(-15.5, sinal=True, sufixo=False) == "−16" and fmt_pct(-5.5, sinal=True, sufixo=False) == "−5,5"
 
 
 @pytest.mark.parametrize("x, esperado", [

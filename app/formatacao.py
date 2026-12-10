@@ -1,7 +1,7 @@
 """Formatação de números no padrão brasileiro (vírgula decimal, ponto de milhar) para o app.
 
 Valores monetários entram em R$ mil (unidade dos dados). Percentuais entram em pontos percentuais
-(18,7 = 18,7%); pontos-base entram em pb (4,0 = 0,04 p.p.). Valor ausente (NaN/None) vira "-".
+(18,7 = 18,7%; a exibição é adaptativa); pontos-base entram em pb (4,0 = 0,04 p.p.). Valor ausente (NaN/None) vira "-".
 """
 from __future__ import annotations
 
@@ -91,10 +91,14 @@ def escalar_reais(valores: Sequence[float]) -> tuple[list[float | None], str]:
 
 
 def fmt_pct(x, sinal: bool = False, sufixo: bool = True) -> str:
-    """Percentual sem casas decimais: "−6%", "+19%" (com sinal = variação)."""
+    """Percentual adaptativo: |x| >= 10 sem casas ("−16%", "+19%"); |x| < 10 com 1 casa ("+3,2%", "0,4%").
+
+    A regra vale para o valor já arredondado a 1 casa: 9,96 vira "10%", não "10,0%".
+    """
     if _ausente(x):
         return "-"
-    sg, num = _com_sinal(x, 0, sinal)
+    casas = 0 if _arredondar(abs(x), 1) >= 10 else 1
+    sg, num = _com_sinal(x, casas, sinal)
     return f"{sg}{num}" + ("%" if sufixo else "")
 
 

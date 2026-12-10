@@ -125,6 +125,7 @@ def test_aba_simulador(monkeypatch):
     assert sl["sim_parcela"].min == 0 and sl["sim_parcela"].max == 100
     assert {s.key for s in at.selectbox} >= {"sim_tratamento"}
     antes = at.tabs[1].metric[0].value
+    assert at.tabs[1].metric[1].value == "+0,1%"
     at.slider(key="sim_aliquota").set_value(9.0).run()
     assert not at.exception and at.tabs[1].metric[0].value != antes
     # a alíquota neutra separa a queda do aumento de carga
@@ -153,6 +154,7 @@ def test_aba_efeito_prazo(monkeypatch):
     texto = " ".join(m.value for m in at.tabs[3].markdown)
     assert "411210002" in texto and "4.966" in texto and "art. 192, V" in texto
     assert at.tabs[3].metric[0].value == "R$ 3,2 bi"
+    assert at.tabs[3].metric[1].value == "5,9%"   # < 10%: uma casa decimal
 
 
 def test_aba_nao_financeiras(monkeypatch):
