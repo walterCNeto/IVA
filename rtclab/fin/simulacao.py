@@ -21,7 +21,7 @@ import pandas as pd
 import yaml
 
 from rtclab.fin import dere, ifdata
-from rtclab.fin.regime_especifico import PARAM, apurar
+from rtclab.fin.regime_especifico import PARAM, TRATAMENTOS_PERDAS, apurar
 
 DEPARA = yaml.safe_load(Path(__file__).with_name("depara_ifdata.yaml").read_text(encoding="utf-8"))
 ESPECIAIS = {"vedada", "a_classificar", "fora_base", "subtotal"}
@@ -51,8 +51,11 @@ def _aux(dre: pd.DataFrame, grupo: str, rel: str) -> pd.Series:
     return sel.groupby(["anomes", "chave"])["valor_trim"].sum()
 
 
-def bases(dre: pd.DataFrame) -> pd.DataFrame:
-    """Uma linha por (anomes, chave): base nova, carga atual (premissa) e contas auxiliares, em R$ mil."""
+def bases(dre: pd.DataFrame, tratamento_perdas: str = "proxy_pdd") -> pd.DataFrame:
+    """Uma linha por (anomes, chave): base nova, carga atual (premissa) e contas auxiliares, em R$ mil.
+
+    `tratamento_perdas` muda só a base nova. A carga atual (PIS/Cofins + ISS de hoje) usa sempre a dedução da
+    PDD (proxy_pdd), porque descreve o regime atual e não depende da regra nova."""
     d = dre[dre.relatorio == "rel4"].copy()
     cls = d.conta.map(classificar)
     d["tipo"], d["linha"] = cls.str[0], cls.str[1]
@@ -69,20 +72,23 @@ def bases(dre: pd.DataFrame) -> pd.DataFrame:
             g[g.tipo == "deducao"].assign(tipo="deducao", valor=lambda x: -x.v),
             g[g.tipo == "vedada"].assign(tipo="deducao", linha="despesas_administrativas", valor=lambda x: -x.v),
         ])[["tipo", "linha", "valor"]].assign(flag="")
-        ap = apurar(motor, ANO_MOTOR, aliquota=0.0)
+        ap = apurar(motor, ANO_MOTOR, aliquota=0.0, tratamento_perdas=tratamento_perdas)
+        atual = ap if tratamento_perdas == "proxy_pdd" else apurar(motor, ANO_MOTOR, 0.0, "proxy_pdd")
         tarifas = float(g.loc[g.linha == "tarifas_comissoes", "v"].sum())
-        base_pc = ap.receitas - ap.deducoes
+        base_pc = atual.receitas - atual.deducoes
         pc, iss = PIS_COFINS * max(base_pc, 0.0), ISS * max(tarifas, 0.0)
         linhas.append({
-            "anomes": anomes, "chave": chave, "instituicao": g.instituicao.iat[0],
+            "tratamento_perdas": tratamento_perdas, "anomes": anomes, "chave": chave,
+            "instituicao": g.instituicao.iat[0],
             "cod_conglomerado": g.cod_conglomerado.iat[0], "is_safra": chave == "safra",
             "receitas": ap.receitas, "deducoes": ap.deducoes, "base_nova": ap.base, "tarifas_comissoes": tarifas,
+            "perdas_credito": float(-g.loc[g.linha == "perdas_credito", "v"].sum()),
             "vedadas": float(-g.loc[g.tipo == "vedada", "v"].sum()),
             "a_classificar": float(g.loc[g.tipo == "a_classificar", "v"].sum()),
             "pis_cofins_atual": pc, "iss_atual": iss, "carga_atual": pc + iss, "fonte_carga": FONTE_CARGA,
             "avisos_motor": " | ".join(a for a in ap.avisos if "alíquota" not in a),
         })
-    out = pd.DataFrame(linhas).set_index(["anomes", "chave"])
+    out = pd.DataFrame(linhas).set_index(["anomes", "chave"])  # tratamento_perdas é constante aqui
     out["despesas_tributarias_ifdata"] = -_aux(dre, "despesas_tributarias", "rel4") / 1000.0
     out["resultado_intermediacao"] = _aux(dre, "resultado_intermediacao", "rel4") / 1000.0
     out["carteira_credito"] = _aux(dre, "carteira_credito", "rel1") / 1000.0
@@ -90,8 +96,11 @@ def bases(dre: pd.DataFrame) -> pd.DataFrame:
 
 
 def simular(base: pd.DataFrame) -> pd.DataFrame:
-    """Três cenários por instituição e trimestre. Neutralidade calculada trimestre a trimestre."""
-    soma = base.groupby("anomes")[["carga_atual", "base_nova"]].transform("sum")
+    """Três cenários por instituição e trimestre. Neutralidade calculada trimestre a trimestre e separadamente em
+    cada tratamento de perdas."""
+    if "tratamento_perdas" not in base:
+        base = base.assign(tratamento_perdas="proxy_pdd")
+    soma = base.groupby(["tratamento_perdas", "anomes"])[["carga_atual", "base_nova"]].transform("sum")
     neutra = soma.carga_atual / soma.base_nova
     saidas = []
     for cen, fator in CENARIOS.items():
@@ -110,7 +119,7 @@ def simular(base: pd.DataFrame) -> pd.DataFrame:
 
 def ranking(sim: pd.DataFrame) -> pd.DataFrame:
     """Acumulado dos trimestres por cenário e instituição, ordenado pela variação de carga (% da carga atual)."""
-    g = sim.groupby(["cenario", "chave", "instituicao", "is_safra"])
+    g = sim.groupby(["tratamento_perdas", "cenario", "chave", "instituicao", "is_safra"])
     r = g[["base_nova", "debito", "carga_atual", "variacao_rs", "resultado_intermediacao"]].sum()
     r["carteira_media"] = g["carteira_credito"].mean()
     r["trimestres"] = g.size()
@@ -118,12 +127,13 @@ def ranking(sim: pd.DataFrame) -> pd.DataFrame:
     r["variacao_carga_pct"] = 100 * r.variacao_rs / r.carga_atual
     r["variacao_pct_resultado_intermediacao"] = 100 * r.variacao_rs / r.resultado_intermediacao
     r["efeito_custo_credito_bps_aa"] = 1e4 * r.variacao_rs / r.carteira_media * 4 / r.trimestres
-    pares = r[~r.is_safra].groupby("cenario")["variacao_carga_pct"].median()
-    r["dif_vs_mediana_pares_pp"] = r.variacao_carga_pct - r.cenario.map(pares)
-    ordem = {c: i for i, c in enumerate(CENARIOS)}
-    r = r.sort_values(["cenario", "variacao_carga_pct"], ascending=[True, False],
-                      key=lambda s: s.map(ordem) if s.name == "cenario" else s)
-    r.insert(1, "posicao", r.groupby("cenario").cumcount() + 1)
+    pares = r[~r.is_safra].groupby(["tratamento_perdas", "cenario"])["variacao_carga_pct"].median()
+    r = r.merge(pares.rename("_med").reset_index(), on=["tratamento_perdas", "cenario"], how="left")
+    r["dif_vs_mediana_pares_pp"] = r.variacao_carga_pct - r.pop("_med")
+    ordem = {c: i for i, c in enumerate([*TRATAMENTOS_PERDAS, *CENARIOS])}
+    r = r.sort_values(["tratamento_perdas", "cenario", "variacao_carga_pct"], ascending=[True, True, False],
+                      key=lambda s: s.map(ordem) if s.name in ("cenario", "tratamento_perdas") else s)
+    r.insert(2, "posicao", r.groupby(["tratamento_perdas", "cenario"]).cumcount() + 1)
     return r.reset_index(drop=True)
 
 
@@ -138,13 +148,15 @@ def diag_a_classificar(dre: pd.DataFrame) -> pd.DataFrame:
 
 def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.DataFrame, pd.DataFrame]:
     dre = ifdata.dre_trimestral(trimestres, **kw)
-    sim = simular(bases(dre))
+    sim = simular(pd.concat([bases(dre, t) for t in TRATAMENTOS_PERDAS], ignore_index=True))
     rk = ranking(sim)
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
         diag_a_classificar(dre).round(3).to_csv(saida / "diag_a_classificar.csv", index=False, float_format="%.3f")
         dere.divergencias(DEPARA, dre).round(3).to_csv(saida / "divergencias_dere.csv", index=False,
                                                        float_format="%.3f")
+        dere.baixa_confianca(DEPARA, dre).round(3).to_csv(saida / "depara_baixa_confianca.csv", index=False,
+                                                          float_format="%.3f")
         sim.round(3).to_csv(saida / "fin_simulacao.csv", index=False, float_format="%.3f")
         rk.round(3).to_csv(saida / "fin_ranking.csv", index=False, float_format="%.3f")
     return sim, rk
@@ -159,14 +171,18 @@ def main() -> None:
     a = ap.parse_args()
     tri = ifdata.ultimos_trimestres(a.n)
     sim, rk = rodar(tri, a.saida, bronze=a.bronze, rede=not a.sem_rede)
-    neutra = sim[sim.cenario == "neutralidade"].groupby("anomes")["aliquota_pct"].first()
-    print("alíquota neutra por trimestre (%):")
-    print(neutra.round(3).to_string())
+    n = sim[sim.cenario == "neutralidade"]
+    neutra = n.pivot_table(index="anomes", columns="tratamento_perdas", values="aliquota_pct", aggfunc="first")
+    print("alíquota neutra por trimestre (%), por tratamento de perdas:")
+    print(neutra[list(TRATAMENTOS_PERDAS)].round(3).to_string())
     cols = ["posicao", "instituicao", "variacao_rs", "variacao_carga_pct", "variacao_pct_resultado_intermediacao",
             "efeito_custo_credito_bps_aa"]
-    print("\nranking, cenário neutralidade (R$ mil, acumulado de", len(tri), "trimestres):")
-    print(rk[rk.cenario == "neutralidade"][cols].round(3).to_string(index=False))
-    print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv, divergencias_dere.csv")
+    for t in TRATAMENTOS_PERDAS:
+        print(f"\nranking, cenário neutralidade, {t} (R$ mil, acumulado de {len(tri)} trimestres):")
+        sel = rk[(rk.cenario == "neutralidade") & (rk.tratamento_perdas == t)]
+        print(sel[cols].round(3).to_string(index=False))
+    print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv, divergencias_dere.csv, "
+          "depara_baixa_confianca.csv")
 
 
 if __name__ == "__main__":

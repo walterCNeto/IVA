@@ -19,6 +19,7 @@ leiautes:
 #   null = sem rubrica de resultado correspondente (subtotais, IR/CS, informativos). dere_confianca: alta | media
 #   | baixa, conforme a conta do IF.data corresponda a um código ou agregue rubricas de códigos diferentes.
 #   Divergências entre `destino` e o tratamento do código: saidas/divergencias_dere.csv (o destino não muda por elas).
+#   divergencia_dere: justificada = divergência conhecida e mantida, com a razão em `justificativa`.
 
 # Contas auxiliares usadas pela simulação (não entram na base).
 auxiliares:
@@ -50,7 +51,8 @@ contas:
   "78217": {leiaute: cosif_ate_2024, nome: "Rendas de Tarifas Bancárias (d2)", dere: "313100001", dere_confianca: alta, destino: tarifas_comissoes, artigo: a_confirmar}
   "78218": {leiaute: cosif_ate_2024, nome: "Despesas de Pessoal (d3)", dere: "411210004", dere_confianca: media, destino: vedada}
   "78219": {leiaute: cosif_ate_2024, nome: "Despesas Administrativas (d4)", dere: "411210004", dere_confianca: alta, destino: vedada}
-  "78220": {leiaute: cosif_ate_2024, nome: "Despesas Tributárias (d5)", dere: "411101302", dere_confianca: media, destino: fora_base}
+  "78220": {leiaute: cosif_ate_2024, nome: "Despesas Tributárias (d5)", dere: "411101302", dere_confianca: media, destino: fora_base, divergencia_dere: justificada,
+            justificativa: "a dedução de ISS e PIS/Cofins do art. 12, §2º, só vale na transição (2027-2032, coexistência com ISS); a simulação compara o regime pleno com o atual"}
   "78221": {leiaute: cosif_ate_2024, nome: "Resultado de Participações (d6)", dere: "311211001", dere_confianca: media, destino: fora_base}
   "78222": {leiaute: cosif_ate_2024, nome: "Outras Receitas Operacionais (d7)", dere: "313200001", dere_confianca: media, destino: fora_base, premissa: assumida,
             justificativa: "premissa assumida: receita operacional que não é serviço financeiro (fora do regime específico)"}
@@ -114,7 +116,8 @@ contas:
   "141860": {leiaute: res4966_desde_2025, nome: "Resultado com Perdas Esperadas de Outras Operações (q)", dere: "411210002", dere_confianca: alta, destino: a_classificar, artigo: a_confirmar,
              justificativa: "perda esperada de outros créditos (devedores diversos); não se sabe se a receita subjacente está na base"}
   "141861": {leiaute: res4966_desde_2025, nome: "Juros Sobre Capital Próprio de Cooperativas (aa)", dere: null, destino: fora_base}
-  "141862": {leiaute: res4966_desde_2025, nome: "Despesas Tributárias (r)", dere: "411101302", dere_confianca: media, destino: fora_base}
+  "141862": {leiaute: res4966_desde_2025, nome: "Despesas Tributárias (r)", dere: "411101302", dere_confianca: media, destino: fora_base, divergencia_dere: justificada,
+            justificativa: "a dedução de ISS e PIS/Cofins do art. 12, §2º, só vale na transição (2027-2032, coexistência com ISS); a simulação compara o regime pleno com o atual"}
   "141863": {leiaute: res4966_desde_2025, nome: "Resultado de Participações (s)", dere: "311211001", dere_confianca: media, destino: fora_base}
   "141864": {leiaute: res4966_desde_2025, nome: "Outras Receitas (t)", dere: "313200001", dere_confianca: media, destino: fora_base, premissa: assumida,
             justificativa: "premissa assumida: receita operacional que não é serviço financeiro (fora do regime específico)"}

@@ -19,6 +19,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidade +10%",
             "neutralidade_menos_10": "Neutralidade −10%"}
 F = "{:.3f}"
+PADRAO = "proxy_pdd"
+TRATAMENTOS = {"proxy_pdd": "PDD como proxy (padrão)", "sem_deducao": "sem dedução de perdas"}
 
 
 def _fmt(x) -> str:
@@ -54,7 +56,8 @@ def premissas() -> list[str]:
         "",
         "- Base de cálculo: LC 214/2025, art. 185; reversões e recuperações: art. 186; vedação de outras despesas: "
         "art. 187; câmbio e demais resultados de intermediação pelo valor líquido: arts. 182 e 192; derivativos e "
-        "variação cambial na base: Decreto 12.955/2026, art. 286, §§ 5º e 7º.",
+        "variação cambial na base: Decreto 12.955/2026, art. 286, §§ 5º e 7º; perdas no recebimento de créditos: "
+        "art. 192, V, e Decreto 12.955/2026, art. 286, V.",
         f"- Deduções: {'; '.join(base)}.",
         "- Rateio da despesa de captação (art. 202): deduz-se a parcela proporcional às receitas das atividades com "
         "dedução de captação prevista (crédito, câmbio, TVM e derivativos, arrendamento, demais resultados de "
@@ -71,6 +74,12 @@ def premissas() -> list[str]:
         "- \"Outras Receitas\" operacionais ficam fora da base: não são serviço financeiro.",
         "- O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido "
         "negativas não entram na proporção).",
+        "- Perdas de crédito (tratamento padrão `proxy_pdd`): a despesa líquida de PDD do IF.data substitui as "
+        "baixas menos recuperações, que não são publicadas; arts. 186 e 192, V. O tratamento `sem_deducao` "
+        "(teto da base) vai na seção de sensibilidade.",
+        "- Despesas Tributárias ficam fora da base: a dedução do art. 12, §2º, só vale na transição (2027-2032, "
+        "coexistência com ISS), e a simulação compara o regime pleno com o atual (divergência com a DeRE "
+        "marcada como justificada).",
         "- Efeito no custo do crédito: variação de carga dividida pela carteira de crédito, em pontos-base "
         "anualizados; supõe repasse integral ao tomador.",
         "- DRE do IF.data acumulada no semestre; os trimestres de junho e dezembro saem por diferença.",
@@ -80,10 +89,59 @@ def premissas() -> list[str]:
         f"- Alíquota de IBS+CBS do regime específico, anos {', '.join(anos)} (art. 233).",
         *([f"- Deduções sem base legal conferida, não usadas nesta simulação: {', '.join(ded)}."] if ded else []),
         f"- Contas `a_classificar`, fora da base até revisão: {'; '.join(acls)}.",
-        f"- {len(div)} contas do IF.data cujo tratamento diverge do código da DeRE (Anexo I, Tabela 11): a "
-        "principal é a perda esperada/provisão, deduzida aqui e não dedutível na DeRE (código 411210002, art. 186), "
-        "que só admite a perda efetiva (art. 192, V). Lista em `saidas/divergencias_dere.csv`.",
+        f"- {(div.situacao == 'aberta').sum()} contas do IF.data com tratamento divergente do código da DeRE "
+        f"(Anexo I, Tabela 11) ainda em aberto, e {(div.situacao == 'justificada').sum()} justificadas; a principal "
+        "em aberto é a perda esperada/provisão, tratada pela premissa `proxy_pdd` e pela sensibilidade "
+        "`sem_deducao`. Lista em `saidas/divergencias_dere.csv`; mapeamentos de baixa confiança em "
+        "`saidas/depara_baixa_confianca.csv`.",
     ]
+
+
+def _com_tratamento(df: pd.DataFrame) -> pd.DataFrame:
+    return df if "tratamento_perdas" in df else df.assign(tratamento_perdas=PADRAO)
+
+
+def sensibilidade(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None) -> list[str]:
+    """Compara os tratamentos de perdas: alíquota neutra, distribuição da variação e, com nomes, posição por banco."""
+    trats = [t for t in TRATAMENTOS if t in set(sim.tratamento_perdas)]
+    if len(trats) < 2:
+        return []
+    out = ["## Sensibilidade: tratamento das perdas de crédito", "",
+           "A DeRE não admite a dedução de provisão (código 411210002, art. 186), só da perda efetiva (art. 192, V), "
+           "que o IF.data não publica. `PDD como proxy` deduz a despesa líquida de PDD no lugar de baixas menos "
+           "recuperações (premissa assumida); `sem dedução de perdas` não deduz perda de crédito e dá o teto da base. "
+           "A alíquota neutra é recalculada em cada tratamento; a carga atual é a mesma nos dois.", ""]
+    n = sim[sim.cenario == "neutralidade"]
+    al = n.pivot_table(index="anomes", columns="tratamento_perdas", values="aliquota_pct", aggfunc="first")[trats]
+    al.columns = [f"{TRATAMENTOS[t]} (%)" for t in trats]
+    al["diferença (p.p.)"] = al.iloc[:, 1] - al.iloc[:, 0]
+    al.index = al.index.astype(str)
+    out += ["### Alíquota neutra por trimestre", "", *_tabela(al.rename_axis("trimestre").reset_index()), ""]
+
+    d = rk.groupby(["tratamento_perdas", "cenario"])["variacao_carga_pct"].describe()[["min", "25%", "50%", "75%", "max"]]
+    d = d.reset_index()
+    d = d.assign(_t=d.tratamento_perdas.map({t: i for i, t in enumerate(trats)}),
+                 _c=d.cenario.map({c: i for i, c in enumerate(CENARIOS)})).sort_values(["_t", "_c"])
+    d = d.drop(columns=["_t", "_c"])
+    d["tratamento_perdas"] = d.tratamento_perdas.map(TRATAMENTOS)
+    d["cenario"] = d.cenario.map(CENARIOS)
+    d.columns = ["tratamento", "cenário", "mínimo", "p25", "mediana", "p75", "máximo"]
+    out += ["### Distribuição da variação de carga (% da carga atual, acumulado)", "", *_tabela(d), ""]
+
+    if nomes:
+        rn = rk[rk.cenario == "neutralidade"].assign(banco=lambda x: x.chave.map(nomes))
+        pos = rn.pivot_table(index="banco", columns="tratamento_perdas", values="posicao")[trats].astype(int)
+        var = rn.pivot_table(index="banco", columns="tratamento_perdas", values="variacao_carga_pct")[trats]
+        t = pd.DataFrame({f"posição, {TRATAMENTOS[trats[0]]}": pos[trats[0]].astype(str),
+                          f"posição, {TRATAMENTOS[trats[1]]}": pos[trats[1]].astype(str),
+                          "mudança de posição": (pos[trats[0]] - pos[trats[1]]).map(lambda x: f"{x:+d}"),
+                          f"variação, {TRATAMENTOS[trats[0]]} (%)": var[trats[0]],
+                          f"variação, {TRATAMENTOS[trats[1]]} (%)": var[trats[1]]})
+        t = t.sort_values(f"posição, {TRATAMENTOS[trats[0]]}", key=lambda x: x.astype(int))
+        out += ["### Posição de cada banco por tratamento (cenário neutralidade)", "",
+                "Posição 1 = maior aumento de carga. Mudança positiva = o banco sobe no ranking de aumento de carga "
+                "ao passar para o tratamento sem dedução.", "", *_tabela(t.rename_axis("banco").reset_index()), ""]
+    return out
 
 
 def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, titulo: str,
@@ -91,12 +149,16 @@ def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, tit
     """Com `nomes` (chave -> nome), inclui a tabela por instituição; sem, só agregados e distribuição."""
     n_inst = rk.chave.nunique()
     tri = sorted(sim.anomes.astype(str).unique())
+    sim_all, rk_all = _com_tratamento(sim), _com_tratamento(rk)
+    sim, rk = sim_all[sim_all.tratamento_perdas == PADRAO], rk_all[rk_all.tratamento_perdas == PADRAO]
     n = sim[sim.cenario == "neutralidade"]
     out = [f"# {titulo}", "",
            f"Simulação do regime específico de serviços financeiros (LC 214/2025, arts. 181 e seguintes; transição "
            f"no art. 233) com a DRE pública do IF.data (BCB) de {n_inst} conglomerados bancários, "
-           f"trimestres {tri[0]} a {tri[-1]}. Valores em R$ mil, três casas decimais. Gerado por "
-           "`scripts/relatorio_fin.py` a partir de `saidas/fin_simulacao.csv` e `saidas/fin_ranking.csv`.", ""]
+           f"trimestres {tri[0]} a {tri[-1]}. Valores em R$ mil, três casas decimais. As seções principais usam o "
+           "tratamento padrão das perdas de crédito (PDD como proxy); a última seção de resultados compara com o "
+           "tratamento sem dedução. Gerado por `scripts/relatorio_fin.py` a partir de `saidas/fin_simulacao.csv` e "
+           "`saidas/fin_ranking.csv`.", ""]
 
     aliq = n.groupby(n.anomes.astype(str))["aliquota_pct"].first().rename("alíquota neutra (%)").reset_index()
     out += ["## Alíquota neutra por trimestre", "", *_tabela(aliq.rename(columns={"anomes": "trimestre"})), ""]
@@ -131,6 +193,7 @@ def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, tit
         out += ["## Variação de carga por banco", "", *_tabela(pv.sort_index().reset_index()), ""]
     if img:
         out += [f"![Distribuição da variação de carga nos três cenários]({img})", ""]
+    out += sensibilidade(sim_all, rk_all, nomes)
     out += premissas()
     return "\n".join(out) + "\n"
 
@@ -141,6 +204,8 @@ def figura(rk: pd.DataFrame, destino: Path) -> Path:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    rk = _com_tratamento(rk)
+    rk = rk[rk.tratamento_perdas == PADRAO]
     dados = [rk.loc[rk.cenario == c, "variacao_carga_pct"].to_numpy() for c in CENARIOS]
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.boxplot(dados, labels=list(CENARIOS.values()), whis=(0, 100), widths=0.5, patch_artist=True,

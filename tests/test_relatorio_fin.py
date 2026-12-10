@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from rtclab.fin import ifdata, simulacao
@@ -66,9 +67,32 @@ def test_relatorio_agregado_sem_valores_por_banco(tmp_path):
 def test_premissas_listam_pendencias():
     texto = "\n".join(relatorio_fin.premissas())
     for termo in ("premissa assumida", "a confirmar", "10 instituições", "não no sistema", "art. 202",
-                  "411210002", "art. 187"):
+                  "proxy_pdd", "sem_deducao", "justificada", "art. 12, §2º", "art. 187"):
         assert termo.lower() in texto.lower(), termo
     assert "redação a conferir" not in texto           # avisos que não se aplicam mais
     a_confirmar = texto[texto.index("**A confirmar**"):]
     assert "custos_tvm_derivativos" not in a_confirmar   # dedução agora confirmada
     assert "custos_tvm_derivativos: art. 192, III" in texto
+
+
+def test_sensibilidade_tratamento_perdas():
+    dre = ifdata.dre_trimestral(["202603", "202606"], cache=FIX, rede=False, chaves=["safra", "daycoval"])
+    sim = simulacao.simular(pd.concat([simulacao.bases(dre, t) for t in ("proxy_pdd", "sem_deducao")],
+                                      ignore_index=True))
+    rk = simulacao.ranking(sim)
+    agregado = relatorio_fin.gerar(sim, rk, None, "teste")
+    assert "Sensibilidade: tratamento das perdas de crédito" in agregado
+    assert "sem dedução de perdas" in agregado and "Posição de cada banco" not in agregado
+    assert _identificadores(agregado) == []
+    # seções principais usam só o tratamento padrão: a variação agregada neutra continua zero
+    linha = next(l for l in agregado.splitlines() if l.startswith("| Neutralidade |"))
+    assert linha.split("|")[5].strip() in ("0.000", "-0.000")
+    nominal = dict(rk[["chave", "instituicao"]].drop_duplicates().itertuples(index=False))
+    tn = relatorio_fin.gerar(sim, rk, nominal, "teste")
+    assert "Posição de cada banco por tratamento" in tn and "mudança de posição" in tn
+
+
+def test_docs_tem_sensibilidade():
+    texto = DOC.read_text(encoding="utf-8")
+    assert "Sensibilidade: tratamento das perdas de crédito" in texto
+    assert "proxy_pdd" in texto and "sem_deducao" in texto

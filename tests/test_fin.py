@@ -67,3 +67,25 @@ def test_sem_aliquota_publicada_avisa():
     r = apurar(pd.read_csv(CSV), 2027)
     assert r.debito is None
     assert any("não publicada" in a for a in r.avisos)
+
+
+def test_tratamento_perdas():
+    df = _df([("receita", "intermediacao_credito", 1000.0), ("deducao", "despesas_captacao", 300.0),
+              ("deducao", "perdas_credito", 200.0)])
+    proxy = apurar(df, 2027, 0.1)                                   # padrão
+    assert proxy.tratamento_perdas == "proxy_pdd"
+    assert proxy.base == 500.000
+    assert any("premissa assumida" in a and "192, V" in a and "186" in a for a in proxy.avisos)
+    sem = apurar(df, 2027, 0.1, tratamento_perdas="sem_deducao")
+    assert sem.base == 700.000 and sem.deducoes == 300.000      # teto: perdas não deduzem
+    assert any("sem_deducao" in a for a in sem.avisos)
+    with pytest.raises(ValueError):
+        apurar(df, 2027, 0.1, tratamento_perdas="outro")
+
+
+def test_parametros_tratamento_perdas_e_decreto():
+    from rtclab.fin.regime_especifico import PARAM
+    tp = PARAM["tratamento_perdas"]
+    assert tp["padrao"] == "proxy_pdd" and set(tp["opcoes"]) == {"proxy_pdd", "sem_deducao"}
+    assert tp["opcoes"]["proxy_pdd"]["status"] == "premissa_assumida"
+    assert PARAM["fonte_legal"]["decreto_12955_art286"]["status"] == "confirmado"

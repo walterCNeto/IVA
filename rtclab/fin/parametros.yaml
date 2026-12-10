@@ -8,6 +8,7 @@ fonte_legal:
   vedacao_despesas: {artigo: "187", status: confirmado}   # despesas fora das deduções do art. 192 não deduzem (pessoal, administrativas etc.)
   rateio_captacao: {artigo: "202", status: confirmado}    # captação rateada pelas receitas por natureza; só deduz a parte das atividades com dedução prevista
   derivativos_variacao_cambial: {artigo: "Decreto 12.955/2026, art. 286, §§ 5º e 7º", status: confirmado}  # resultado de derivativos e variação cambial na base
+  decreto_12955_art286: {artigo: "Decreto 12.955/2026, art. 286", status: confirmado}  # regulamento: perdas (V), derivativos e variação cambial (§§ 5º e 7º)
   transicao: {artigo: "233", status: confirmado}          # alíquota de transição 2027-2033 (redação LC 227/2026)
 
 # Linhas de receita do CSV de entrada -> tratamento.
@@ -31,6 +32,21 @@ deducoes:
   custos_tvm_derivativos:   {artigo: "192, III", status: confirmado}    # perdas em operações com TVM
   perdas_credito:           {artigo: "192 (Decreto 12.955/2026, art. 286, V)", status: confirmado}  # perdas no recebimento de créditos
   sinistros_resseguro:      {artigo: a_confirmar, status: a_confirmar}
+
+# Tratamento das perdas de crédito na base (DeRE: provisão não deduz, código 411210002, art. 186; só a perda
+# efetiva deduz, art. 192, V). O IF.data não separa baixas e recuperações da despesa de PDD.
+tratamento_perdas:
+  padrao: proxy_pdd
+  linhas: [perdas_credito]
+  opcoes:
+    proxy_pdd:
+      deduz: true
+      status: premissa_assumida
+      artigo: "LC 214/2025, arts. 186 e 192, V"
+      descricao: "deduz a despesa líquida de PDD do IF.data como substituto de baixas menos recuperações"
+    sem_deducao:
+      deduz: false
+      descricao: "não deduz perda de crédito (teto da base)"
 
 # Alíquota somada IBS+CBS por ano. Fixada por ato do Comitê Gestor/RFB; preencher quando publicada.
 aliquota_total:

@@ -97,7 +97,9 @@ def test_ranking_e_saidas(dre, tmp_path, monkeypatch):
     assert list(diag.columns) == ["instituicao", "trimestre", "conta", "nome_conta", "valor"]
     assert "141850" not in set(diag.conta)
     assert diag.valor.abs().is_monotonic_decreasing
-    n = rk[rk.cenario == "neutralidade"]
+    for arq in ("fin_simulacao.csv", "fin_ranking.csv"):
+        assert set(pd.read_csv(tmp_path / arq).tratamento_perdas) == {"proxy_pdd", "sem_deducao"}
+    n = rk[(rk.cenario == "neutralidade") & (rk.tratamento_perdas == "proxy_pdd")]
     assert list(n.posicao) == [1, 2]
     assert n.variacao_carga_pct.is_monotonic_decreasing
     assert n.is_safra.sum() == 1
@@ -143,3 +145,51 @@ def test_divergencias_dere(dre, tmp_path):
     assert not (div.destino == "a_classificar").any()
     assert div.valor_acumulado.dropna().abs().is_monotonic_decreasing  # contas sem valor (outro leiaute) no fim
     assert div.valor_acumulado.isna().cummax().eq(div.valor_acumulado.isna()).all()
+
+
+# ---------------------------------------------------------------- tratamento das perdas de crédito
+@pytest.fixture(scope="module")
+def sim2(dre):
+    return simulacao.simular(pd.concat([simulacao.bases(dre, t) for t in ("proxy_pdd", "sem_deducao")],
+                                       ignore_index=True))
+
+
+@pytest.mark.parametrize("trat", ["proxy_pdd", "sem_deducao"])
+def test_neutralidade_por_tratamento(sim2, trat):
+    n = sim2[(sim2.cenario == "neutralidade") & (sim2.tratamento_perdas == trat)]
+    assert len(n) == 4
+    assert abs(n.debito.sum() - n.carga_atual.sum()) < 0.001
+    for _, g in n.groupby("anomes"):
+        assert abs(g.debito.sum() - g.carga_atual.sum()) < 0.001
+
+
+def test_tratamentos_mudam_so_a_base_nova(sim2):
+    n = sim2[sim2.cenario == "neutralidade"].set_index(["tratamento_perdas", "anomes", "chave"])
+    p, s = n.loc["proxy_pdd"], n.loc["sem_deducao"]
+    assert (p.carga_atual - s.carga_atual).abs().max() < 1e-9      # carga atual não depende da regra nova
+    # sem_deducao devolve à base a PDD líquida deduzida no proxy (quando as duas bases são positivas)
+    pos = (p.base_nova > 0) & (s.base_nova > 0)
+    assert ((s.base_nova - p.base_nova)[pos] - p.perdas_credito[pos]).abs().max() < 0.01
+    # alíquota neutra própria de cada tratamento: com mais base (PDD como despesa), alíquota menor
+    a = n.reset_index().groupby(["tratamento_perdas", "anomes"]).aliquota_pct.first().unstack(0)
+    assert (a.sem_deducao < a.proxy_pdd).all()
+
+
+def test_divergencia_despesas_tributarias_justificada(dre):
+    div = dere.divergencias(simulacao.DEPARA, dre).set_index("conta")
+    for c in ("141862", "78220"):
+        assert div.loc[c, "situacao"] == "justificada"
+        assert "art. 12, §2º" in div.loc[c, "justificativa"] and "2027-2032" in div.loc[c, "justificativa"]
+        assert simulacao.DEPARA["contas"][c]["destino"] == "fora_base"
+    assert (div.drop(index=["141862", "78220"]).situacao == "aberta").all()
+
+
+def test_depara_baixa_confianca(dre, tmp_path, monkeypatch):
+    bc = dere.baixa_confianca(simulacao.DEPARA, dre)
+    esperadas = {c for c, i in simulacao.DEPARA["contas"].items() if i.get("dere_confianca") == "baixa"}
+    assert set(bc.conta) == esperadas and len(esperadas) > 0
+    assert list(bc.columns) == ["conta", "descricao", "codigo_dere", "titulo_dere", "tratamento", "tratamento_dere",
+                                "valor"]
+    monkeypatch.setattr(ifdata, "dre_trimestral", lambda t, **kw: dre)
+    simulacao.rodar(TRI, tmp_path)
+    assert (tmp_path / "depara_baixa_confianca.csv").is_file()

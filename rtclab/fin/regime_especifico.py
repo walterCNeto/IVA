@@ -28,6 +28,7 @@ class Apuracao:
     a_recolher: float | None
     avisos: list[str]
     fator_rateio_captacao: float = 1.0
+    tratamento_perdas: str = "proxy_pdd"
 
 
 def fator_rateio_captacao(rec: pd.DataFrame) -> float:
@@ -42,7 +43,17 @@ def fator_rateio_captacao(rec: pd.DataFrame) -> float:
     return float(pos[com].sum()) / total
 
 
-def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None) -> Apuracao:
+TRATAMENTOS_PERDAS = tuple(PARAM["tratamento_perdas"]["opcoes"])
+
+
+def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None,
+           tratamento_perdas: str | None = None) -> Apuracao:
+    """`tratamento_perdas`: proxy_pdd (padrão; PDD líquida como substituto da perda efetiva, premissa assumida,
+    arts. 186 e 192, V) ou sem_deducao (perda de crédito não deduz; teto da base)."""
+    tp = PARAM["tratamento_perdas"]
+    tratamento_perdas = tratamento_perdas or tp["padrao"]
+    if tratamento_perdas not in tp["opcoes"]:
+        raise ValueError(f"tratamento_perdas inválido: {tratamento_perdas}; use {sorted(tp['opcoes'])}")
     avisos: list[str] = []
     rec = df[df.tipo == "receita"].copy()
     ded = df[df.tipo == "deducao"].copy()
@@ -63,6 +74,15 @@ def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None) -> Apuraca
     if not vedadas.empty:
         avisos.append(f"deduções vedadas removidas: {sorted(vedadas.linha.unique())}")
         ded = ded[~ded.linha.isin(VEDADAS)]
+    perdas = ded.linha.isin(tp["linhas"])
+    if perdas.any():
+        if tp["opcoes"][tratamento_perdas]["deduz"]:
+            avisos.append("perdas de crédito: PDD líquida como proxy de baixas menos recuperações "
+                          "(premissa assumida; arts. 186 e 192, V)")
+        else:
+            avisos.append("perdas de crédito não deduzidas (sem_deducao: teto da base)")
+            ded = ded[~perdas]
+
     fator = fator_rateio_captacao(rec)
     rateadas = [l for l in PARAM["deducoes"] if PARAM["deducoes"][l].get("rateio") == "art_202"]
     sel = ded.linha.isin(rateadas)
@@ -86,7 +106,8 @@ def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None) -> Apuraca
     liquido = (debito - cred) if debito is not None else None
 
     rd = lambda x: None if x is None else round(x, 3)
-    return Apuracao(ano, rd(r), rd(d), rd(base), aliquota, rd(debito), rd(cred), rd(liquido), avisos, fator)
+    return Apuracao(ano, rd(r), rd(d), rd(base), aliquota, rd(debito), rd(cred), rd(liquido), avisos, fator,
+                    tratamento_perdas)
 
 
 def main() -> None:
@@ -94,8 +115,9 @@ def main() -> None:
     ap.add_argument("csv")
     ap.add_argument("--ano", type=int, default=2027)
     ap.add_argument("--aliquota", type=float)
+    ap.add_argument("--tratamento-perdas", choices=TRATAMENTOS_PERDAS)
     a = ap.parse_args()
-    res = apurar(pd.read_csv(a.csv), a.ano, a.aliquota)
+    res = apurar(pd.read_csv(a.csv), a.ano, a.aliquota, a.tratamento_perdas)
     for k, v in asdict(res).items():
         print(f"{k:>20}: {v:.3f}" if isinstance(v, float) else f"{k:>20}: {v}")
 

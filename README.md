@@ -89,9 +89,9 @@ python scripts/extrair_dere.py                    # regrava rtclab/fin/dere_codi
 O relatório em `docs/relatorio_financeiras.md` traz só agregados (grupo, distribuição da variação de carga e
 alíquota neutra por trimestre), sem valores por banco; a versão com nomes fica em `saidas/`, fora do git. A base
 legal das linhas está em `parametros.yaml` (LC 214/2025, arts. 182, 185–187, 192 e 202; Decreto 12.955/2026,
-art. 286) e o motor rateia a despesa de captação pelo art. 202. Cada conta do de-para traz o código de tributação
+art. 286) e o motor rateia a despesa de captação pelo art. 202. Perdas de crédito têm dois tratamentos (`tratamento_perdas`): `proxy_pdd`, o padrão, deduz a PDD líquida do IF.data no lugar da perda efetiva (premissa assumida, arts. 186 e 192, V); `sem_deducao` não deduz e dá o teto da base. A simulação roda os dois, com alíquota neutra própria em cada um, e o relatório traz a sensibilidade. Cada conta do de-para traz o código de tributação
 da DeRE (Anexo I, Tabela 11, extraída para `rtclab/fin/dere_codigos.csv` por `scripts/extrair_dere.py`); onde o
-tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv`, sem mudar o de-para.
+tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv` (situação aberta ou justificada), sem mudar o de-para; os mapeamentos de baixa confiança vão para `saidas/depara_baixa_confianca.csv`.
 
 ## Avisos
 
