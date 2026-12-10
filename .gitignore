@@ -5,3 +5,13 @@ calculadora.log
 saidas/
 calculadora.err
 dados/
+
+# LaTeX auxiliares
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
