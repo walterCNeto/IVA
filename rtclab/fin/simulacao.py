@@ -97,9 +97,9 @@ def simular(base: pd.DataFrame) -> pd.DataFrame:
     for cen, fator in CENARIOS.items():
         s = base.copy()
         s.insert(0, "cenario", cen)
-        s["aliquota_neutra"] = neutra
-        s["aliquota"] = neutra * fator
-        s["debito"] = s.base_nova * s.aliquota
+        s["aliquota_neutra_pct"] = 100 * neutra
+        s["aliquota_pct"] = 100 * neutra * fator
+        s["debito"] = s.base_nova * neutra * fator
         s["variacao_rs"] = s.debito - s.carga_atual
         s["variacao_pct_resultado_intermediacao"] = 100 * s.variacao_rs / s.resultado_intermediacao.where(
             s.resultado_intermediacao != 0)
@@ -127,11 +127,22 @@ def ranking(sim: pd.DataFrame) -> pd.DataFrame:
     return r.reset_index(drop=True)
 
 
+def diag_a_classificar(dre: pd.DataFrame) -> pd.DataFrame:
+    """Contas que continuam a_classificar, por instituição e trimestre (R$ mil), da maior para a menor em módulo."""
+    d = dre[(dre.relatorio == "rel4") & (dre.conta.map(lambda c: classificar(c)[0]) == "a_classificar")]
+    out = pd.DataFrame({"instituicao": d.instituicao, "trimestre": d.anomes, "conta": d.conta,
+                        "nome_conta": d.conta.map(lambda c: DEPARA["contas"][c]["nome"]),
+                        "valor": d.valor_trim / 1000.0})
+    return out.reindex(out.valor.abs().sort_values(ascending=False).index).reset_index(drop=True)
+
+
 def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.DataFrame, pd.DataFrame]:
-    sim = simular(bases(ifdata.dre_trimestral(trimestres, **kw)))
+    dre = ifdata.dre_trimestral(trimestres, **kw)
+    sim = simular(bases(dre))
     rk = ranking(sim)
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
+        diag_a_classificar(dre).round(3).to_csv(saida / "diag_a_classificar.csv", index=False, float_format="%.3f")
         sim.round(3).to_csv(saida / "fin_simulacao.csv", index=False, float_format="%.3f")
         rk.round(3).to_csv(saida / "fin_ranking.csv", index=False, float_format="%.3f")
     return sim, rk
@@ -146,14 +157,14 @@ def main() -> None:
     a = ap.parse_args()
     tri = ifdata.ultimos_trimestres(a.n)
     sim, rk = rodar(tri, a.saida, bronze=a.bronze, rede=not a.sem_rede)
-    neutra = sim[sim.cenario == "neutralidade"].groupby("anomes")["aliquota"].first()
+    neutra = sim[sim.cenario == "neutralidade"].groupby("anomes")["aliquota_pct"].first()
     print("alíquota neutra por trimestre (%):")
-    print((100 * neutra).round(3).to_string())
+    print(neutra.round(3).to_string())
     cols = ["posicao", "instituicao", "variacao_rs", "variacao_carga_pct", "variacao_pct_resultado_intermediacao",
             "efeito_custo_credito_bps_aa"]
     print("\nranking, cenário neutralidade (R$ mil, acumulado de", len(tri), "trimestres):")
     print(rk[rk.cenario == "neutralidade"][cols].round(3).to_string(index=False))
-    print(f"\ngravado em {a.saida / 'fin_simulacao.csv'} e {a.saida / 'fin_ranking.csv'}")
+    print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv")
 
 
 if __name__ == "__main__":

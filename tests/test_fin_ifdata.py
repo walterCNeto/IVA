@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from rtclab.fin import ifdata, simulacao
@@ -45,7 +46,19 @@ def test_depara_cobre_toda_conta_de_resultado(dre):
         assert item["destino"] in validos, conta
         if item["destino"] == "a_classificar":
             assert item.get("justificativa"), f"{conta} sem justificativa"
-        assert item.get("artigo", "a_confirmar") == "a_confirmar", f"{conta}: artigo não conferido"
+        # artigo citado só com status a_confirmar (redação consolidada não conferida)
+        assert item.get("artigo", "a_confirmar") == "a_confirmar" or item.get("status") == "a_confirmar", conta
+
+
+def test_outros_resultados_homogeneo_entre_leiautes():
+    contas = simulacao.DEPARA["contas"]
+    for conta in ("141850", "78207", "78212", "78231", "78211"):
+        assert contas[conta]["destino"] == "outros_resultados_intermediacao", conta
+        assert "art. 182" in contas[conta]["justificativa"]
+    intermed = [c for c, i in contas.items() if i["destino"] == "a_classificar"
+                and ("Intermediação" in i["nome"] or "Câmbio" in i["nome"])]
+    assert intermed == []
+    assert simulacao.classificar("141850") == ("receita", "outros_resultados_intermediacao")
 
 
 def test_depara_fecha_com_lucro_liquido(dre):
@@ -64,7 +77,7 @@ def test_neutralidade(sim):
 
 
 def test_cenarios_mais_menos_10(sim):
-    a = sim.pivot_table(index=["anomes", "chave"], columns="cenario", values="aliquota")
+    a = sim.pivot_table(index=["anomes", "chave"], columns="cenario", values="aliquota_pct")
     assert (a.neutralidade_mais_10 / a.neutralidade).round(6).eq(1.1).all()
     assert (a.neutralidade_menos_10 / a.neutralidade).round(6).eq(0.9).all()
 
@@ -79,6 +92,10 @@ def test_ranking_e_saidas(dre, tmp_path, monkeypatch):
     monkeypatch.setattr(ifdata, "dre_trimestral", lambda t, **kw: dre)
     sim, rk = simulacao.rodar(TRI, tmp_path)
     assert (tmp_path / "fin_simulacao.csv").is_file() and (tmp_path / "fin_ranking.csv").is_file()
+    diag = pd.read_csv(tmp_path / "diag_a_classificar.csv", dtype={"conta": str, "trimestre": str})
+    assert list(diag.columns) == ["instituicao", "trimestre", "conta", "nome_conta", "valor"]
+    assert "141850" not in set(diag.conta)
+    assert diag.valor.abs().is_monotonic_decreasing
     n = rk[rk.cenario == "neutralidade"]
     assert list(n.posicao) == [1, 2]
     assert n.variacao_carga_pct.is_monotonic_decreasing

@@ -8,7 +8,8 @@
 #   subtotal      soma de outras contas; ignorada para não contar em dobro
 # Sinal: o valor entra como publicado no IF.data (receita positiva, despesa negativa). Linhas de resultado
 # líquido (derivativos, câmbio, ajustes a valor justo, perda esperada) podem trocar de sinal.
-# artigo: a_confirmar em todas. Enquadramento legal de cada conta na LC 214/2025 ainda não conferido.
+# artigo: a_confirmar, exceto as contas de outros_resultados_intermediacao, que citam o art. 182 por decisão de
+# modelagem (status a_confirmar até conferir a redação consolidada).
 
 leiautes:
   cosif_ate_2024: "contas 78xxx, data-base até 202412"
@@ -26,15 +27,17 @@ contas:
   "78204": {leiaute: cosif_ate_2024, nome: "Rendas de Operações de Arrendamento Mercantil (a2)", destino: arrendamento_financeiro, artigo: a_confirmar}
   "78205": {leiaute: cosif_ate_2024, nome: "Rendas de Operações com TVM (a3)", destino: tvm_derivativos, artigo: a_confirmar}
   "78206": {leiaute: cosif_ate_2024, nome: "Rendas de Operações com Instrumentos Financeiros Derivativos (a4)", destino: tvm_derivativos, artigo: a_confirmar}
-  "78207": {leiaute: cosif_ate_2024, nome: "Resultado de Operações de Câmbio (a5)", destino: cambio, artigo: a_confirmar}
-  "78231": {leiaute: cosif_ate_2024, nome: "Rendas de Aplicações Compulsórias (a6)", destino: a_classificar, artigo: a_confirmar,
-            justificativa: "remuneração de recolhimento compulsório no BCB, não é operação com cliente; tratamento na base a definir"}
+  "78207": {leiaute: cosif_ate_2024, nome: "Resultado de Operações de Câmbio (a5)", destino: outros_resultados_intermediacao, artigo: "182", status: a_confirmar,
+           justificativa: "art. 182 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes (redação a conferir)"}
+  "78231": {leiaute: cosif_ate_2024, nome: "Rendas de Aplicações Compulsórias (a6)", destino: outros_resultados_intermediacao, artigo: "182", status: a_confirmar,
+           justificativa: "art. 182 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes (redação a conferir)"}
   "78208": {leiaute: cosif_ate_2024, nome: "Receitas de Intermediação Financeira (a)", destino: subtotal}
   "78209": {leiaute: cosif_ate_2024, nome: "Despesas de Captação (b1)", destino: despesas_captacao, artigo: a_confirmar}
   "78210": {leiaute: cosif_ate_2024, nome: "Despesas de Obrigações por Empréstimos e Repasses (b2)", destino: despesas_captacao, artigo: a_confirmar}
-  "78211": {leiaute: cosif_ate_2024, nome: "Despesas de Operações de Arrendamento Mercantil (b3)", destino: a_classificar, artigo: a_confirmar,
-            justificativa: "majoritariamente depreciação de bens arrendados; não há linha de dedução de arrendamento em parametros.yaml"}
-  "78212": {leiaute: cosif_ate_2024, nome: "Resultado de Operações de Câmbio (b4)", destino: cambio, artigo: a_confirmar}
+  "78211": {leiaute: cosif_ate_2024, nome: "Despesas de Operações de Arrendamento Mercantil (b3)", destino: outros_resultados_intermediacao, artigo: "182", status: a_confirmar,
+           justificativa: "art. 182 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes (redação a conferir)"}
+  "78212": {leiaute: cosif_ate_2024, nome: "Resultado de Operações de Câmbio (b4)", destino: outros_resultados_intermediacao, artigo: "182", status: a_confirmar,
+           justificativa: "art. 182 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes (redação a conferir)"}
   "78213": {leiaute: cosif_ate_2024, nome: "Resultado de Provisão para Créditos de Difícil Liquidação (b5)", destino: perdas_credito, artigo: a_confirmar}
   "78214": {leiaute: cosif_ate_2024, nome: "Despesas de Intermediação Financeira (b)", destino: subtotal}
   "78215": {leiaute: cosif_ate_2024, nome: "Resultado de Intermediação Financeira (c)", destino: subtotal}
@@ -91,8 +94,8 @@ contas:
   "141847": {leiaute: res4966_desde_2025, nome: "Despesas de Captações (g)", destino: subtotal}
   "141848": {leiaute: res4966_desde_2025, nome: "Despesas de Instrumentos de Dívida Elegíveis a Capital (h)", destino: despesas_captacao, artigo: a_confirmar}
   "141849": {leiaute: res4966_desde_2025, nome: "Resultado com Derivativos (i)", destino: tvm_derivativos, artigo: a_confirmar}
-  "141850": {leiaute: res4966_desde_2025, nome: "Outros Resultados de Intermediação Financeira (j)", destino: a_classificar, artigo: a_confirmar,
-             justificativa: "inclui o resultado de câmbio, que no leiaute novo não tem linha própria, misturado a outros itens"}
+  "141850": {leiaute: res4966_desde_2025, nome: "Outros Resultados de Intermediação Financeira (j)", destino: outros_resultados_intermediacao, artigo: "182", status: a_confirmar,
+            justificativa: "art. 182 da LC 214/2025: resultado de intermediação financeira é receita do regime específico; tributado pelo valor líquido, igual nos dois leiautes (redação a conferir)"}
   "141851": {leiaute: res4966_desde_2025, nome: "Resultado de Intermediação Financeira (k)", destino: subtotal}
   "141852": {leiaute: res4966_desde_2025, nome: "Resultado com Serviços por Transações de Pagamento (l1)", destino: tarifas_comissoes, artigo: a_confirmar}
   "141853": {leiaute: res4966_desde_2025, nome: "Resultados de Perda Esperada com Transações de Pagamento (l2)", destino: perdas_credito, artigo: a_confirmar}

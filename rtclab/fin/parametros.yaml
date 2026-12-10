@@ -15,6 +15,7 @@ receitas:
   tvm_derivativos:          {tributa: true}
   cambio:                   {tributa: true}
   arrendamento_financeiro:  {tributa: true}
+  outros_resultados_intermediacao: {tributa: true, valor: liquido}   # câmbio e demais resultados de intermediação (de-para IF.data)
   seguros_premios:          {tributa: true}
   gestao_carteiras:         {tributa: true}
   reversao_provisoes:       {tributa: true, condicao: "provisao_deduzida_antes"}

@@ -125,3 +125,14 @@ def test_lacunas_roadmap_tem_estado_diferente_de_calculo_simulado(tmp_path):
     arq = gravar_lacunas(pd.DataFrame(linhas), tmp_path / "saidas")
     estados = set(pd.read_csv(arq, keep_default_na=False)["estadoItem"])
     assert estados - {"CALCULO_SIMULADO"}
+
+
+def test_lacunas_roadmap_zfm_e_imposto_seletivo():
+    op, resp = _op("lacunas_roadmap"), _resp("lacunas_roadmap")
+    itens = {i["numero"]: i for i in op["itens"]}
+    assert itens[4]["tributacaoRegular"] == itens[6]["tributacaoRegular"] == {"cst": "000", "cClassTrib": "000001"}
+    assert itens[7]["impostoSeletivo"]["cClassTrib"] == "000001"
+    linhas = {l["item"]: l for l in consolidar("lacunas_roadmap", op, resp)}
+    assert linhas[4]["estado"] == linhas[6]["estado"] == "CALCULO_SIMULADO"
+    assert linhas[7]["erro"] == "REG-035"  # alíquota do IS ainda não definida em lei
+    assert linhas[7]["baseCalculo"] == 120000.0

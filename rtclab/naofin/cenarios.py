@@ -23,6 +23,13 @@ def _f(x) -> float:
         return 0.0
 
 
+def _base_item(item: dict) -> float:
+    """Base declarada; com Imposto Seletivo sem base própria, a do IS (a calculadora deriva a de CBS/IBS)."""
+    if item.get("baseCalculo") is not None:
+        return _f(item["baseCalculo"])
+    return _f((item.get("impostoSeletivo") or {}).get("baseCalculo"))
+
+
 def consolidar(cenario: str, operacao: dict, resposta: dict) -> list[dict]:
     linhas = []
     itens = {i["numero"]: i for i in operacao["itens"]}
@@ -40,7 +47,7 @@ def consolidar(cenario: str, operacao: dict, resposta: dict) -> list[dict]:
             "cClassTrib": itens.get(n, {}).get("cClassTrib"),
             "estado": obj.get("estadoItem"),
             "erro": ";".join(e.get("code", "") for e in obj.get("erros", []) or []),
-            "baseCalculo": round(_f(itens.get(n, {}).get("baseCalculo")), 3),
+            "baseCalculo": round(_base_item(itens.get(n, {})), 3),
             "vBC": round(vbc, 3),
             "vCBS": round(vcbs, 3),
             "vIBS": round(vibs, 3),

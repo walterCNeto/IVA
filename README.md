@@ -68,7 +68,9 @@ público: a DRE do IF.data (BCB, relatório 4, conglomerados prudenciais) dos ú
 para o Safra e os pares Itaú, Bradesco, Santander, BTG Pactual, Banco do Brasil, Caixa, Votorantim, Daycoval e
 ABC Brasil. `depara_ifdata.yaml` liga cada conta dos dois leiautes do IF.data (Cosif até 2024 e Res. 4.966 desde
 2025) às linhas de `parametros.yaml`; despesas de pessoal e administrativas ficam `vedada` e contas ambíguas em
-`a_classificar` (fora da base, somadas na coluna `a_classificar`). Como o IF.data não abre as Despesas Tributárias,
+`a_classificar` (fora da base, somadas na coluna `a_classificar` e listadas em `saidas/diag_a_classificar.csv`).
+Câmbio e os demais resultados de intermediação entram como receita pelo valor líquido nos dois leiautes
+(linha `outros_resultados_intermediacao`, art. 182, a confirmar). Como o IF.data não abre as Despesas Tributárias,
 a carga atual é **premissa assumida**: PIS/Cofins 4,65% sobre receitas menos despesas de intermediação e ISS 5%
 sobre tarifas e comissões. A alíquota de neutralidade iguala, trimestre a trimestre, o débito novo à carga atual
 somada das dez instituições; os outros cenários são ±10% sobre ela. Saídas em `saidas/fin_simulacao.csv`
@@ -80,7 +82,11 @@ nesta ordem, o cache, o bronze do coletor `safra_dados` (repo DadosBancoSafra, `
 ```bash
 python -m rtclab.fin.simulacao                    # cache ou API Olinda
 python -m rtclab.fin.simulacao --bronze ../DadosBancoSafra/DadosBancoSafra/data/bronze/bcb_ifdata
+python scripts/relatorio_fin.py                   # docs/relatorio_financeiras.md (anonimizado) + nominal em saidas/
 ```
+
+O relatório em `docs/relatorio_financeiras.md` identifica os bancos só como Banco A..J (ordem sorteada com seed
+fixa); a versão com nomes fica em `saidas/`, fora do git.
 
 ## Avisos
 

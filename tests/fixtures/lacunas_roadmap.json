@@ -41,16 +41,44 @@
     },
     {
       "nObj": 4,
-      "estadoItem": "INCONSISTENCIA_ENTRADA",
-      "erros": [
-        {
-          "type": "http://localhost/api/calculadora/observabilidade/erros?codigo=REG-009",
-          "title": "Grupo de tributação regular não informado",
-          "code": "REG-009",
-          "pointer": "#/itens/3/tributacaoRegular",
-          "detail": "Dados da tributação regular devem ser informados para cClassTrib 200022 e CST 200"
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "200",
+          "cClassTrib": "200022",
+          "gIBSCBS": {
+            "vBC": "45000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.00",
+              "vIBSUF": "0.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.00",
+              "vIBSMun": "0.00"
+            },
+            "vIBS": "0.00",
+            "gCBS": {
+              "pCBS": "0.00",
+              "vCBS": "0.00"
+            },
+            "gTribRegular": {
+              "CSTReg": "000",
+              "cClassTribReg": "000001",
+              "pAliqEfetRegIBSUF": "0.05",
+              "vTribRegIBSUF": "22.50",
+              "pAliqEfetRegIBSMun": "0.05",
+              "vTribRegIBSMun": "22.50",
+              "pAliqEfetRegCBS": "8.80",
+              "vTribRegCBS": "3960.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em Art. 445, tributada conforme Operação originada fora da ZFM - 200022. A base de cálculo utilizada é de R$ 45.000,00, com alíquota de zero.",
+            "ibsUF": "Operação de consumo com enquadramento legal em Art. 445, tributada conforme Operação originada fora da ZFM - 200022. A base de cálculo utilizada é de R$ 45.000,00, com alíquota de zero.",
+            "ibsMun": "Operação de consumo com enquadramento legal em Art. 445, tributada conforme Operação originada fora da ZFM - 200022. A base de cálculo utilizada é de R$ 45.000,00, com alíquota de zero."
+          }
         }
-      ]
+      }
     },
     {
       "nObj": 5,
@@ -67,27 +95,55 @@
     },
     {
       "nObj": 6,
-      "estadoItem": "INCONSISTENCIA_ENTRADA",
-      "erros": [
-        {
-          "type": "http://localhost/api/calculadora/observabilidade/erros?codigo=REG-009",
-          "title": "Grupo de tributação regular não informado",
-          "code": "REG-009",
-          "pointer": "#/itens/5/tributacaoRegular",
-          "detail": "Dados da tributação regular devem ser informados para cClassTrib 550019 e CST 550"
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "CST": "550",
+          "cClassTrib": "550019",
+          "gIBSCBS": {
+            "vBC": "60000.00",
+            "gIBSUF": {
+              "pIBSUF": "0.00",
+              "vIBSUF": "0.00"
+            },
+            "gIBSMun": {
+              "pIBSMun": "0.00",
+              "vIBSMun": "0.00"
+            },
+            "vIBS": "0.00",
+            "gCBS": {
+              "pCBS": "0.00",
+              "vCBS": "0.00"
+            },
+            "gTribRegular": {
+              "CSTReg": "000",
+              "cClassTribReg": "000001",
+              "pAliqEfetRegIBSUF": "0.05",
+              "vTribRegIBSUF": "30.00",
+              "pAliqEfetRegIBSMun": "0.05",
+              "vTribRegIBSMun": "30.00",
+              "pAliqEfetRegCBS": "8.80",
+              "vTribRegCBS": "5280.00"
+            }
+          },
+          "memoriaCalculo": {
+            "cbs": "Operação de consumo com enquadramento legal em Art. 443, tributada conforme Suspensão. A base de cálculo utilizada é de R$ 60.000,00, sendo que esta operação não possui alíquota.",
+            "ibsUF": "Operação de consumo com enquadramento legal em Art. 443, tributada conforme Suspensão. A base de cálculo utilizada é de R$ 60.000,00, sendo que esta operação não possui alíquota.",
+            "ibsMun": "Operação de consumo com enquadramento legal em Art. 443, tributada conforme Suspensão. A base de cálculo utilizada é de R$ 60.000,00, sendo que esta operação não possui alíquota."
+          }
         }
-      ]
+      }
     },
     {
       "nObj": 7,
       "estadoItem": "INCONSISTENCIA_ENTRADA",
       "erros": [
         {
-          "type": "http://localhost/api/calculadora/observabilidade/erros?codigo=REG-013",
-          "title": "Dados do Imposto Seletivo não informados",
-          "code": "REG-013",
-          "pointer": "#/itens/6/impostoSeletivo",
-          "detail": "Dados do Imposto Seletivo devem ser informados para NCM 87032310 e data 2027-05-18"
+          "type": "http://localhost/api/calculadora/observabilidade/erros?codigo=REG-035",
+          "title": "Alíquota do Imposto Seletivo não informada",
+          "code": "REG-035",
+          "pointer": "#/itens/6/aliquotasNominais/impostoSeletivo",
+          "detail": "A alíquota do Imposto Seletivo deve ser informada em aliquotasNominais.impostoSeletivo para NCM 87032310 e data 2027-05-18, pois ainda não foi definida em lei"
         }
       ]
     },
@@ -228,7 +284,7 @@
   "total": {
     "tribCalc": {
       "IBSCBSTot": {
-        "vBCIBSCBS": "23600.00",
+        "vBCIBSCBS": "128600.00",
         "gIBS": {
           "gIBSUF": {
             "vDif": "0.00",

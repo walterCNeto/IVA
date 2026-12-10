@@ -7,7 +7,7 @@ license = {text = "MIT"}
 dependencies = ["requests", "pandas", "pyyaml"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "matplotlib"]
 
 [tool.setuptools.packages.find]
 include = ["rtclab*"]
