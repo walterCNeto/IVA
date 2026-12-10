@@ -82,11 +82,16 @@ nesta ordem, o cache, o bronze do coletor `safra_dados` (repo DadosBancoSafra, `
 ```bash
 python -m rtclab.fin.simulacao                    # cache ou API Olinda
 python -m rtclab.fin.simulacao --bronze ../DadosBancoSafra/DadosBancoSafra/data/bronze/bcb_ifdata
-python scripts/relatorio_fin.py                   # docs/relatorio_financeiras.md (anonimizado) + nominal em saidas/
+python scripts/relatorio_fin.py                   # docs/relatorio_financeiras.md (agregado) + nominal em saidas/
+python scripts/extrair_dere.py                    # regrava rtclab/fin/dere_codigos.csv a partir do PDF do CGIBS
 ```
 
-O relatório em `docs/relatorio_financeiras.md` identifica os bancos só como Banco A..J (ordem sorteada com seed
-fixa); a versão com nomes fica em `saidas/`, fora do git.
+O relatório em `docs/relatorio_financeiras.md` traz só agregados (grupo, distribuição da variação de carga e
+alíquota neutra por trimestre), sem valores por banco; a versão com nomes fica em `saidas/`, fora do git. A base
+legal das linhas está em `parametros.yaml` (LC 214/2025, arts. 182, 185–187, 192 e 202; Decreto 12.955/2026,
+art. 286) e o motor rateia a despesa de captação pelo art. 202. Cada conta do de-para traz o código de tributação
+da DeRE (Anexo I, Tabela 11, extraída para `rtclab/fin/dere_codigos.csv` por `scripts/extrair_dere.py`); onde o
+tratamento diverge do código, a conta vai para `saidas/divergencias_dere.csv`, sem mudar o de-para.
 
 ## Avisos
 

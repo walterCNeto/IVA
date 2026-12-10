@@ -20,7 +20,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from rtclab.fin import ifdata
+from rtclab.fin import dere, ifdata
 from rtclab.fin.regime_especifico import PARAM, apurar
 
 DEPARA = yaml.safe_load(Path(__file__).with_name("depara_ifdata.yaml").read_text(encoding="utf-8"))
@@ -143,6 +143,8 @@ def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.Da
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
         diag_a_classificar(dre).round(3).to_csv(saida / "diag_a_classificar.csv", index=False, float_format="%.3f")
+        dere.divergencias(DEPARA, dre).round(3).to_csv(saida / "divergencias_dere.csv", index=False,
+                                                       float_format="%.3f")
         sim.round(3).to_csv(saida / "fin_simulacao.csv", index=False, float_format="%.3f")
         rk.round(3).to_csv(saida / "fin_ranking.csv", index=False, float_format="%.3f")
     return sim, rk
@@ -164,7 +166,7 @@ def main() -> None:
             "efeito_custo_credito_bps_aa"]
     print("\nranking, cenário neutralidade (R$ mil, acumulado de", len(tri), "trimestres):")
     print(rk[rk.cenario == "neutralidade"][cols].round(3).to_string(index=False))
-    print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv")
+    print(f"\ngravado em {a.saida}: fin_simulacao.csv, fin_ranking.csv, diag_a_classificar.csv, divergencias_dere.csv")
 
 
 if __name__ == "__main__":

@@ -27,6 +27,19 @@ class Apuracao:
     credito_aquisicoes: float
     a_recolher: float | None
     avisos: list[str]
+    fator_rateio_captacao: float = 1.0
+
+
+def fator_rateio_captacao(rec: pd.DataFrame) -> float:
+    """Art. 202: a despesa de captação é rateada entre as naturezas de receita e só deduz a parte das atividades
+    com dedução de captação prevista (`rateio_captacao: true` em parametros.yaml). Proporção das receitas
+    positivas de cada linha (linhas pelo valor líquido podem ser negativas e não entram no rateio)."""
+    pos = rec.assign(valor=rec.valor.clip(lower=0.0)).groupby("linha").valor.sum()
+    total = float(pos.sum())
+    if total <= 0:
+        return 1.0
+    com = [l for l in pos.index if PARAM["receitas"].get(l, {}).get("rateio_captacao")]
+    return float(pos[com].sum()) / total
 
 
 def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None) -> Apuracao:
@@ -50,6 +63,13 @@ def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None) -> Apuraca
     if not vedadas.empty:
         avisos.append(f"deduções vedadas removidas: {sorted(vedadas.linha.unique())}")
         ded = ded[~ded.linha.isin(VEDADAS)]
+    fator = fator_rateio_captacao(rec)
+    rateadas = [l for l in PARAM["deducoes"] if PARAM["deducoes"][l].get("rateio") == "art_202"]
+    sel = ded.linha.isin(rateadas)
+    if sel.any() and fator < 1.0:
+        ded.loc[sel, "valor"] = ded.loc[sel, "valor"] * fator
+        avisos.append(f"captação rateada pelas receitas (art. 202): fator {fator:.3f}")
+
     pend = [l for l in ded.linha.unique() if PARAM["deducoes"].get(l, {}).get("status") != "confirmado"]
     if pend:
         avisos.append(f"deduções com base legal a confirmar: {sorted(pend)}")
@@ -66,7 +86,7 @@ def apurar(df: pd.DataFrame, ano: int, aliquota: float | None = None) -> Apuraca
     liquido = (debito - cred) if debito is not None else None
 
     rd = lambda x: None if x is None else round(x, 3)
-    return Apuracao(ano, rd(r), rd(d), rd(base), aliquota, rd(debito), rd(cred), rd(liquido), avisos)
+    return Apuracao(ano, rd(r), rd(d), rd(base), aliquota, rd(debito), rd(cred), rd(liquido), avisos, fator)
 
 
 def main() -> None:

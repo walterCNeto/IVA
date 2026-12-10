@@ -2,33 +2,23 @@
 
 Gera:
 - saidas/relatorio_financeiras_nominal.md   com os nomes das instituições (fora do git);
-- docs/relatorio_financeiras.md             anonimizado (Banco A..J, ordem aleatória com seed fixa);
-- docs/img/carga_cenarios.png               variação de carga por banco anonimizado nos 3 cenários.
+- docs/relatorio_financeiras.md             só agregados: grupo, distribuição da variação e alíquota neutra;
+- docs/img/carga_cenarios.png               distribuição da variação de carga nos 3 cenários (sem bancos).
 
 Uso: python scripts/relatorio_fin.py [--saidas saidas] [--docs docs]
 """
 from __future__ import annotations
 
 import argparse
-import random
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
-SEED = 2027
 CENARIOS = {"neutralidade": "Neutralidade", "neutralidade_mais_10": "Neutralidade +10%",
             "neutralidade_menos_10": "Neutralidade −10%"}
-CINZAS = {"neutralidade": "#000000", "neutralidade_mais_10": "#7f7f7f", "neutralidade_menos_10": "#d0d0d0"}
 F = "{:.3f}"
-
-
-def rotulos(chaves: list[str], seed: int = SEED) -> dict[str, str]:
-    """chave -> 'Banco X', letras atribuídas numa ordem aleatória reprodutível."""
-    ordem = sorted(chaves)
-    random.Random(seed).shuffle(ordem)
-    return {c: f"Banco {chr(ord('A') + i)}" for i, c in enumerate(ordem)}
 
 
 def _fmt(x) -> str:
@@ -49,52 +39,62 @@ def premissas() -> list[str]:
     dep = yaml.safe_load((fin / "depara_ifdata.yaml").read_text(encoding="utf-8"))
     ded = [k for k, v in par["deducoes"].items() if v.get("status") == "a_confirmar"]
     anos = [str(a) for a, v in par["aliquota_total"].items() if v.get("status") == "a_confirmar"]
-    art182 = sorted({v["nome"] for v in dep["contas"].values() if v.get("artigo") == "182"})
     acls = sorted({v["nome"] for v in dep["contas"].values() if v["destino"] == "a_classificar"})
-    mapeadas = sum(1 for v in dep["contas"].values() if v.get("artigo") == "a_confirmar")
+    base = [f"{k}: art. {v['artigo']}" if v["artigo"][0].isdigit() else f"{k}: {v['artigo']}"
+            for k, v in par["deducoes"].items() if v.get("status") == "confirmado"]
+    from rtclab.fin import dere  # import local: o script roda fora do pacote
+    div = dere.divergencias(dep)
     return [
         "## Premissas e pendências",
         "",
-        "Este documento contém itens `a_confirmar` e `premissa assumida`; não serve como relatório externo antes "
-        "da conferência com a LC 214/2025 consolidada.",
+        "A alíquota do regime específico ainda não foi publicada e a carga atual é estimada por premissa; os "
+        "números são cenários, não projeção.",
+        "",
+        "**Base legal usada (confirmada)**",
+        "",
+        "- Base de cálculo: LC 214/2025, art. 185; reversões e recuperações: art. 186; vedação de outras despesas: "
+        "art. 187; câmbio e demais resultados de intermediação pelo valor líquido: arts. 182 e 192; derivativos e "
+        "variação cambial na base: Decreto 12.955/2026, art. 286, §§ 5º e 7º.",
+        f"- Deduções: {'; '.join(base)}.",
+        "- Rateio da despesa de captação (art. 202): deduz-se a parcela proporcional às receitas das atividades com "
+        "dedução de captação prevista (crédito, câmbio, TVM e derivativos, arrendamento, demais resultados de "
+        "intermediação); tarifas e comissões ficam fora do numerador.",
         "",
         "**Premissa assumida**",
         "",
         "- Carga atual: o IF.data publica só o total de Despesas Tributárias, sem abertura. A carga atual é "
-        "PIS/Cofins de 4,65% sobre receitas menos despesas de intermediação (as mesmas linhas da base nova) mais "
-        "ISS de 5% sobre tarifas e comissões.",
+        "PIS/Cofins de 4,65% sobre receitas menos despesas de intermediação mais ISS de 5% sobre tarifas e comissões.",
         "- Neutralidade calibrada entre as 10 instituições da amostra, trimestre a trimestre, e não no sistema "
         "financeiro: a alíquota neutra é a soma da carga atual dividida pela soma da base nova dessas 10 "
         "instituições. Com outra amostra, a alíquota e as variações mudam.",
         "- Os cenários +10% e −10% multiplicam a alíquota neutra por 1,10 e 0,90.",
+        "- \"Outras Receitas\" operacionais ficam fora da base: não são serviço financeiro.",
+        "- O rateio do art. 202 usa as receitas positivas de cada natureza no trimestre (linhas pelo valor líquido "
+        "negativas não entram na proporção).",
         "- Efeito no custo do crédito: variação de carga dividida pela carteira de crédito, em pontos-base "
-        "anualizados; supõe repasse integral ao tomador e ignora as demais linhas de receita.",
-        "- Linhas de resultado líquido (derivativos, ajustes a valor justo, perda esperada, outros resultados de "
-        "intermediação) entram pelo valor líquido publicado.",
+        "anualizados; supõe repasse integral ao tomador.",
         "- DRE do IF.data acumulada no semestre; os trimestres de junho e dezembro saem por diferença.",
         "",
         "**A confirmar**",
         "",
-        f"- Deduções da base (parametros.yaml): {', '.join(ded)}.",
-        f"- Alíquota de IBS+CBS do regime específico, anos {', '.join(anos)} (art. 233): ainda não publicada; "
-        "o relatório usa só as alíquotas de cenário.",
-        f"- Enquadramento de {mapeadas} contas do de-para IF.data → LC 214/2025 (artigo `a_confirmar`).",
-        "- Tratamento como receita pelo valor líquido, com base no art. 182 (decisão de modelagem, redação a "
-        f"conferir): {'; '.join(art182)}.",
+        f"- Alíquota de IBS+CBS do regime específico, anos {', '.join(anos)} (art. 233).",
+        *([f"- Deduções sem base legal conferida, não usadas nesta simulação: {', '.join(ded)}."] if ded else []),
         f"- Contas `a_classificar`, fora da base até revisão: {'; '.join(acls)}.",
-        "- Despesas de pessoal, administrativas e participação nos lucros não deduzem (vedadas).",
+        f"- {len(div)} contas do IF.data cujo tratamento diverge do código da DeRE (Anexo I, Tabela 11): a "
+        "principal é a perda esperada/provisão, deduzida aqui e não dedutível na DeRE (código 411210002, art. 186), "
+        "que só admite a perda efetiva (art. 192, V). Lista em `saidas/divergencias_dere.csv`.",
     ]
 
 
-def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str], titulo: str,
+def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str] | None, titulo: str,
           img: str | None = None) -> str:
-    sim = sim.assign(banco=sim.chave.map(nomes))
-    rk = rk.assign(banco=rk.chave.map(nomes))
+    """Com `nomes` (chave -> nome), inclui a tabela por instituição; sem, só agregados e distribuição."""
+    n_inst = rk.chave.nunique()
     tri = sorted(sim.anomes.astype(str).unique())
     n = sim[sim.cenario == "neutralidade"]
     out = [f"# {titulo}", "",
            f"Simulação do regime específico de serviços financeiros (LC 214/2025, arts. 181 e seguintes; transição "
-           f"no art. 233) com a DRE pública do IF.data (BCB) de {len(nomes)} conglomerados bancários, "
+           f"no art. 233) com a DRE pública do IF.data (BCB) de {n_inst} conglomerados bancários, "
            f"trimestres {tri[0]} a {tri[-1]}. Valores em R$ mil, três casas decimais. Gerado por "
            "`scripts/relatorio_fin.py` a partir de `saidas/fin_simulacao.csv` e `saidas/fin_ranking.csv`.", ""]
 
@@ -120,37 +120,37 @@ def gerar(sim: pd.DataFrame, rk: pd.DataFrame, nomes: dict[str, str], titulo: st
     dist.columns = ["cenário", "mínimo", "p25", "mediana", "p75", "máximo"]
     out += ["## Distribuição da variação de carga (% da carga atual, acumulado)", "", *_tabela(dist), ""]
 
-    pv = rk.pivot_table(index="banco", columns="cenario", values="variacao_carga_pct")[list(CENARIOS)]
-    pv.columns = [f"{CENARIOS[c]} (%)" for c in pv.columns]
-    ne = rk[rk.cenario == "neutralidade"].set_index("banco")
-    pv["variação neutra (R$ mil)"] = ne.variacao_rs
-    pv["% do resultado de intermediação"] = ne.variacao_pct_resultado_intermediacao
-    pv["custo do crédito (pb a.a.)"] = ne.efeito_custo_credito_bps_aa
-    out += ["## Variação de carga por banco", "", *_tabela(pv.sort_index().reset_index()), ""]
+    if nomes:
+        rk = rk.assign(banco=rk.chave.map(nomes))
+        pv = rk.pivot_table(index="banco", columns="cenario", values="variacao_carga_pct")[list(CENARIOS)]
+        pv.columns = [f"{CENARIOS[c]} (%)" for c in pv.columns]
+        ne = rk[rk.cenario == "neutralidade"].set_index("banco")
+        pv["variação neutra (R$ mil)"] = ne.variacao_rs
+        pv["% do resultado de intermediação"] = ne.variacao_pct_resultado_intermediacao
+        pv["custo do crédito (pb a.a.)"] = ne.efeito_custo_credito_bps_aa
+        out += ["## Variação de carga por banco", "", *_tabela(pv.sort_index().reset_index()), ""]
     if img:
-        out += [f"![Variação de carga por banco nos três cenários]({img})", ""]
+        out += [f"![Distribuição da variação de carga nos três cenários]({img})", ""]
     out += premissas()
     return "\n".join(out) + "\n"
 
 
-def figura(rk: pd.DataFrame, nomes: dict[str, str], destino: Path) -> Path:
+def figura(rk: pd.DataFrame, destino: Path) -> Path:
+    """Distribuição (mínimo, quartis, máximo) da variação de carga por cenário, sem identificar bancos."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    pv = rk.assign(banco=rk.chave.map(nomes)).pivot_table(
-        index="banco", columns="cenario", values="variacao_carga_pct")[list(CENARIOS)].sort_index(ascending=False)
-    fig, ax = plt.subplots(figsize=(8, 6))
-    h = 0.27
-    for i, c in enumerate(CENARIOS):
-        y = [k + (1 - i) * h for k in range(len(pv))]
-        ax.barh(y, pv[c], height=h, color=CINZAS[c], edgecolor="black", linewidth=0.5, label=CENARIOS[c])
-    ax.set_yticks(range(len(pv)), pv.index)
-    ax.axvline(0, color="black", linewidth=0.8)
-    ax.set_xlabel("variação de carga (% da carga atual, acumulado dos trimestres)")
-    ax.legend(frameon=False, loc="lower right")
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
+    dados = [rk.loc[rk.cenario == c, "variacao_carga_pct"].to_numpy() for c in CENARIOS]
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.boxplot(dados, labels=list(CENARIOS.values()), whis=(0, 100), widths=0.5, patch_artist=True,
+               boxprops={"facecolor": "#d9d9d9", "edgecolor": "black"}, medianprops={"color": "black", "linewidth": 2},
+               whiskerprops={"color": "black"}, capprops={"color": "black"})
+    ax.axhline(0, color="black", linewidth=0.8, linestyle=":")
+    ax.set_ylabel("variação de carga (% da carga atual, acumulado)")
+    ax.set_title("Caixa: quartis; linha: mediana; hastes: mínimo e máximo", fontsize=9)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
     fig.tight_layout()
     destino.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(destino, dpi=150)
@@ -171,10 +171,9 @@ def main() -> None:
         gerar(sim, rk, nominal, "Regime específico financeiro: simulação nominal (uso interno, fora do git)"),
         encoding="utf-8")
 
-    anon = rotulos(list(nominal))
-    figura(rk, anon, a.docs / "img" / "carga_cenarios.png")
+    figura(rk, a.docs / "img" / "carga_cenarios.png")
     (a.docs / "relatorio_financeiras.md").write_text(
-        gerar(sim, rk, anon, "Regime específico financeiro: simulação com dados públicos (anonimizada)",
+        gerar(sim, rk, None, "Regime específico financeiro: simulação com dados públicos (agregada)",
               img="img/carga_cenarios.png"), encoding="utf-8")
     print(f"gravado: {a.saidas / 'relatorio_financeiras_nominal.md'}, {a.docs / 'relatorio_financeiras.md'}, "
           f"{a.docs / 'img' / 'carga_cenarios.png'}")

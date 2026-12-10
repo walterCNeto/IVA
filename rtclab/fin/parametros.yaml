@@ -5,27 +5,31 @@ fonte_legal:
   regime: {artigo: "181-183", status: confirmado}         # sujeição ao regime específico, fornecedores supervisionados pelo SFN
   base_calculo: {artigo: "185", status: confirmado}       # receitas das operações com as deduções do capítulo
   reversoes: {artigo: "186", status: confirmado}          # reversão de provisão e recuperação de baixados entram na base se deduzidas antes
-  limites_deducao: {artigo: "187", status: confirmado}    # deduções só para operações autorizadas, nos limites regulatórios
+  vedacao_despesas: {artigo: "187", status: confirmado}   # despesas fora das deduções do art. 192 não deduzem (pessoal, administrativas etc.)
+  rateio_captacao: {artigo: "202", status: confirmado}    # captação rateada pelas receitas por natureza; só deduz a parte das atividades com dedução prevista
+  derivativos_variacao_cambial: {artigo: "Decreto 12.955/2026, art. 286, §§ 5º e 7º", status: confirmado}  # resultado de derivativos e variação cambial na base
   transicao: {artigo: "233", status: confirmado}          # alíquota de transição 2027-2033 (redação LC 227/2026)
 
-# Linhas de receita do CSV de entrada -> tratamento
+# Linhas de receita do CSV de entrada -> tratamento.
+# rateio_captacao: true = atividade com dedução de despesa de captação prevista (entra no numerador do rateio do art. 202).
 receitas:
   tarifas_comissoes:        {tributa: true}
-  intermediacao_credito:    {tributa: true}
-  tvm_derivativos:          {tributa: true}
-  cambio:                   {tributa: true}
-  arrendamento_financeiro:  {tributa: true}
-  outros_resultados_intermediacao: {tributa: true, valor: liquido}   # câmbio e demais resultados de intermediação (de-para IF.data)
+  intermediacao_credito:    {tributa: true, rateio_captacao: true}
+  tvm_derivativos:          {tributa: true, rateio_captacao: true, artigo: "Decreto 12.955/2026, art. 286, §§ 5º e 7º", status: confirmado}
+  cambio:                   {tributa: true, rateio_captacao: true}
+  arrendamento_financeiro:  {tributa: true, rateio_captacao: true}
+  outros_resultados_intermediacao: {tributa: true, valor: liquido, rateio_captacao: true, artigo: "182 e 192", status: confirmado}   # câmbio e demais resultados de intermediação
   seguros_premios:          {tributa: true}
   gestao_carteiras:         {tributa: true}
-  reversao_provisoes:       {tributa: true, condicao: "provisao_deduzida_antes"}
-  recuperacao_baixados:     {tributa: true, condicao: "baixa_deduzida_antes"}
+  reversao_provisoes:       {tributa: true, condicao: "provisao_deduzida_antes", artigo: "186", status: confirmado}
+  recuperacao_baixados:     {tributa: true, condicao: "baixa_deduzida_antes", artigo: "186", status: confirmado}
 
-# Deduções (nome livre -> artigo). Conferir redação consolidada antes de usar.
+# Deduções (linha -> artigo da LC 214/2025, salvo indicação). rateio: art_202 = dedução proporcional (ver motor).
 deducoes:
-  despesas_captacao:        {artigo: a_confirmar, status: a_confirmar}
-  perdas_credito:           {artigo: a_confirmar, status: a_confirmar}
-  custos_tvm_derivativos:   {artigo: a_confirmar, status: a_confirmar}
+  despesas_captacao:        {artigo: "192, I", status: confirmado, rateio: art_202}
+  despesas_cambio:          {artigo: "192, II", status: confirmado}
+  custos_tvm_derivativos:   {artigo: "192, III", status: confirmado}    # perdas em operações com TVM
+  perdas_credito:           {artigo: "192 (Decreto 12.955/2026, art. 286, V)", status: confirmado}  # perdas no recebimento de créditos
   sinistros_resseguro:      {artigo: a_confirmar, status: a_confirmar}
 
 # Alíquota somada IBS+CBS por ano. Fixada por ato do Comitê Gestor/RFB; preencher quando publicada.

@@ -41,28 +41,34 @@ def test_relatorio_em_docs_sem_identificacao():
     assert DOC.is_file()
     texto = DOC.read_text(encoding="utf-8")
     assert _identificadores(texto) == []
-    assert "Banco A" in texto and "Banco J" in texto
+    assert not re.search(r"\bBanco [A-J]\b", texto)       # nem rótulos por banco
+    assert "por banco" not in texto.lower()
+    for secao in ("Alíquota neutra por trimestre", "Agregado do grupo", "Distribuição da variação de carga"):
+        assert secao in texto
 
 
-def test_relatorio_gerado_da_fixture_anonimiza(tmp_path):
+def test_relatorio_agregado_sem_valores_por_banco(tmp_path):
     dre = ifdata.dre_trimestral(["202603", "202606"], cache=FIX, rede=False, chaves=["safra", "daycoval"])
     sim = simulacao.simular(simulacao.bases(dre))
     rk = simulacao.ranking(sim)
-    anon = relatorio_fin.rotulos(list(rk.chave.unique()))
-    assert sorted(anon.values()) == ["Banco A", "Banco B"]
-    texto = relatorio_fin.gerar(sim, rk, anon, "teste")
+    texto = relatorio_fin.gerar(sim, rk, None, "teste")
     assert _identificadores(texto) == []
+    # nenhum valor em R$ de uma instituição aparece no texto agregado
+    for v in rk.variacao_rs.round(3):
+        assert f"{v:.3f}" not in texto
     nominal = dict(rk[["chave", "instituicao"]].drop_duplicates().itertuples(index=False))
-    assert "Safra" in relatorio_fin.gerar(sim, rk, nominal, "teste")  # o nominal mantém os nomes
-
-
-def test_rotulos_reprodutiveis():
-    chaves = list(ifdata.INSTITUICOES)
-    assert relatorio_fin.rotulos(chaves) == relatorio_fin.rotulos(list(reversed(chaves)))
-    assert sorted(relatorio_fin.rotulos(chaves).values()) == [f"Banco {c}" for c in "ABCDEFGHIJ"]
+    tn = relatorio_fin.gerar(sim, rk, nominal, "teste")
+    assert "Safra" in tn and "Variação de carga por banco" in tn  # o nominal mantém a tabela por instituição
+    pytest.importorskip("matplotlib")
+    assert relatorio_fin.figura(rk, tmp_path / "f.png").stat().st_size > 0
 
 
 def test_premissas_listam_pendencias():
     texto = "\n".join(relatorio_fin.premissas())
-    for termo in ("premissa assumida", "a_confirmar", "10 instituições", "não no sistema", "art. 182"):
+    for termo in ("premissa assumida", "a confirmar", "10 instituições", "não no sistema", "art. 202",
+                  "411210002", "art. 187"):
         assert termo.lower() in texto.lower(), termo
+    assert "redação a conferir" not in texto           # avisos que não se aplicam mais
+    a_confirmar = texto[texto.index("**A confirmar**"):]
+    assert "custos_tvm_derivativos" not in a_confirmar   # dedução agora confirmada
+    assert "custos_tvm_derivativos: art. 192, III" in texto

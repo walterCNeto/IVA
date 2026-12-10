@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from rtclab.fin.regime_especifico import apurar
 
@@ -11,13 +12,55 @@ def test_base_exclui_vedadas_e_reversao_sem_deducao():
     r = apurar(pd.read_csv(CSV), 2027, aliquota=0.10)
     # receitas: 1200+5400+800+150+90 (recuperação sem flag sai) = 7640
     assert r.receitas == 7640.000
-    # deduções: 3100+700 (administrativas vedadas) = 3800
-    assert r.deducoes == 3800.000
-    assert r.base == 3840.000
-    assert r.debito == 384.000
-    assert r.a_recolher == 359.000
+    # art. 202: captação 3100 rateada por (crédito 5400 + TVM 800 + câmbio 150) / 7640; tarifas e reversão não
+    # têm dedução de captação. Perdas 700 integrais; administrativas vedadas.
+    fator = (5400 + 800 + 150) / 7640
+    assert r.fator_rateio_captacao == pytest.approx(fator)
+    assert r.deducoes == round(3100 * fator + 700, 3)
+    assert r.base == round(7640 - 3100 * fator - 700, 3)
+    assert r.debito == round(0.10 * (7640 - 3100 * fator - 700), 3)
+    assert r.a_recolher == round(r.debito - 25, 3)
     assert any("art. 186" in a for a in r.avisos)
     assert any("vedadas" in a for a in r.avisos)
+    assert any("art. 202" in a for a in r.avisos)
+
+
+def _df(linhas):
+    return pd.DataFrame([{"tipo": t, "linha": l, "valor": v, "flag": ""} for t, l, v in linhas])
+
+
+def test_rateio_captacao_art_202():
+    so_credito = _df([("receita", "intermediacao_credito", 1000.0), ("deducao", "despesas_captacao", 600.0)])
+    assert apurar(so_credito, 2027, 0.1).deducoes == 600.000  # fator 1: toda receita tem dedução de captação
+
+    misto = _df([("receita", "intermediacao_credito", 750.0), ("receita", "tarifas_comissoes", 250.0),
+                 ("deducao", "despesas_captacao", 600.0), ("deducao", "perdas_credito", 100.0)])
+    r = apurar(misto, 2027, 0.1)
+    assert r.fator_rateio_captacao == 0.75
+    assert r.deducoes == 600 * 0.75 + 100  # perdas de crédito não são rateadas
+    assert r.base == 1000 - 550
+
+    # linha pelo valor líquido negativa não distorce a proporção
+    neg = _df([("receita", "intermediacao_credito", 800.0), ("receita", "tarifas_comissoes", 200.0),
+               ("receita", "outros_resultados_intermediacao", -300.0), ("deducao", "despesas_captacao", 100.0)])
+    assert apurar(neg, 2027, 0.1).fator_rateio_captacao == 0.8
+
+    sem_receita = _df([("deducao", "despesas_captacao", 100.0)])
+    assert apurar(sem_receita, 2027, 0.1).fator_rateio_captacao == 1.0
+
+
+def test_parametros_base_legal_confirmada():
+    from rtclab.fin.regime_especifico import PARAM
+    d = PARAM["deducoes"]
+    assert d["despesas_captacao"] == {"artigo": "192, I", "status": "confirmado", "rateio": "art_202"}
+    assert d["despesas_cambio"]["artigo"] == "192, II" and d["custos_tvm_derivativos"]["artigo"] == "192, III"
+    assert "286, V" in d["perdas_credito"]["artigo"]
+    assert d["sinistros_resseguro"]["status"] == "a_confirmar"
+    assert all(v["status"] == "confirmado" for k, v in d.items() if k != "sinistros_resseguro")
+    f = PARAM["fonte_legal"]
+    assert (f["base_calculo"]["artigo"], f["reversoes"]["artigo"], f["vedacao_despesas"]["artigo"],
+            f["rateio_captacao"]["artigo"]) == ("185", "186", "187", "202")
+    assert PARAM["receitas"]["outros_resultados_intermediacao"]["artigo"] == "182 e 192"
 
 
 def test_sem_aliquota_publicada_avisa():
