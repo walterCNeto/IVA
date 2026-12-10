@@ -1,6 +1,7 @@
 [submodule "vendor/calculadora-rtc-regime-regular"]
 	path = vendor/calculadora-rtc-regime-regular
 	url = https://github.com/ReceitaFederal/calculadora-rtc-regime-regular
+	ignore = dirty
 [submodule "vendor/calculadora-rtc-simples-nacional"]
 	path = vendor/calculadora-rtc-simples-nacional
 	url = https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional
