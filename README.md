@@ -38,6 +38,9 @@ rtc-lab/
 │   ├── naofin/cenarios.py       # roda cenários e consolida por item/estado
 │   └── fin/regime_especifico.py # motor do regime específico financeiro
 │   └── fin/parametros.yaml      # deduções e alíquotas (preencher com base legal)
+│   └── fin/ifdata.py            # DRE trimestral do IF.data (BCB) por conglomerado, com cache
+│   └── fin/depara_ifdata.yaml   # contas da DRE do IF.data -> linhas de parametros.yaml
+│   └── fin/simulacao.py         # cenários de alíquota (neutralidade ±10%) por instituição
 ├── cenarios/
 │   ├── nao_financeiras/         # JSON no leiaute da API oficial
 │   └── financeiras/             # DRE gerencial por linha de receita (CSV)
@@ -57,6 +60,27 @@ pytest -q
 ```
 
 Resultados numéricos sempre com três casas decimais.
+
+## Financeiras
+
+Simulação do regime específico (LC 214/2025, arts. 181 e seguintes; transição no art. 233) só com dado
+público: a DRE do IF.data (BCB, relatório 4, conglomerados prudenciais) dos últimos 8 trimestres publicados,
+para o Safra e os pares Itaú, Bradesco, Santander, BTG Pactual, Banco do Brasil, Caixa, Votorantim, Daycoval e
+ABC Brasil. `depara_ifdata.yaml` liga cada conta dos dois leiautes do IF.data (Cosif até 2024 e Res. 4.966 desde
+2025) às linhas de `parametros.yaml`; despesas de pessoal e administrativas ficam `vedada` e contas ambíguas em
+`a_classificar` (fora da base, somadas na coluna `a_classificar`). Como o IF.data não abre as Despesas Tributárias,
+a carga atual é **premissa assumida**: PIS/Cofins 4,65% sobre receitas menos despesas de intermediação e ISS 5%
+sobre tarifas e comissões. A alíquota de neutralidade iguala, trimestre a trimestre, o débito novo à carga atual
+somada das dez instituições; os outros cenários são ±10% sobre ela. Saídas em `saidas/fin_simulacao.csv`
+(instituição × trimestre × cenário: base nova, débito, carga atual, variação em R$ mil e em % do resultado de
+intermediação, efeito em pontos-base sobre a carteira de crédito) e `saidas/fin_ranking.csv` (Safra vs. pares,
+acumulado, ordenado pela variação de carga). Os dados ficam em cache em `dados/ifdata/` (fora do git); a fonte é,
+nesta ordem, o cache, o bronze do coletor `safra_dados` (repo DadosBancoSafra, `--bronze`) e a API Olinda.
+
+```bash
+python -m rtclab.fin.simulacao                    # cache ou API Olinda
+python -m rtclab.fin.simulacao --bronze ../DadosBancoSafra/DadosBancoSafra/data/bronze/bcb_ifdata
+```
 
 ## Avisos
 

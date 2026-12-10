@@ -1,0 +1,40 @@
+{
+"value": [
+{
+"CodInst": "62232889",
+"Data": "202603",
+"NomeInstituicao": "BANCO DAYCOVAL S.A.",
+"DataInicioAtividade": 196810,
+"Tcb": "B1",
+"Td": "I",
+"Tc": 2,
+"SegmentoTb": "Banco Múltiplo",
+"Atividade": null,
+"Uf": "SP",
+"Municipio": "São Paulo",
+"Sr": "S3",
+"CodConglomeradoFinanceiro": "C0051987",
+"CodConglomeradoPrudencial": "C0081744",
+"CnpjInstituicaoLider": "62232889",
+"Situacao": "A"
+},
+{
+"CodInst": "58160789",
+"Data": "202603",
+"NomeInstituicao": "BANCO SAFRA S.A.",
+"DataInicioAtividade": 194103,
+"Tcb": "B1",
+"Td": "I",
+"Tc": 2,
+"SegmentoTb": "Banco Múltiplo",
+"Atividade": null,
+"Uf": "SP",
+"Municipio": "São Paulo",
+"Sr": "S2",
+"CodConglomeradoFinanceiro": "C0010083",
+"CodConglomeradoPrudencial": "C0080109",
+"CnpjInstituicaoLider": "58160789",
+"Situacao": "A"
+}
+]
+}

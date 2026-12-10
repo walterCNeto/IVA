@@ -1,0 +1,160 @@
+"""Simulação do regime específico financeiro (LC 214/2025, arts. 181 e seguintes) com a DRE pública do IF.data.
+
+Por instituição e trimestre: base nova (motor `regime_especifico.apurar` sobre o de-para), carga atual de
+PIS/Cofins + ISS e três alíquotas de IBS+CBS:
+- neutralidade: Σ carga atual / Σ base nova das instituições no trimestre (espírito do art. 233);
+- neutralidade_mais_10 e neutralidade_menos_10: a mesma alíquota × 1,10 e × 0,90.
+
+Carga atual, premissa assumida (o IF.data só publica "Despesas Tributárias" sem abertura):
+PIS/Cofins 4,65% × (receitas − despesas de intermediação, as mesmas linhas da base nova) e
+ISS 5% × tarifas e comissões. "Despesas Tributárias" do IF.data vai como coluna de referência.
+
+Valores em R$ mil, 3 casas. Uso:
+python -m rtclab.fin.simulacao [--n 8] [--bronze DIR] [--sem-rede] [--saida saidas]
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+from rtclab.fin import ifdata
+from rtclab.fin.regime_especifico import PARAM, apurar
+
+DEPARA = yaml.safe_load(Path(__file__).with_name("depara_ifdata.yaml").read_text(encoding="utf-8"))
+ESPECIAIS = {"vedada", "a_classificar", "fora_base", "subtotal"}
+PIS_COFINS = 0.0465
+ISS = 0.05
+FONTE_CARGA = "premissa assumida"
+CENARIOS = {"neutralidade": 1.0, "neutralidade_mais_10": 1.10, "neutralidade_menos_10": 0.90}
+ANO_MOTOR = 2027
+
+
+def classificar(conta: str) -> tuple[str, str]:
+    """(tipo, linha) no leiaute do motor: tipo receita|deducao|vedada|a_classificar|fora_base|subtotal."""
+    item = DEPARA["contas"].get(str(conta))
+    if item is None:
+        return "nao_mapeada", ""
+    destino = item["destino"]
+    if destino in PARAM["receitas"]:
+        return "receita", destino
+    if destino in PARAM["deducoes"]:
+        return "deducao", destino
+    return destino, destino
+
+
+def _aux(dre: pd.DataFrame, grupo: str, rel: str) -> pd.Series:
+    contas = set(DEPARA["auxiliares"][grupo])
+    sel = dre[(dre.relatorio == rel) & dre.conta.isin(contas)]
+    return sel.groupby(["anomes", "chave"])["valor_trim"].sum()
+
+
+def bases(dre: pd.DataFrame) -> pd.DataFrame:
+    """Uma linha por (anomes, chave): base nova, carga atual (premissa) e contas auxiliares, em R$ mil."""
+    d = dre[dre.relatorio == "rel4"].copy()
+    cls = d.conta.map(classificar)
+    d["tipo"], d["linha"] = cls.str[0], cls.str[1]
+    nao = sorted(set(d.loc[d.tipo == "nao_mapeada", "conta"]))
+    if nao:
+        raise ValueError(f"contas da DRE fora do de-para: {nao}")
+    d["v"] = d.valor_trim / 1000.0
+
+    linhas = []
+    for (anomes, chave), g in d.groupby(["anomes", "chave"]):
+        motor = pd.concat([
+            g[g.tipo == "receita"].assign(tipo="receita", valor=lambda x: x.v),
+            # IF.data publica despesa negativa; o motor espera dedução positiva (base = receitas − deduções)
+            g[g.tipo == "deducao"].assign(tipo="deducao", valor=lambda x: -x.v),
+            g[g.tipo == "vedada"].assign(tipo="deducao", linha="despesas_administrativas", valor=lambda x: -x.v),
+        ])[["tipo", "linha", "valor"]].assign(flag="")
+        ap = apurar(motor, ANO_MOTOR, aliquota=0.0)
+        tarifas = float(g.loc[g.linha == "tarifas_comissoes", "v"].sum())
+        base_pc = ap.receitas - ap.deducoes
+        pc, iss = PIS_COFINS * max(base_pc, 0.0), ISS * max(tarifas, 0.0)
+        linhas.append({
+            "anomes": anomes, "chave": chave, "instituicao": g.instituicao.iat[0],
+            "cod_conglomerado": g.cod_conglomerado.iat[0], "is_safra": chave == "safra",
+            "receitas": ap.receitas, "deducoes": ap.deducoes, "base_nova": ap.base, "tarifas_comissoes": tarifas,
+            "vedadas": float(-g.loc[g.tipo == "vedada", "v"].sum()),
+            "a_classificar": float(g.loc[g.tipo == "a_classificar", "v"].sum()),
+            "pis_cofins_atual": pc, "iss_atual": iss, "carga_atual": pc + iss, "fonte_carga": FONTE_CARGA,
+            "avisos_motor": " | ".join(a for a in ap.avisos if "alíquota" not in a),
+        })
+    out = pd.DataFrame(linhas).set_index(["anomes", "chave"])
+    out["despesas_tributarias_ifdata"] = -_aux(dre, "despesas_tributarias", "rel4") / 1000.0
+    out["resultado_intermediacao"] = _aux(dre, "resultado_intermediacao", "rel4") / 1000.0
+    out["carteira_credito"] = _aux(dre, "carteira_credito", "rel1") / 1000.0
+    return out.reset_index()
+
+
+def simular(base: pd.DataFrame) -> pd.DataFrame:
+    """Três cenários por instituição e trimestre. Neutralidade calculada trimestre a trimestre."""
+    soma = base.groupby("anomes")[["carga_atual", "base_nova"]].transform("sum")
+    neutra = soma.carga_atual / soma.base_nova
+    saidas = []
+    for cen, fator in CENARIOS.items():
+        s = base.copy()
+        s.insert(0, "cenario", cen)
+        s["aliquota_neutra"] = neutra
+        s["aliquota"] = neutra * fator
+        s["debito"] = s.base_nova * s.aliquota
+        s["variacao_rs"] = s.debito - s.carga_atual
+        s["variacao_pct_resultado_intermediacao"] = 100 * s.variacao_rs / s.resultado_intermediacao.where(
+            s.resultado_intermediacao != 0)
+        s["efeito_custo_credito_bps"] = 1e4 * s.variacao_rs / s.carteira_credito.where(s.carteira_credito > 0)
+        saidas.append(s)
+    return pd.concat(saidas, ignore_index=True)
+
+
+def ranking(sim: pd.DataFrame) -> pd.DataFrame:
+    """Acumulado dos trimestres por cenário e instituição, ordenado pela variação de carga (% da carga atual)."""
+    g = sim.groupby(["cenario", "chave", "instituicao", "is_safra"])
+    r = g[["base_nova", "debito", "carga_atual", "variacao_rs", "resultado_intermediacao"]].sum()
+    r["carteira_media"] = g["carteira_credito"].mean()
+    r["trimestres"] = g.size()
+    r = r.reset_index()
+    r["variacao_carga_pct"] = 100 * r.variacao_rs / r.carga_atual
+    r["variacao_pct_resultado_intermediacao"] = 100 * r.variacao_rs / r.resultado_intermediacao
+    r["efeito_custo_credito_bps_aa"] = 1e4 * r.variacao_rs / r.carteira_media * 4 / r.trimestres
+    pares = r[~r.is_safra].groupby("cenario")["variacao_carga_pct"].median()
+    r["dif_vs_mediana_pares_pp"] = r.variacao_carga_pct - r.cenario.map(pares)
+    ordem = {c: i for i, c in enumerate(CENARIOS)}
+    r = r.sort_values(["cenario", "variacao_carga_pct"], ascending=[True, False],
+                      key=lambda s: s.map(ordem) if s.name == "cenario" else s)
+    r.insert(1, "posicao", r.groupby("cenario").cumcount() + 1)
+    return r.reset_index(drop=True)
+
+
+def rodar(trimestres: list[str], saida: Path | None = None, **kw) -> tuple[pd.DataFrame, pd.DataFrame]:
+    sim = simular(bases(ifdata.dre_trimestral(trimestres, **kw)))
+    rk = ranking(sim)
+    if saida is not None:
+        saida.mkdir(parents=True, exist_ok=True)
+        sim.round(3).to_csv(saida / "fin_simulacao.csv", index=False, float_format="%.3f")
+        rk.round(3).to_csv(saida / "fin_ranking.csv", index=False, float_format="%.3f")
+    return sim, rk
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--n", type=int, default=8)
+    ap.add_argument("--bronze", type=Path, help="pasta data/bronze/bcb_ifdata do coletor safra_dados")
+    ap.add_argument("--sem-rede", action="store_true")
+    ap.add_argument("--saida", type=Path, default=ifdata.RAIZ / "saidas")
+    a = ap.parse_args()
+    tri = ifdata.ultimos_trimestres(a.n)
+    sim, rk = rodar(tri, a.saida, bronze=a.bronze, rede=not a.sem_rede)
+    neutra = sim[sim.cenario == "neutralidade"].groupby("anomes")["aliquota"].first()
+    print("alíquota neutra por trimestre (%):")
+    print((100 * neutra).round(3).to_string())
+    cols = ["posicao", "instituicao", "variacao_rs", "variacao_carga_pct", "variacao_pct_resultado_intermediacao",
+            "efeito_custo_credito_bps_aa"]
+    print("\nranking, cenário neutralidade (R$ mil, acumulado de", len(tri), "trimestres):")
+    print(rk[rk.cenario == "neutralidade"][cols].round(3).to_string(index=False))
+    print(f"\ngravado em {a.saida / 'fin_simulacao.csv'} e {a.saida / 'fin_ranking.csv'}")
+
+
+if __name__ == "__main__":
+    main()

@@ -13,4 +13,4 @@ dev = ["pytest"]
 include = ["rtclab*"]
 
 [tool.setuptools.package-data]
-"rtclab.fin" = ["parametros.yaml"]
+"rtclab.fin" = ["parametros.yaml", "depara_ifdata.yaml"]
